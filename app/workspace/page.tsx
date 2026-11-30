@@ -168,7 +168,7 @@ export default function IndexingoWorkspace() {
     <main className="workspace-page">
       <div className="workspace-wrap">
         <header className="workspace-header">
-          <a href="/" className="workspace-brand"><span className="workspace-mark">i.</span><span><b>indexingo</b><small>URL intelligence workspace</small></span></a>
+          <a href="/" className="workspace-brand"><span className="workspace-mark"><img src="/indexingo-logo.svg" alt="" /></span><span><b>indexingo</b><small>URL intelligence workspace</small></span></a>
           <a href="/" className="back-link">← Main website</a>
         </header>
         <section className="workspace-intro">
