@@ -2,6 +2,7 @@
 
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import "./workspace.css";
+import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 
 type AuditRow = {
   requestedUrl: string; finalUrl?: string; httpStatus?: number; title?: string;
@@ -167,10 +168,7 @@ export default function IndexingoWorkspace() {
   return (
     <main className="workspace-page">
       <div className="workspace-wrap">
-        <header className="workspace-header">
-          <a href="/" className="workspace-brand"><span className="workspace-mark"><img src="/indexingo-logo.svg" alt="" /></span><span><b>indexingo</b><small>URL intelligence workspace</small></span></a>
-          <a href="/" className="back-link">← Main website</a>
-        </header>
+        <SiteHeader />
         <section className="workspace-intro">
           <span className="workspace-eyebrow">BULK AUDIT + GOOGLE SEARCH CONSOLE</span>
           <h1>One workspace.<br/><span>5,000 URLs in a batch.</span></h1>
@@ -207,7 +205,7 @@ export default function IndexingoWorkspace() {
           <p className="fine-print">Google's URL Inspection API reports the last indexed view; it is not a live indexing request. The API is read-only and subject to Google's per-property quotas. Indexingo does not use the restricted Indexing API for ordinary backlink URLs.</p>
         </section>
 
-        <footer className="workspace-footer">Indexingo · Technical audit + verified Search Console inspection · <a href="https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl" target="_blank" rel="noreferrer">Google indexing guidance</a></footer>
+        <SiteFooter />
       </div>
     </main>
   );
