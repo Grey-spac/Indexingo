@@ -1,3 +1,4 @@
+"use client";
 import Link from "next/link";
 const greeting=encodeURIComponent("Hello Rishabh, I found Indexingo and would like to discuss a digital project.");
 export function SiteHeader(){return <header className="site-header glass-panel"><Link className="site-brand" href="/" aria-label="Indexingo home"><img src="/indexingo-logo.svg" alt="Indexingo I logo" width="48" height="48"/><span><strong>indexingo</strong><small>URL INDEXING &amp; SEO TOOLKIT</small></span></Link><nav className="site-nav" aria-label="Main navigation"><Link href="/">Home</Link><Link href="/workspace">URL Tools</Link><Link href="/indexing-guide">Indexing Guide</Link><Link href="/services">Services</Link><Link href="/faq">FAQs</Link><Link href="/contact">Contact</Link></nav><Link className="header-cta" href="/workspace">Open workspace <span>↗</span></Link></header>}
