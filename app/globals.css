@@ -282,3 +282,83 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid va
 .theme-dark .site-footer{background:linear-gradient(145deg,rgba(32,46,87,.88),rgba(24,37,73,.82));border-color:rgba(220,228,255,.17)!important}
 .theme-dark .site-footer .whatsapp-link{background:rgba(28,100,76,.28);border-color:rgba(89,212,160,.22)}
 @media(max-width:650px){.topbar{top:6px}.site-footer{padding:30px 18px 18px;border-radius:22px;margin-top:38px}.main-nav a{padding:8px 10px}}
+
+
+/* GRAPHITE NIGHT — deep black / charcoal / silver dark-mode system */
+.site.theme-dark{
+  color-scheme:dark;
+  --bg:#08090b;
+  --text:#f3f4f6;
+  --muted:#a1a6af;
+  --line:rgba(218,224,232,.13);
+  --glass:rgba(24,27,32,.76);
+  --glass-strong:rgba(31,35,41,.92);
+  --input:rgba(12,14,17,.94);
+  --accent:#c4c9d1;
+  --accent-strong:#f2f4f7;
+  --shadow:0 24px 70px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.055);
+  --soft-shadow:0 12px 34px rgba(0,0,0,.42);
+  --glow:rgba(220,226,235,.10);
+  --pill:rgba(47,52,60,.72);
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(174,184,198,.10),transparent 32%),
+    radial-gradient(ellipse at 90% 16%,rgba(112,122,136,.08),transparent 30%),
+    linear-gradient(145deg,#08090b 0%,#101216 52%,#090a0c 100%);
+}
+.theme-dark .topbar{
+  background:linear-gradient(135deg,rgba(34,37,43,.96),rgba(19,22,27,.94) 58%,rgba(29,32,37,.92))!important;
+  border:1px solid rgba(235,239,245,.15)!important;
+  box-shadow:0 20px 52px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.12),inset 0 -1px 0 rgba(255,255,255,.035)!important;
+}
+.theme-dark .brand-copy strong,.theme-dark .hero h1,.theme-dark .section-heading h2,.theme-dark .faq-section h2,
+.theme-dark .metric-card strong,.theme-dark .footer-brand{color:#f4f5f7}
+.theme-dark .brand-copy small,.theme-dark .eyebrow{color:#a7adb6}
+.theme-dark .main-nav a{color:#b9bec6}
+.theme-dark .main-nav a:hover{color:#fff;background:linear-gradient(145deg,rgba(75,80,89,.72),rgba(39,43,50,.82));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 20px rgba(0,0,0,.25)}
+.theme-dark .main-nav a:after,.theme-dark .eyebrow-line{background:linear-gradient(90deg,#e1e4e9,#737b86)}
+.theme-dark .live-pill{background:rgba(77,91,82,.2);color:#b9d2c1;border-color:rgba(153,190,165,.18)}
+.theme-dark .theme-toggle{background:linear-gradient(145deg,#454a52,#24282e);color:#f4f5f7;border-color:rgba(255,255,255,.17);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 8px 22px rgba(0,0,0,.35)}
+.theme-dark .hero h1 span{background:linear-gradient(95deg,#f2f4f6,#b9c0ca 55%,#858e9a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.theme-dark .hero-lead,.theme-dark .section-heading p{color:#adb3bc}
+.theme-dark .button-primary{background:linear-gradient(135deg,#f1f3f5 0%,#c4cad2 48%,#858d98 100%);color:#111419;border:1px solid rgba(255,255,255,.62);box-shadow:0 12px 28px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -3px 8px rgba(42,47,54,.16)}
+.theme-dark .button-primary:hover:not(:disabled){box-shadow:0 0 0 4px rgba(220,226,235,.09),0 18px 34px rgba(0,0,0,.48),inset 0 1px 0 #fff}
+.theme-dark .button-secondary{background:linear-gradient(145deg,#30353c,#1b1f24);color:#e6e9ed;border-color:rgba(235,239,245,.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 9px 22px rgba(0,0,0,.28)}
+.theme-dark .hero-visual .orb-back{background:radial-gradient(circle at 27% 18%,#e7eaee 0,rgba(157,165,176,.66) 24%,rgba(79,86,96,.58) 55%,rgba(25,28,33,.12) 74%,transparent 77%);box-shadow:inset -20px -22px 40px rgba(0,0,0,.42),inset 15px 15px 32px rgba(255,255,255,.44),0 38px 88px rgba(0,0,0,.48)}
+.theme-dark .hero-visual .orb-front{background:radial-gradient(circle at 25% 18%,rgba(255,255,255,.92) 0,rgba(213,218,225,.68) 15%,rgba(111,119,130,.54) 48%,rgba(47,52,60,.42) 74%,rgba(255,255,255,.08));border-color:rgba(255,255,255,.35);box-shadow:inset -12px -15px 30px rgba(0,0,0,.35),inset 10px 11px 25px rgba(255,255,255,.6),0 24px 56px rgba(0,0,0,.42)}
+.theme-dark .orbit{border-color:rgba(197,204,214,.23)}
+.theme-dark .hero-glass-card,.theme-dark .floating-chip{background:linear-gradient(145deg,rgba(49,54,62,.9),rgba(24,27,32,.9));border-color:rgba(236,240,246,.17);box-shadow:0 20px 48px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.12);color:#c5cbd3}
+.theme-dark .hero-glass-card strong{background:linear-gradient(100deg,#f5f6f8,#aeb6c1);-webkit-background-clip:text;background-clip:text;color:transparent}
+.theme-dark .mini-bars i{background:linear-gradient(180deg,#f1f3f5,#737d89);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.theme-dark .metric-card{background:linear-gradient(145deg,rgba(36,40,47,.92),rgba(19,22,27,.88));border-color:rgba(235,239,245,.12)}
+.theme-dark .metric-icon,.theme-dark .step-card>span,.theme-dark .check-list li span{background:linear-gradient(145deg,#414750,#242930);color:#e0e4e9;border-color:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.theme-dark .glass{border-color:rgba(232,237,244,.13);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.045)}
+.theme-dark .glass:before{background:linear-gradient(135deg,rgba(255,255,255,.10),transparent 30%,transparent 72%,rgba(255,255,255,.025));opacity:1}
+.theme-dark .workspace-main,.theme-dark .coverage-card,.theme-dark .results-card,.theme-dark .indexing-main,.theme-dark .factors-card,.theme-dark .step-card,.theme-dark .faq-card{background:linear-gradient(145deg,rgba(29,33,39,.94),rgba(17,20,24,.91));border-color:rgba(230,235,242,.12)}
+.theme-dark .url-input,.theme-dark .site-page .contact-form input,.theme-dark .site-page .contact-form select,.theme-dark .site-page .contact-form textarea{background:rgba(9,11,14,.92);border-color:rgba(222,229,238,.17);color:#f0f2f5;box-shadow:inset 0 2px 10px rgba(0,0,0,.32)}
+.theme-dark .url-input:focus,.theme-dark .site-page .contact-form input:focus,.theme-dark .site-page .contact-form select:focus,.theme-dark .site-page .contact-form textarea:focus{border-color:#c1c8d1;box-shadow:0 0 0 4px rgba(210,218,228,.09)}
+.theme-dark .honesty-note,.theme-dark .time-highlight,.theme-dark .factor-callout{background:linear-gradient(135deg,rgba(53,58,66,.74),rgba(29,33,39,.78));border-color:rgba(230,235,242,.13);color:#c0c6ce}
+.theme-dark .time-highlight strong{background:linear-gradient(90deg,#f0f2f5,#aeb6c0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.theme-dark .count-pill,.theme-dark .status-pill{background:rgba(53,58,66,.7);border-color:rgba(231,236,243,.14);color:#d3d8df}
+.theme-dark .progress-track{background:rgba(225,231,239,.12)}
+.theme-dark .progress-track i{background:linear-gradient(90deg,#747d89,#dce1e7,#9ba4af)}
+.theme-dark .empty-state{border-color:rgba(230,235,242,.18)}
+.theme-dark .site-footer{background:linear-gradient(145deg,rgba(32,36,42,.96),rgba(17,20,24,.97) 60%,rgba(27,30,35,.95));border-color:rgba(235,239,245,.14)!important;box-shadow:0 24px 65px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.09)}
+.theme-dark .site-footer:before{background:linear-gradient(125deg,rgba(255,255,255,.08),transparent 35%,transparent 76%,rgba(255,255,255,.025))}
+.theme-dark .site-footer .footer-intro p,.theme-dark .site-footer .footer-col a{color:#aeb5bf}
+.theme-dark .site-footer .footer-col h3,.theme-dark .site-footer .business-name{color:#e0e4e9}
+.theme-dark .site-footer .footer-col a:hover{color:#fff}
+.theme-dark .site-footer .footer-col .whatsapp-link{color:#b9d9c6}
+.theme-dark .site-footer .whatsapp-link{background:linear-gradient(145deg,rgba(48,75,59,.5),rgba(25,44,34,.55));border-color:rgba(143,190,159,.22)}
+.theme-dark .site-footer .footer-bottom{border-color:rgba(230,235,242,.12);color:#858d98}
+.theme-dark .site-footer .footer-bottom a{color:#aeb5bf}
+.theme-dark .footer{border-color:rgba(230,235,242,.13)}
+.theme-dark .footer-brand span{color:#aeb6c0}
+.theme-dark .table-wrap th,.theme-dark .table-wrap td{border-color:rgba(230,235,242,.12)}
+.theme-dark .table-wrap th{color:#aeb5bf}
+.theme-dark .table-wrap td{color:#c0c6ce}
+.theme-dark .table-wrap td a{color:#f0f2f5}
+@media(max-width:650px){
+  .theme-dark .topbar{background:linear-gradient(145deg,rgba(34,38,44,.97),rgba(17,20,24,.96))!important}
+  .theme-dark .topbar .main-nav{border-top:1px solid rgba(235,239,245,.09)}
+  .theme-dark .topbar .main-nav a{color:#c0c6ce}
+}
