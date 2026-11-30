@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { SiteFooter } from "@/components/site-chrome";
 
 type Audit = {
   requestedUrl: string;
@@ -121,18 +122,19 @@ export default function Home() {
         <header className="topbar glass">
           <a className="brand" href="#top" aria-label="Indexingo home">
             <span className="brand-mark"><img src="/indexingo-logo.svg" alt="" /></span>
-            <span className="brand-copy"><strong>indexingo</strong><small>by Rishabh Web &amp; Digital Operations</small></span>
+            <span className="brand-copy"><strong>indexingo</strong><small>URL INDEXING &amp; SEO TOOLKIT</small></span>
           </a>
           <nav className="main-nav" aria-label="Main navigation">
             <a href="/about">About</a>
             <a href="/services">Services</a>
             <a href="#workspace">URL Audit</a>
             <a href="/workspace">Bulk &amp; GSC</a>
+            <a href="/indexing-guide">Indexing Guide</a>
             <a href="/faq">FAQ</a>
             <a href="/contact">Contact</a>
           </nav>
           <div className="top-actions">
-            <span className="live-pill"><i /> Technical audit</span>
+            <span className="live-pill"><i /> Indexing toolkit</span>
             <button className="theme-toggle" onClick={() => setTheme(theme === "light" ? "dark" : "light")} aria-label="Toggle color theme">
               <span>{theme === "light" ? "☾" : "☀"}</span>
               <small>{theme === "light" ? "Dark" : "Light"}</small>
@@ -144,15 +146,15 @@ export default function Home() {
           <section className="hero">
             <div className="hero-copy">
               <div className="eyebrow"><span className="eyebrow-line" /> SEARCH VISIBILITY, MADE CLEAR</div>
-              <h1>Know your URLs.<br /><span>Strengthen your visibility.</span></h1>
+              <h1>Make every URL<br /><span>search-ready.</span></h1>
               <p className="hero-lead">
-                A cleaner way to review URL health, spot common crawl blockers, and organise your technical SEO checks — all in one calm workspace.
+                An all-in-one URL indexing and technical SEO workspace. Audit links in bulk, uncover crawl blockers, and inspect Google Search Console signals — with clear, actionable results.
               </p>
               <div className="hero-actions">
-                <a className="button button-primary" href="#workspace">Start a URL audit <span>↗</span></a>
-                <a className="text-link" href="#indexing-guide">How indexing works <span>↓</span></a>
+                <a className="button button-primary" href="#workspace">Check a URL <span>↗</span></a>
+                <a className="text-link" href="/indexing-guide">Explore indexing guide <span>↗</span></a>
               </div>
-              <div className="trust-row"><span>✦ Bulk URL checks</span><span>✦ CSV import & export</span><span>✦ Clear technical signals</span></div>
+              <div className="trust-row"><span>✦ Up to 5,000 URLs per bulk audit</span><span>✦ CSV import &amp; export</span><span>✦ Google Search Console inspection</span></div>
             </div>
             <div className="hero-visual" aria-hidden="true">
               <div className="orb orb-back" />
@@ -160,7 +162,7 @@ export default function Home() {
               <div className="orbit orbit-a" /><div className="orbit orbit-b" />
               <div className="floating-chip chip-top"><span className="chip-dot green" /> URL health <b>Ready</b></div>
               <div className="floating-chip chip-bottom"><span className="chip-icon">⌁</span> Crawl signals <b>01 / 04</b></div>
-              <div className="hero-glass-card"><span className="mini-label">INDEXING READINESS</span><strong>Clearer<br />signals.</strong><div className="mini-bars"><i /><i /><i /><i /><i /></div></div>
+              <div className="hero-glass-card"><span className="mini-label">INDEXING READINESS</span><strong>URL<br />intelligence.</strong><div className="mini-bars"><i /><i /><i /><i /><i /></div></div>
             </div>
           </section>
 
@@ -250,7 +252,7 @@ export default function Home() {
             </div>
           </section>
         </main>
-        <footer className="footer"><a className="footer-brand" href="#top">indexingo<span>.</span></a><p>Rishabh Web &amp; Digital Operations · Clearer URL checks and practical digital growth.</p><div className="home-footer-links"><a href="/about">About</a><a href="/services">Services</a><a href="/faq">FAQs</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div><div className="home-footer-contact"><a href="mailto:rishabhgoko@gmail.com">rishabhgoko@gmail.com</a><a href="https://wa.me/917311170851?text=Hello%20Rishabh%2C%20I%20would%20like%20to%20discuss%20a%20digital%20services%20enquiry." target="_blank" rel="noreferrer">WhatsApp · +91 73111 70851 ↗</a><a href="https://wa.me/917311176537?text=Hello%20Rishabh%2C%20I%20would%20like%20to%20discuss%20a%20digital%20services%20enquiry." target="_blank" rel="noreferrer">WhatsApp · +91 73111 76537 ↗</a></div><span>© {new Date().getFullYear()} Indexingo · Rishabh Web &amp; Digital Operations</span></footer>
+        <SiteFooter />
       </div>
     </div>
   );
