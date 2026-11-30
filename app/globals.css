@@ -262,3 +262,23 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid va
 .site-page .footer-col a,.site-page .footer-intro p{color:#687697}
 .site-page .footer-bottom{color:#8390ae;border-color:rgba(92,111,208,.16)}
 @media(max-width:700px){.site-page .site-header{flex-wrap:wrap}.site-page .site-header .site-nav{display:flex;order:3;width:100%;justify-content:flex-start;overflow-x:auto;gap:17px;padding:8px 3px 3px;scrollbar-width:none}.site-page .site-header .site-nav::-webkit-scrollbar{display:none}.site-page .site-header .site-nav a{white-space:nowrap;font-size:10px}.site-page .site-header .header-cta{margin-left:auto}}
+
+/* Final polish: unmistakable I mark, glossy navigation and a structured footer */
+.brand-mark{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:50%!important;overflow:visible!important}
+.brand-mark img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(65,83,220,.24))}
+.topbar{position:sticky;top:12px;z-index:30;background:linear-gradient(135deg,rgba(255,255,255,.88),rgba(235,241,255,.72) 58%,rgba(220,249,250,.68))!important;border:1px solid rgba(255,255,255,.98)!important;box-shadow:0 20px 48px rgba(61,82,177,.15),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.65)!important;backdrop-filter:blur(30px) saturate(185%)!important}
+.topbar:after{content:"";position:absolute;inset:1px;border-radius:inherit;pointer-events:none;border-top:1px solid rgba(255,255,255,.95);border-left:1px solid rgba(255,255,255,.55)}
+.main-nav a{padding:11px 13px;border-radius:999px;transition:all .22s ease}
+.main-nav a:hover{background:linear-gradient(145deg,#fff,rgba(221,231,255,.86));box-shadow:inset 0 1px 0 #fff,0 7px 18px rgba(79,94,255,.12);color:#4351d8}
+.theme-dark .topbar{background:linear-gradient(135deg,rgba(35,48,91,.94),rgba(24,37,74,.88))!important}
+.theme-dark .main-nav a:hover{background:rgba(112,130,220,.18);color:#dce3ff}
+.site-footer{position:relative;margin-top:56px;padding:42px 30px 20px;border:1px solid rgba(255,255,255,.92)!important;border-radius:28px 28px 20px 20px;background:linear-gradient(145deg,rgba(255,255,255,.76),rgba(237,242,255,.66) 55%,rgba(221,247,249,.55));box-shadow:0 24px 65px rgba(57,76,160,.12),inset 0 1px 0 #fff;backdrop-filter:blur(26px) saturate(175%)}
+.site-footer:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(125deg,rgba(255,255,255,.55),transparent 32%,transparent 76%,rgba(255,255,255,.2))}
+.site-footer .footer-main{position:relative;z-index:1}
+.site-footer .footer-col a{padding:3px 0;transition:color .2s,transform .2s}
+.site-footer .footer-col a:hover{transform:translateX(4px);color:#4351dc}
+.site-footer .whatsapp-link{padding:9px 12px!important;border-radius:999px;border:1px solid rgba(42,184,124,.2);background:linear-gradient(145deg,rgba(255,255,255,.95),rgba(220,250,236,.82));box-shadow:inset 0 1px 0 #fff,0 7px 16px rgba(34,151,99,.1);text-decoration:none}
+.site-footer .footer-bottom{position:relative;z-index:1}
+.theme-dark .site-footer{background:linear-gradient(145deg,rgba(32,46,87,.88),rgba(24,37,73,.82));border-color:rgba(220,228,255,.17)!important}
+.theme-dark .site-footer .whatsapp-link{background:rgba(28,100,76,.28);border-color:rgba(89,212,160,.22)}
+@media(max-width:650px){.topbar{top:6px}.site-footer{padding:30px 18px 18px;border-radius:22px;margin-top:38px}.main-nav a{padding:8px 10px}}
