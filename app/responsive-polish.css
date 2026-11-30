@@ -1,0 +1,102 @@
+/* Indexingo responsive typography and navigation polish */
+.site .topbar {
+  gap: 18px;
+}
+.site .brand {
+  flex: 0 0 190px;
+  min-width: 0;
+  gap: 10px;
+}
+.site .main-nav {
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: space-between;
+  gap: clamp(8px, 1vw, 16px);
+}
+.site .main-nav a {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-size: clamp(9px, .68vw, 11px);
+  line-height: 1.25;
+}
+.site .top-actions {
+  flex: 0 0 auto;
+  gap: 8px;
+}
+.site .live-pill {
+  padding: 8px 10px;
+}
+.site .hero {
+  overflow: visible;
+}
+.site .hero-copy {
+  min-width: 0;
+}
+.site .hero h1 {
+  max-width: 100%;
+  line-height: 1.08;
+  padding-bottom: .08em;
+  overflow: visible;
+  overflow-wrap: normal;
+  text-wrap: balance;
+}
+.site .hero h1 span {
+  display: inline-block;
+  padding-bottom: .04em;
+}
+.site .hero-lead {
+  max-width: 560px;
+}
+@media (max-width: 1180px) and (min-width: 701px) {
+  .site .topbar {
+    height: auto;
+    min-height: 82px;
+    padding: 14px 20px 12px;
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .site .topbar .main-nav {
+    order: 3;
+    flex: 0 0 100%;
+    width: 100%;
+    justify-content: space-between;
+    overflow-x: auto;
+    padding: 7px 2px 3px;
+    scrollbar-width: none;
+  }
+  .site .topbar .main-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .site .topbar .main-nav a {
+    font-size: 10px;
+  }
+  .site .top-actions {
+    margin-left: auto;
+  }
+}
+@media (max-width: 700px) {
+  .site .topbar {
+    gap: 8px;
+  }
+  .site .topbar .main-nav {
+    flex: 0 0 100%;
+    justify-content: flex-start;
+    gap: 18px;
+  }
+  .site .topbar .main-nav a {
+    font-size: 10px;
+  }
+  .site .hero h1 {
+    font-size: clamp(38px, 10vw, 46px);
+    line-height: 1.1;
+    letter-spacing: -.055em;
+  }
+  .site .hero h1 span {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 360px) {
+  .site .hero h1 span {
+    white-space: normal;
+  }
+}
