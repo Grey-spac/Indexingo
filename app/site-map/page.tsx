@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import "./site-map.css";
+
+export const metadata: Metadata = {
+  title: "Website Sitemap",
+  description: "Browse the Indexingo website directory, URL audit tools, indexing guides, integrations and policies.",
+  alternates: { canonical: "/site-map" },
+};
 
 const groups = [
   { title: "Explore Indexingo", description: "Learn about the platform and the team behind it.", links: [{ label: "Home", href: "/" }, { label: "About Indexingo", href: "/about" }, { label: "Services", href: "/services" }, { label: "Contact", href: "/contact" }] },
