@@ -235,3 +235,30 @@ button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid va
 .guide-note>a:not(.header-cta){display:inline-block;margin-top:18px;color:#4c5be4;font-size:12px;font-weight:800;text-decoration:none}
 .guide-note .header-cta{margin-top:18px}
 @media(max-width:700px){.guide-steps,.guide-two-col{grid-template-columns:1fr}.guide-step{padding:20px}.guide-step h2{font-size:18px}}
+
+/* Sub-pages use the same cobalt / aqua / coral identity */
+.site-page{background:radial-gradient(ellipse at 9% 2%,#fff 0,transparent 34%),radial-gradient(ellipse at 90% 15%,rgba(107,218,231,.34),transparent 32%),radial-gradient(ellipse at 75% 78%,rgba(255,128,105,.1),transparent 25%),linear-gradient(145deg,#f7f8ff,#e9efff 56%,#f2fbff);color:#17233e}
+.site-page .glass-panel{background:rgba(255,255,255,.66);border:1px solid rgba(255,255,255,.96);box-shadow:0 22px 60px rgba(57,76,160,.12),inset 0 1px 0 #fff;backdrop-filter:blur(28px) saturate(175%);-webkit-backdrop-filter:blur(28px) saturate(175%)}
+.site-page .site-header{border-radius:25px}
+.site-page .site-brand{color:#25305d}
+.site-page .site-brand small{color:#7481a4;font-weight:800;letter-spacing:.75px}
+.site-page .site-nav a{color:#667391;font-weight:750}
+.site-page .site-nav a:hover{color:#4c59ed}
+.site-page .header-cta{background:linear-gradient(120deg,#6475ff 0%,#4d51e8 48%,#218dbd 100%);border:1px solid rgba(255,255,255,.68);box-shadow:0 12px 25px rgba(74,84,231,.3),inset 0 1px 0 rgba(255,255,255,.62),inset 0 -3px 7px rgba(27,44,151,.22);color:#fff}
+.site-page .subpage-content h1{color:#202c5d}
+.site-page .subpage-content h1 em{background:linear-gradient(95deg,#4f5eff,#2b9ed4 60%,#f17b68);-webkit-background-clip:text;background-clip:text;color:transparent}
+.site-page .page-eyebrow{color:#6876a1}
+.site-page .page-eyebrow:before{background:linear-gradient(90deg,#4f5eff,#22c7d6)}
+.site-page .page-lead,.site-page .story-card p,.site-page .service-card p,.site-page .faq-page-card p,.site-page .legal-content p{color:#6c7898}
+.site-page .story-icon,.site-page .guide-number{background:linear-gradient(145deg,#fff,#dfe7ff);color:#4f5eff;border-color:#fff;box-shadow:inset 0 1px 0 #fff,0 8px 18px rgba(74,84,231,.13)}
+.site-page .story-card h2,.site-page .service-card h2,.site-page .faq-page-card h2,.site-page .legal-content h2,.site-page .guide-step h2,.site-page .guide-note h2{color:#293466}
+.site-page .page-callout{background:linear-gradient(120deg,rgba(255,255,255,.88),rgba(222,231,255,.72) 65%,rgba(217,248,249,.6));border-color:#fff;box-shadow:0 18px 44px rgba(61,80,178,.13),inset 0 1px 0 #fff}
+.site-page .page-callout h2{color:#293466}
+.site-page .contact-form input,.site-page .contact-form select,.site-page .contact-form textarea{background:rgba(255,255,255,.82);border-color:rgba(116,132,210,.2);color:#25345b}
+.site-page .contact-form input:focus,.site-page .contact-form select:focus,.site-page .contact-form textarea:focus{border-color:#6574ff;box-shadow:0 0 0 4px rgba(92,108,255,.14)}
+.site-page .contact-aside>a{color:#4b5acb}
+.site-page .contact-aside .aside-wa,.site-page .footer-contact .whatsapp-link{color:#16875b}
+.site-page .footer-col h3{color:#303d7b}
+.site-page .footer-col a,.site-page .footer-intro p{color:#687697}
+.site-page .footer-bottom{color:#8390ae;border-color:rgba(92,111,208,.16)}
+@media(max-width:700px){.site-page .site-header{flex-wrap:wrap}.site-page .site-header .site-nav{display:flex;order:3;width:100%;justify-content:flex-start;overflow-x:auto;gap:17px;padding:8px 3px 3px;scrollbar-width:none}.site-page .site-header .site-nav::-webkit-scrollbar{display:none}.site-page .site-header .site-nav a{white-space:nowrap;font-size:10px}.site-page .site-header .header-cta{margin-left:auto}}
