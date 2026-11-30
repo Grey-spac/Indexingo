@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import "./globals.css";
+import "./responsive-polish.css";
 
 const indexingoIcon = "/indexingo-icon.svg?v=4";
 const configuredGtmId = process.env.NEXT_PUBLIC_GTM_ID?.trim();
