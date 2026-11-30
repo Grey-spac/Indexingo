@@ -121,13 +121,15 @@ export default function Home() {
         <header className="topbar glass">
           <a className="brand" href="#top" aria-label="Indexingo home">
             <span className="brand-mark"><img src="/indexingo-logo.svg" alt="" /></span>
-            <span className="brand-copy"><strong>indexingo</strong><small>URL intelligence workspace</small></span>
+            <span className="brand-copy"><strong>indexingo</strong><small>by Rishabh Web &amp; Digital Operations</small></span>
           </a>
           <nav className="main-nav" aria-label="Main navigation">
-            <a href="#workspace">Workspace</a>
+            <a href="/about">About</a>
+            <a href="/services">Services</a>
+            <a href="#workspace">URL Audit</a>
             <a href="/workspace">Bulk &amp; GSC</a>
-            <a href="#how-it-works">How it works</a>
-            <a href="#indexing-guide">Indexing guide</a>
+            <a href="/faq">FAQ</a>
+            <a href="/contact">Contact</a>
           </nav>
           <div className="top-actions">
             <span className="live-pill"><i /> Technical audit</span>
@@ -248,7 +250,7 @@ export default function Home() {
             </div>
           </section>
         </main>
-        <footer className="footer"><a className="footer-brand" href="#top">indexingo<span>.</span></a><p>Clearer URL checks. Better-informed SEO work.</p><span>© {new Date().getFullYear()} Indexingo · Technical audit workspace</span></footer>
+        <footer className="footer"><a className="footer-brand" href="#top">indexingo<span>.</span></a><p>Rishabh Web &amp; Digital Operations · Clearer URL checks and practical digital growth.</p><div className="home-footer-links"><a href="/about">About</a><a href="/services">Services</a><a href="/faq">FAQs</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div><div className="home-footer-contact"><a href="mailto:rishabhgoko@gmail.com">rishabhgoko@gmail.com</a><a href="https://wa.me/917311170851?text=Hello%20Rishabh%2C%20I%20would%20like%20to%20discuss%20a%20digital%20services%20enquiry." target="_blank" rel="noreferrer">WhatsApp · +91 73111 70851 ↗</a><a href="https://wa.me/917311176537?text=Hello%20Rishabh%2C%20I%20would%20like%20to%20discuss%20a%20digital%20services%20enquiry." target="_blank" rel="noreferrer">WhatsApp · +91 73111 76537 ↗</a></div><span>© {new Date().getFullYear()} Indexingo · Rishabh Web &amp; Digital Operations</span></footer>
       </div>
     </div>
   );
