@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Script from "next/script";
 import "./globals.css";
 import "./responsive-polish.css";
+import { ThemeProvider } from "@/components/theme-provider";
 
 const indexingoIcon = "/indexingo-icon.svg?v=4";
 const configuredGtmId = process.env.NEXT_PUBLIC_GTM_ID?.trim();
@@ -53,6 +54,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
+        <ThemeProvider>
         {gtmId ? <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${gtmId}`} height="0" width="0" style={{ display: "none", visibility: "hidden" }} title="Google Tag Manager" /></noscript> : null}
         {children}
         {gtmId ? <>
@@ -64,6 +66,7 @@ export default function RootLayout({
         <Script id="microsoft-clarity" strategy="afterInteractive">
           {'(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zlq8ff1s5a");'}
         </Script>
+        </ThemeProvider>
       </body>
     </html>
   );
