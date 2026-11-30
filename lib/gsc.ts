@@ -78,7 +78,8 @@ export async function getGoogleAccessToken() {
 
 export async function googleApi(path: string, init: RequestInit = {}) {
   const token = await getGoogleAccessToken();
-  const response = await fetch("https://www.googleapis.com" + path, {
+  const apiHost = path.startsWith("/v1/urlInspection/") ? "https://searchconsole.googleapis.com" : "https://www.googleapis.com";
+  const response = await fetch(apiHost + path, {
     ...init,
     headers: { ...(init.headers || {}), Authorization: "Bearer " + token, "Content-Type": "application/json" },
     cache: "no-store"
