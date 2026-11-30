@@ -8,19 +8,26 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>("light");
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("indexingo-theme");
-    if (saved === "dark" || saved === "light") setTheme(saved);
+    try {
+      const saved = window.localStorage.getItem("indexingo-theme");
+      if (saved === "dark" || saved === "light") setTheme(saved);
+    } catch {
+      // Keep the light theme if browser storage is unavailable.
+    } finally {
+      setReady(true);
+    }
   }, []);
 
   useEffect(() => {
+    if (!ready) return;
     document.documentElement.classList.toggle("theme-dark", theme === "dark");
     document.documentElement.dataset.theme = theme;
     document.body.classList.toggle("theme-dark", theme === "dark");
-    window.localStorage.setItem("indexingo-theme", theme);
-    window.dispatchEvent(new CustomEvent("indexingo-theme-change", { detail: theme }));
-  }, [theme]);
+    try { window.localStorage.setItem("indexingo-theme", theme); } catch { /* Storage is optional. */ }
+  }, [theme, ready]);
 
   const toggleTheme = useCallback(() => setTheme((current) => current === "light" ? "dark" : "light"), []);
   const value = useMemo(() => ({ theme, toggleTheme }), [theme, toggleTheme]);
