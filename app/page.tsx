@@ -121,7 +121,7 @@ export default function Home() {
       <div className="site-shell">
         <header className="topbar glass">
           <a className="brand" href="#top" aria-label="Indexingo home">
-            <span className="brand-mark"><img src="/indexingo-logo.svg" alt="" /></span>
+            <span className="brand-mark"><img src="/indexingo-logo.svg" alt="Indexingo URL indexing and SEO toolkit logo" /></span>
             <span className="brand-copy"><strong>indexingo</strong><small>URL INDEXING &amp; SEO TOOLKIT</small></span>
           </a>
           <nav className="main-nav" aria-label="Main navigation">
