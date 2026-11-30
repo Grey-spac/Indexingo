@@ -1,37 +1,49 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useTheme } from "@/components/theme-provider";
 
 const greeting = encodeURIComponent("Hello Rishabh, I found Indexingo and would like to discuss a digital project.");
 
+const navigation = [
+  { href: "/", label: "Home" },
+  { href: "/about", label: "About" },
+  { href: "/services", label: "Services" },
+  { href: "/#workspace", label: "URL Audit" },
+  { href: "/workspace", label: "Bulk & GSC" },
+  { href: "/integrations", label: "Integrations" },
+  { href: "/indexing-guide", label: "Indexing Guide" },
+  { href: "/faq", label: "FAQ" },
+  { href: "/contact", label: "Contact" },
+  { href: "/account", label: "My Account" },
+];
+
 export function SiteHeader() {
   const { theme, toggleTheme } = useTheme();
+  const pathname = usePathname();
   return (
     <header className="site-header glass-panel site-unified-header">
-      <Link className="site-brand" href="/" aria-label="Indexingo home">
-        <img src="/indexingo-logo.svg" alt="Indexingo URL indexing and SEO toolkit logo" width="48" height="48" />
-        <span><strong>indexingo</strong><small>URL INDEXING &amp; SEO TOOLKIT</small></span>
-      </Link>
-      <nav className="site-nav" aria-label="Main navigation">
-        <Link href="/about">About</Link>
-        <Link href="/services">Services</Link>
-        <Link href="/integrations">Integrations</Link>
-        <Link href="/account">Account</Link>
-        <Link href="/#workspace">URL Audit</Link>
-        <Link href="/workspace">Bulk &amp; GSC</Link>
-        <Link href="/indexing-guide">Indexing Guide</Link>
-        <Link href="/faq">FAQ</Link>
-        <Link href="/contact">Contact</Link>
-      </nav>
-      <div className="site-header-actions">
-        <span className="site-header-status"><i /> Indexing toolkit</span>
-        <button className="site-theme-toggle" type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`} aria-pressed={theme === "dark"}>
-          <span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span>
-          <small>{theme === "light" ? "Dark" : "Light"}</small>
-        </button>
-        <Link className="header-cta" href="/workspace">Open toolkit <span aria-hidden="true">↗</span></Link>
+      <div className="site-header-top">
+        <Link className="site-brand" href="/" aria-label="Indexingo home">
+          <img src="/indexingo-logo.svg" alt="Indexingo URL indexing and SEO toolkit logo" width="48" height="48" />
+          <span><strong>indexingo</strong><small>URL INDEXING &amp; SEO TOOLKIT</small></span>
+        </Link>
+        <div className="site-header-actions">
+          <span className="site-header-status"><i /> All systems ready</span>
+          <button className="site-theme-toggle" type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`} aria-pressed={theme === "dark"}>
+            <span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span>
+            <small>{theme === "light" ? "Dark mode" : "Light mode"}</small>
+          </button>
+          <Link className="header-cta" href="/workspace">Open toolkit <span aria-hidden="true">↗</span></Link>
+        </div>
       </div>
+      <nav className="site-nav site-complete-nav" aria-label="Main navigation">
+        {navigation.map((item) => {
+          const active = item.href === "/" ? pathname === "/" : item.href.startsWith("/#") ? false : pathname === item.href || pathname.startsWith(item.href + "/");
+          return <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined}>{item.label}</Link>;
+        })}
+      </nav>
     </header>
   );
 }
@@ -49,15 +61,15 @@ export function SiteFooter() {
           <strong className="business-name">Rishabh Web &amp; Digital Operations</strong>
         </div>
         <div className="footer-col">
-          <h3>Explore</h3>
-          <Link href="/">Home</Link><Link href="/workspace">URL Audit Workspace</Link><Link href="/services">Services</Link><Link href="/integrations">Integrations</Link><Link href="/indexing-guide">Indexing Guide</Link><Link href="/site-map">Website directory</Link><Link href="/account">My Account</Link><Link href="/faq">FAQs</Link>
+          <h3>Website &amp; Tools</h3>
+          <Link href="/">Home</Link><Link href="/workspace">Bulk URL Audit &amp; GSC</Link><Link href="/#workspace">Single URL Audit</Link><Link href="/integrations">Integrations</Link><Link href="/indexing-guide">Indexing Guide</Link><Link href="/site-map">Complete Website Directory</Link><Link href="/account">My Account / Sign in</Link>
         </div>
         <div className="footer-col">
-          <h3>Information</h3>
-          <Link href="/about">About Indexingo</Link><Link href="/contact">Contact</Link><Link href="/privacy">Privacy Policy</Link><Link href="/terms">Terms of Use</Link><a href="/sitemap.xml">XML Sitemap ↗</a><a href="/robots.txt">Robots.txt ↗</a><a href="https://developers.google.com/search/docs/crawling-indexing" target="_blank" rel="noreferrer">Google Search Docs ↗</a>
+          <h3>Pages &amp; Information</h3>
+          <Link href="/about">About</Link><Link href="/services">Services</Link><Link href="/faq">Frequently Asked Questions</Link><Link href="/contact">Contact</Link><Link href="/privacy">Privacy Policy</Link><Link href="/terms">Terms of Use</Link><a href="/sitemap.xml">XML Sitemap ↗</a><a href="/robots.txt">Robots.txt ↗</a>
         </div>
         <div className="footer-col footer-contact">
-          <h3>Talk to Rishabh</h3>
+          <h3>Contact &amp; Support</h3>
           <a href="mailto:rishabhgoko@gmail.com">✉ rishabhgoko@gmail.com</a>
           <a href="tel:+917311170851">☎ +91 73111 70851</a>
           <a href="tel:+917311176537">☎ +91 73111 76537</a>
