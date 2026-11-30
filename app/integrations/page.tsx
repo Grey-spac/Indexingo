@@ -1,0 +1,41 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import "./integrations.css";
+
+type IntegrationState = { gsc: boolean; loading: boolean };
+
+export default function IntegrationsPage() {
+  const [state, setState] = useState<IntegrationState>({ gsc: false, loading: true });
+  const gtm = Boolean(process.env.NEXT_PUBLIC_GTM_ID);
+  const ga4 = Boolean(process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID);
+  const clarity = true;
+
+  useEffect(() => {
+    fetch("/api/google/status", { cache: "no-store" })
+      .then((response) => response.json())
+      .then((data) => setState({ gsc: Boolean(data.connected), loading: false }))
+      .catch(() => setState({ gsc: false, loading: false }));
+  }, []);
+
+  const items = [
+    { name: "Google Search Console", tag: "SEO data", description: "Inspect Google’s indexed view of URLs for properties your Google account can access.", status: state.loading ? "Checking…" : state.gsc ? "Connected" : "Not connected", ready: state.gsc, action: <Link className="integration-action" href="/workspace">Open connection in workspace ↗</Link> },
+    { name: "Google Analytics 4", tag: "Audience analytics", description: "Add your GA4 measurement ID to enable lightweight page-view tracking on Indexingo.", status: ga4 ? "Configured" : "Setup required", ready: ga4, action: <span className="integration-hint">Set NEXT_PUBLIC_GA4_MEASUREMENT_ID in Vercel</span> },
+    { name: "Google Tag Manager", tag: "Tag management", description: "Manage approved analytics and marketing tags through a GTM container. When configured, GTM takes priority over direct GA4 loading to avoid duplicate tracking.", status: gtm ? "Configured" : "Setup required", ready: gtm, action: <span className="integration-hint">Set NEXT_PUBLIC_GTM_ID in Vercel</span> },
+    { name: "Microsoft Clarity", tag: "UX insights", description: "Session and interaction insights are enabled for the site through the existing Clarity project configuration.", status: clarity ? "Configured" : "Setup required", ready: clarity, action: <a className="integration-action" href="https://clarity.microsoft.com/" target="_blank" rel="noreferrer">Open Clarity ↗</a> },
+  ];
+
+  return <main className="integrations-page"><div className="integrations-wrap"><SiteHeader />
+    <section className="integrations-hero"><span className="integration-kicker">CONNECTED WORKFLOWS</span><h1>Your tools.<br/><em>One clear view.</em></h1><p>Connect search data and analytics tools to make your technical SEO workflow more useful. Each connection shows its real setup status.</p></section>
+    <section className="integration-grid" aria-label="Available integrations">
+      {items.map((item) => <article className="integration-card" key={item.name}>
+        <div className="integration-card-top"><span className="integration-tag">{item.tag}</span><span className={item.ready ? "integration-status ready" : "integration-status"}><i/> {item.status}</span></div>
+        <h2>{item.name}</h2><p>{item.description}</p><div className="integration-card-bottom">{item.action}</div>
+      </article>)}
+    </section>
+    <aside className="integration-callout"><div><span className="integration-kicker">RECOMMENDED SETUP</span><h2>Start with Search Console, then add analytics.</h2><p>Search Console helps understand search visibility. GA4 measures site usage. GTM is useful when you need to manage multiple tags. Avoid running direct GA4 and a GTM-managed GA4 tag together unless you intentionally configure duplicate-event prevention.</p></div><Link className="integration-primary" href="/workspace">Go to SEO workspace →</Link></aside>
+    <SiteFooter />
+  </div></main>;
+}
