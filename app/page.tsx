@@ -127,6 +127,8 @@ export default function Home() {
           <nav className="main-nav" aria-label="Main navigation">
             <a href="/about">About</a>
             <a href="/services">Services</a>
+            <a href="/integrations">Integrations</a>
+            <a href="/account">Account</a>
             <a href="#workspace">URL Audit</a>
             <a href="/workspace">Bulk &amp; GSC</a>
             <a href="/indexing-guide">Indexing Guide</a>
