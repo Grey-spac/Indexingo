@@ -596,3 +596,23 @@ html.theme-dark .workspace-page select { background:#11161e; color:#edf1f7; bord
   .site-unified-footer .footer-main { grid-template-columns:1fr; }
   .site-unified-footer .footer-intro { grid-column:auto; }
 }
+
+/* The theme class lives on the document root so the preference survives route changes. */
+html.theme-dark .site {
+  color-scheme:dark;
+  --bg:#08090b;
+  --text:#f3f4f6;
+  --muted:#a1a6af;
+  --line:rgba(218,224,232,.13);
+  --glass:rgba(24,27,32,.76);
+  --glass-strong:rgba(31,35,41,.92);
+  --input:rgba(12,14,17,.94);
+  --accent:#c4c9d1;
+  --accent-strong:#f2f4f7;
+  --shadow:0 24px 70px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.055);
+  --soft-shadow:0 12px 34px rgba(0,0,0,.42);
+  --glow:rgba(220,226,235,.10);
+  --pill:rgba(47,52,60,.72);
+  color:var(--text);
+  background:radial-gradient(ellipse at 12% 0%,rgba(174,184,198,.10),transparent 32%),radial-gradient(ellipse at 90% 16%,rgba(112,122,136,.08),transparent 30%),linear-gradient(145deg,#08090b 0%,#101216 52%,#090a0c 100%);
+}
