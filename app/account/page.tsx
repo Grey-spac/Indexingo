@@ -2,7 +2,6 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import "./account.css";
@@ -12,7 +11,6 @@ type Mode = "signin" | "signup" | "forgot";
 
 export default function AccountPage() {
   const supabase = useMemo(() => getSupabaseBrowserClient(), []);
-  const searchParams = useSearchParams();
   const [mode, setMode] = useState<Mode>("signin");
   const [user, setUser] = useState<{ id: string; email?: string } | null>(null);
   const [profile, setProfile] = useState<Profile>({ full_name: "", website: "", avatar_url: "" });
@@ -47,9 +45,9 @@ export default function AccountPage() {
       setUser(session?.user ? { id: session.user.id, email: session.user.email } : null);
       if (!session?.user) setProfile({ full_name: "", website: "", avatar_url: "" });
     });
-    if (searchParams.get("recovery") === "1") setRecovery(true);
+    if (new URLSearchParams(window.location.search).get("recovery") === "1") setRecovery(true);
     return () => { alive = false; listener.subscription.unsubscribe(); };
-  }, [supabase, searchParams]);
+  }, [supabase]);
 
   async function ensureProfile(userId: string, fullName: string) {
     if (!supabase) return;
