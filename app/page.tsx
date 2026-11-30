@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { SiteFooter } from "@/components/site-chrome";
+import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 
 type Audit = {
   requestedUrl: string;
@@ -26,17 +26,7 @@ export default function Home() {
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
   const [message, setMessage] = useState("Your workspace is ready. Add URLs to begin.");
-  const [theme, setTheme] = useState<"light" | "dark">("light");
   const fileRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    const saved = window.localStorage.getItem("indexingo-theme");
-    if (saved === "dark" || saved === "light") setTheme(saved);
-  }, []);
-
-  useEffect(() => {
-    window.localStorage.setItem("indexingo-theme", theme);
-  }, [theme]);
 
   const urls = useMemo(
     () => Array.from(new Set(raw.split(/[\n,\r]+/).map((url) => url.trim()).filter(Boolean))),
@@ -115,34 +105,12 @@ export default function Home() {
   }
 
   return (
-    <div className={`site theme-${theme}`}>
+    <div className="site">
       <div className="ambient ambient-one" />
       <div className="ambient ambient-two" />
       <div className="site-shell">
-        <header className="topbar glass">
-          <a className="brand" href="#top" aria-label="Indexingo home">
-            <span className="brand-mark"><img src="/indexingo-logo.svg" alt="Indexingo URL indexing and SEO toolkit logo" /></span>
-            <span className="brand-copy"><strong>indexingo</strong><small>URL INDEXING &amp; SEO TOOLKIT</small></span>
-          </a>
-          <nav className="main-nav" aria-label="Main navigation">
-            <a href="/about">About</a>
-            <a href="/services">Services</a>
-            <a href="/integrations">Integrations</a>
-            <a href="/account">Account</a>
-            <a href="#workspace">URL Audit</a>
-            <a href="/workspace">Bulk &amp; GSC</a>
-            <a href="/indexing-guide">Indexing Guide</a>
-            <a href="/faq">FAQ</a>
-            <a href="/contact">Contact</a>
-          </nav>
-          <div className="top-actions">
-            <span className="live-pill"><i /> Indexing toolkit</span>
-            <button className="theme-toggle" onClick={() => setTheme(theme === "light" ? "dark" : "light")} aria-label="Toggle color theme">
-              <span>{theme === "light" ? "☾" : "☀"}</span>
-              <small>{theme === "light" ? "Dark" : "Light"}</small>
-            </button>
-          </div>
-        </header>
+        <SiteHeader />
+
 
         <main id="top">
           <section className="hero">
