@@ -3,10 +3,12 @@ import Script from "next/script";
 import "./globals.css";
 
 const indexingoIcon = "/indexingo-icon.svg?v=4";
-const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
+const configuredGtmId = process.env.NEXT_PUBLIC_GTM_ID?.trim();
+const gtmId = configuredGtmId && /^GTM-[A-Z0-9]+$/.test(configuredGtmId) ? configuredGtmId : undefined;
 const ga4Id = process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID;
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://indexingo.vercel.app"),
   title: {
     default: "Indexingo | URL Indexing & SEO Toolkit",
     template: "%s | Indexingo",
@@ -40,6 +42,7 @@ export const metadata: Metadata = {
       "URL indexing guidance, technical SEO audits and Google Search Console workflows.",
     type: "website",
     siteName: "Indexingo",
+    url: "https://indexingo.vercel.app",
   },
 };
 
@@ -49,6 +52,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
+        {gtmId ? <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${gtmId}`} height="0" width="0" style={{ display: "none", visibility: "hidden" }} title="Google Tag Manager" /></noscript> : null}
         {children}
         {gtmId ? <>
           <Script id="google-tag-manager-init" strategy="afterInteractive">{`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${gtmId}');`}</Script>
