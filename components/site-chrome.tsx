@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "@/components/theme-provider";
@@ -22,10 +23,25 @@ const navigation = [
 export function SiteHeader() {
   const { theme, toggleTheme } = useTheme();
   const pathname = usePathname();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [menuOpen]);
+
   return (
     <header className="site-header glass-panel site-unified-header">
       <div className="site-header-top">
-        <Link className="site-brand" href="/" aria-label="Indexingo home">
+        <Link className="site-brand" href="/" aria-label="Indexingo home" onClick={() => setMenuOpen(false)}>
           <img src="/indexingo-logo.svg" alt="Indexingo URL indexing and SEO toolkit logo" width="48" height="48" />
           <span><strong>indexingo</strong><small>URL INDEXING &amp; SEO TOOLKIT</small></span>
         </Link>
@@ -36,12 +52,22 @@ export function SiteHeader() {
             <small>{theme === "light" ? "Dark mode" : "Light mode"}</small>
           </button>
           <Link className="header-cta" href="/workspace">Open toolkit <span aria-hidden="true">↗</span></Link>
+          <button
+            className={`site-menu-toggle${menuOpen ? " is-open" : ""}`}
+            type="button"
+            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-expanded={menuOpen}
+            aria-controls="indexingo-primary-navigation"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <span /><span /><span />
+          </button>
         </div>
       </div>
-      <nav className="site-nav site-complete-nav" aria-label="Main navigation">
+      <nav id="indexingo-primary-navigation" className={`site-nav site-complete-nav${menuOpen ? " is-open" : ""}`} aria-label="Main navigation">
         {navigation.map((item) => {
           const active = item.href === "/" ? pathname === "/" : item.href.startsWith("/#") ? false : pathname === item.href || pathname.startsWith(item.href + "/");
-          return <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined}>{item.label}</Link>;
+          return <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} onClick={() => setMenuOpen(false)}>{item.label}</Link>;
         })}
       </nav>
     </header>
