@@ -20,9 +20,9 @@ export default function IndexNowPage() {
 
   const urls = useMemo(() => {
     const unique = new Set<string>();
-    raw.split(/[\\n,\\r]+/).forEach((line) => {
+    raw.split(/[\n,\r]+/).forEach((line) => {
       const value = line.trim().replace(/^["']|["']$/g, "");
-      if (/^https:\\/\\//i.test(value)) unique.add(value);
+      if (/^https:\/\//i.test(value)) unique.add(value);
     });
     return Array.from(unique);
   }, [raw]);
