@@ -109,7 +109,8 @@ export async function POST(req: NextRequest) {
       html.match(/<link[^>]+href=["']([^"']+)["'][^>]+rel=["'][^"']*canonical/i)?.[1] || "";
     let robotsTxt = "unknown";
     try {
-      const robotsUrl = await safeUrl(new URL("/robots.txt", original.origin).toString());\n      const robotsResponse = await fetch(robotsUrl.toString(), { signal: AbortSignal.timeout(7000), redirect: "error" });
+      const robotsUrl = await safeUrl(new URL("/robots.txt", original.origin).toString());
+      const robotsResponse = await fetch(robotsUrl.toString(), { signal: AbortSignal.timeout(7000), redirect: "error" });
       robotsTxt = robotsResponse.ok ? "available" : robotsResponse.status === 404 ? "not_found" : "http_" + robotsResponse.status;
     } catch { robotsTxt = "unreachable"; }
     const noindex = /noindex/i.test(robotsMeta) || /noindex/i.test(xRobots);
