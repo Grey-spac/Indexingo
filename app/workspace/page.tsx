@@ -3,12 +3,14 @@
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import "./workspace.css";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 type AuditRow = {
   requestedUrl: string; finalUrl?: string; httpStatus?: number; title?: string;
   metaDescription?: string; h1?: string; canonical?: string; robotsMeta?: string;
   xRobots?: string; robotsTxt?: string; noindex?: boolean; indexStatus?: string;
   issue?: string; error?: string;
+  backlink?: { checked: boolean; found: boolean; href: string; anchorText: string; rel: string; linkType: string };
 };
 type GscSite = { siteUrl: string; permissionLevel: string };
 type Inspection = { verdict?: string; coverageState?: string; indexingState?: string; robotsTxtState?: string; pageFetchState?: string; googleCanonical?: string; userCanonical?: string; lastCrawlTime?: string; };
@@ -18,6 +20,8 @@ const CONCURRENCY = 4;
 
 export default function IndexingoWorkspace() {
   const [raw, setRaw] = useState("");
+  const [targetUrl, setTargetUrl] = useState("");
+  const [monitorEnabled, setMonitorEnabled] = useState(true);
   const [results, setResults] = useState<AuditRow[]>([]);
   const [busy, setBusy] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -107,7 +111,7 @@ export default function IndexingoWorkspace() {
         try {
           const response = await fetch("/api/audit", {
             method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ url })
+            body: JSON.stringify({ url, targetUrl: targetUrl.trim() || undefined })
           });
           const data = await response.json();
           row = response.ok ? data : { requestedUrl: url, error: data.error || "Audit failed", indexStatus: "unverified" };
@@ -188,7 +192,7 @@ export default function IndexingoWorkspace() {
           </div>
           <div className="progress-meta"><span>{message}</span><b>{progress}%</b></div><div className="progress-rail"><i style={{width: progress + "%"}}/></div>
           <div className="results-toolbar"><b>Audit results <small>{results.length.toLocaleString()} completed</small></b><button className="secondary-action" onClick={exportCsv} disabled={!results.length}>↓ Export CSV</button></div>
-          {results.length ? <div className="audit-table-wrap"><table className="audit-table"><thead><tr><th>Backlink URL</th><th>HTTP</th><th>Finding</th><th>Google status</th></tr></thead><tbody>{results.map((row, i) => <tr key={row.requestedUrl + i}><td><a href={row.requestedUrl} target="_blank" rel="noreferrer">{row.requestedUrl}</a></td><td>{row.httpStatus ?? "—"}</td><td>{row.error || row.issue || "No obvious technical issue"}</td><td><span className="unverified-label">Unverified</span></td></tr>)}</tbody></table></div> : <div className="empty-results">Your completed URL checks will appear here.</div>}
+          {results.length ? <div className="audit-table-wrap"><table className="audit-table"><thead><tr><th>Backlink URL</th><th>HTTP</th><th>Link check</th><th>Finding</th><th>Google status</th></tr></thead><tbody>{results.map((row, i) => <tr key={row.requestedUrl + i}><td><a href={row.requestedUrl} target="_blank" rel="noreferrer">{row.requestedUrl}</a></td><td>{row.httpStatus ?? "—"}</td><td>{row.backlink?.checked ? (row.backlink.found ? `${row.backlink.linkType} · ${row.backlink.anchorText || "link found"}` : "Target link missing") : "Not checked"}</td><td>{row.error || row.issue || "No obvious technical issue"}</td><td><span className="unverified-label">Unverified</span></td></tr>)}</tbody></table></div> : <div className="empty-results">Your completed URL checks will appear here.</div>}
           <p className="fine-print">This is a technical audit, not a Google indexing request. Third-party backlink pages can be audited publicly, but their Google index status cannot be verified through your Search Console unless the property is accessible to your connected account.</p>
         </section>
 
