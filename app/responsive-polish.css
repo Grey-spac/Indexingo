@@ -268,3 +268,25 @@ html.theme-dark .site-unified-footer .footer-col a,html.theme-dark .site-unified
 html.theme-dark .site-unified-header .site-login-link{background:linear-gradient(145deg,#414750,#242930)!important;border-color:rgba(255,255,255,.18)!important;color:#e5eaff!important}
 @media(max-width:700px){.site-unified-header .site-login-link{min-height:36px!important;padding:7px 9px!important;font-size:9px!important;gap:5px!important}.site-unified-header .site-login-link svg{width:15px!important;height:15px!important}}
 @media(max-width:420px){.site-unified-header .site-login-link span{display:none!important}.site-unified-header .site-login-link{width:36px!important;padding:7px!important;flex:0 0 36px!important}}
+
+
+/* FINAL HEADER BREAKPOINT: compact navigation only on tablets and phones.
+   Laptops and desktop widths retain the full horizontal navigation. */
+@media (min-width: 901px) {
+  .site-unified-header .site-menu-toggle { display:none !important; }
+  .site-unified-header .site-nav,
+  .site-unified-header .site-complete-nav { display:flex !important; }
+  .site-unified-header .site-nav.is-open,
+  .site-unified-header .site-complete-nav.is-open { display:flex !important; }
+}
+@media (max-width: 900px) {
+  .site-unified-header .site-menu-toggle { display:flex !important; }
+  .site-unified-header .site-nav,
+  .site-unified-header .site-complete-nav { display:none !important; }
+  .site-unified-header .site-nav.is-open,
+  .site-unified-header .site-complete-nav.is-open { display:grid !important; }
+}
+@media (max-width: 420px) {
+  .site-unified-header .site-login-link { width:36px !important; min-width:36px !important; padding:7px !important; }
+  .site-unified-header .site-login-link span { display:none !important; }
+}
