@@ -5,6 +5,7 @@ import "./cookie-consent.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import CookieConsent from "@/components/cookie-consent";
 import AnalyticsConsent from "@/components/analytics-consent";
+import StructuredData from "@/components/structured-data";
 
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://indexingo.vercel.app").replace(/\/$/, "");
 const indexingoIcon = "/indexingo-icon.svg?v=4";
@@ -45,6 +46,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="en"><body><ThemeProvider>
+    <StructuredData />
     {children}
     <AnalyticsConsent gtmId={gtmId} ga4Id={ga4Id} />
     <CookieConsent />
