@@ -117,17 +117,17 @@ export async function POST(req: NextRequest) {
     const noindex = /noindex/i.test(robotsMeta) || /noindex/i.test(xRobots);
     let backlink = { checked: Boolean(target), found: false, href: "", anchorText: "", rel: "", linkType: "not_checked" };
     if (target && html) {
-      const anchors = Array.from(html.matchAll(/<a\\b([^>]*)>([\\s\\S]*?)<\\/a>/gi));
+      const anchors = Array.from(html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi));
       for (const match of anchors) {
         const attrs = match[1] || "";
-        const hrefMatch = attrs.match(/\\bhref\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))/i);
+        const hrefMatch = attrs.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
         if (!hrefMatch) continue;
         let resolved: URL;
         try { resolved = new URL(hrefMatch[1] || hrefMatch[2] || hrefMatch[3], current); } catch { continue; }
-        if (resolved.origin !== target.origin || resolved.pathname.replace(/\\/$/, "") !== target.pathname.replace(/\\/$/, "")) continue;
-        const rel = (attrs.match(/\\brel\\s*=\\s*(?:"([^"]*)"|'([^']*)')/i)?.[1] || attrs.match(/\\brel\\s*=\\s*(?:"([^"]*)"|'([^']*)')/i)?.[2] || "").toLowerCase();
-        const anchorText = (match[2] || "").replace(/<[^>]*>/g, " ").replace(/\\s+/g, " ").trim().slice(0, 300);
-        const linkType = rel.split(/\\s+/).includes("sponsored") ? "sponsored" : rel.split(/\\s+/).includes("ugc") ? "ugc" : rel.split(/\\s+/).includes("nofollow") ? "nofollow" : "follow";
+        if (resolved.origin !== target.origin || resolved.pathname.replace(/\/$/, "") !== target.pathname.replace(/\/$/, "")) continue;
+        const rel = (attrs.match(/\brel\s*=\s*(?:"([^"]*)"|'([^']*)')/i)?.[1] || attrs.match(/\brel\s*=\s*(?:"([^"]*)"|'([^']*)')/i)?.[2] || "").toLowerCase();
+        const anchorText = (match[2] || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 300);
+        const linkType = rel.split(/\s+/).includes("sponsored") ? "sponsored" : rel.split(/\s+/).includes("ugc") ? "ugc" : rel.split(/\s+/).includes("nofollow") ? "nofollow" : "follow";
         backlink = { checked: true, found: true, href: resolved.toString(), anchorText, rel, linkType };
         break;
       }
