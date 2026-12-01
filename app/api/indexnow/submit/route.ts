@@ -146,7 +146,8 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     if (batchId && supabase) {
-      await supabase.rpc("finish_indexnow_batch", {
+      const rpc = supabase.rpc.bind(supabase) as unknown as (name: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
+      await rpc("finish_indexnow_batch", {
         p_batch_id: batchId,
         p_status: "failed",
         p_response_code: 0,
