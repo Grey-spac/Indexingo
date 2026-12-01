@@ -39,6 +39,35 @@ async function safeUrl(raw: string) {
   return url;
 }
 
+async function readHtmlLimited(response: Response, maxBytes = 1_500_000) {
+  const declaredLength = Number(response.headers.get("content-length") || 0);
+  if (declaredLength > maxBytes) {
+    await response.body?.cancel();
+    throw new Error("HTML response is larger than the 1.5 MB audit limit");
+  }
+  if (!response.body) return "";
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let total = 0;
+  let output = "";
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new Error("HTML response exceeded the 1.5 MB audit limit");
+      }
+      output += decoder.decode(value, { stream: true });
+    }
+    output += decoder.decode();
+    return output;
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 function getMeta(html: string, name: string) {
   const first = new RegExp('<meta[^>]+(?:name|property)="' + name + '"[^>]+content="([^"]*)"[^>]*>', "i");
   const second = new RegExp('<meta[^>]+content="([^"]*)"[^>]+(?:name|property)="' + name + '"[^>]*>', "i");
@@ -74,13 +103,13 @@ export async function POST(req: NextRequest) {
     if (!response) throw new Error("No response received");
     const contentType = response.headers.get("content-type") || "";
     const xRobots = response.headers.get("x-robots-tag") || "";
-    const html = contentType.includes("text/html") ? (await response.text()).slice(0, 1500000) : "";
+    const html = contentType.includes("text/html") ? await readHtmlLimited(response) : "";
     const robotsMeta = getMeta(html, "robots") || getMeta(html, "googlebot");
     const canonical = html.match(/<link[^>]+rel=["'][^"']*canonical[^"']*["'][^>]+href=["']([^"']+)["']/i)?.[1] ||
       html.match(/<link[^>]+href=["']([^"']+)["'][^>]+rel=["'][^"']*canonical/i)?.[1] || "";
     let robotsTxt = "unknown";
     try {
-      const robotsResponse = await fetch(new URL("/robots.txt", original.origin), { signal: AbortSignal.timeout(7000) });
+      const robotsUrl = await safeUrl(new URL("/robots.txt", original.origin).toString());\n      const robotsResponse = await fetch(robotsUrl.toString(), { signal: AbortSignal.timeout(7000), redirect: "error" });
       robotsTxt = robotsResponse.ok ? "available" : robotsResponse.status === 404 ? "not_found" : "http_" + robotsResponse.status;
     } catch { robotsTxt = "unreachable"; }
     const noindex = /noindex/i.test(robotsMeta) || /noindex/i.test(xRobots);
