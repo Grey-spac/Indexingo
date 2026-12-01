@@ -16,6 +16,7 @@ export default function IndexNowPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [submittedToday, setSubmittedToday] = useState(0);
+  const [usageLoaded, setUsageLoaded] = useState(false);
   const [acceptedCount, setAcceptedCount] = useState(0);
 
   const urls = useMemo(() => {
@@ -41,6 +42,29 @@ export default function IndexNowPage() {
     return () => data.subscription.unsubscribe();
   }, []);
 
+  useEffect(() => {
+    if (!sessionToken) {
+      setSubmittedToday(0);
+      setUsageLoaded(false);
+      return;
+    }
+    let active = true;
+    void fetch("/api/indexnow/usage", {
+      headers: { Authorization: "Bearer " + sessionToken },
+      cache: "no-store"
+    }).then(async (response) => {
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not load daily usage.");
+      if (active) {
+        setSubmittedToday(Number(data.used) || 0);
+        setUsageLoaded(true);
+      }
+    }).catch(() => {
+      if (active) setUsageLoaded(false);
+    });
+    return () => { active = false; };
+  }, [sessionToken]);
+
   async function submit() {
     if (!sessionToken) { setError("Please sign in to use the daily submission allowance."); return; }
     if (!urls.length || busy) return;
@@ -54,7 +78,9 @@ export default function IndexNowPage() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Submission failed.");
-      setSubmittedToday((value) => value + data.submitted);
+      const usageResponse = await fetch("/api/indexnow/usage", { headers: { Authorization: "Bearer " + sessionToken }, cache: "no-store" });
+      const usageData = await usageResponse.json();
+      if (usageResponse.ok) { setSubmittedToday(Number(usageData.used) || 0); setUsageLoaded(true); }
       setAcceptedCount(data.submitted);
       setMessage(data.message || "IndexNow accepted the notification.");
     } catch (caught) {
@@ -76,7 +102,7 @@ export default function IndexNowPage() {
           <div className="indexnow-stats">
             <div><strong>100</strong><span>Daily URL allowance</span></div>
             <div><strong>5,000</strong><span>Existing bulk audit capacity</span></div>
-            <div><strong>{remaining}</strong><span>Remaining today in this session</span></div>
+            <div><strong>{usageLoaded ? remaining : "—"}</strong><span>Remaining today on your account</span></div>
           </div>
         </section>
 
@@ -113,8 +139,8 @@ export default function IndexNowPage() {
 
           {error && <div className="indexnow-alert error" role="alert">{error}</div>}
           {message && <div className="indexnow-alert success" role="status"><strong>Notification accepted</strong><br/>{message}<br/><small>Accepted URLs: {acceptedCount}. This is not an indexing confirmation.</small></div>}
-          <div className="indexnow-progress"><span>Daily limit remaining in this session</span><strong>{remaining} / 100</strong></div>
-          <div className="indexnow-progress-track"><i style={{ width: `${(remaining / DAILY_LIMIT) * 100}%` }}/></div>
+          <div className="indexnow-progress"><span>Daily limit remaining on your account</span><strong>{usageLoaded ? `${remaining} / 100` : "Loading…"}</strong></div>
+          <div className="indexnow-progress-track"><i style={{ width: `${(usageLoaded ? remaining : 0) / DAILY_LIMIT * 100}%` }}/></div>
         </section>
 
         <section className="indexnow-card indexnow-explainer">
