@@ -17,7 +17,6 @@ const navigation = [
   { href: "/indexing-guide", label: "Indexing Guide" },
   { href: "/faq", label: "FAQ" },
   { href: "/contact", label: "Contact" },
-  { href: "/account", label: "Login / Account" },
 ];
 
 export function SiteHeader() {
