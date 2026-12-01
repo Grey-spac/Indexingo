@@ -17,7 +17,7 @@ const navigation = [
   { href: "/indexing-guide", label: "Indexing Guide" },
   { href: "/faq", label: "FAQ" },
   { href: "/contact", label: "Contact" },
-  { href: "/account", label: "My Account" },
+  { href: "/account", label: "Login / Account" },
 ];
 
 export function SiteHeader() {
@@ -51,6 +51,7 @@ export function SiteHeader() {
             <span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span>
             <small>{theme === "light" ? "Dark mode" : "Light mode"}</small>
           </button>
+          <Link className="site-login-link" href="/account" aria-label="Login to Indexingo" title="Login to Indexingo"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg><span>Login</span></Link>
           <Link className="header-cta" href="/workspace">Open toolkit <span aria-hidden="true">↗</span></Link>
           <button
             className={`site-menu-toggle${menuOpen ? " is-open" : ""}`}
