@@ -19,7 +19,6 @@ export const metadata: Metadata = {
   description: "Audit public URLs, review crawlability signals and understand Google Search Console inspection data with Indexingo's practical technical SEO workspace.",
   applicationName: "Indexingo",
   keywords: ["Indexingo", "URL audit", "technical SEO", "Google Search Console", "bulk URL audit", "crawlability checks"],
-  alternates: { canonical: "/" },
   verification: {
     google: "EmYJSTACL21u_UrovBQhg14B3iTkEvNTrE5_aurLdB8",
     yandex: "894db3d14ab0bbb0",
