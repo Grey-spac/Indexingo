@@ -66,7 +66,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Submit between 1 and 100 URLs per day from this workspace." }, { status: 400 });
     }
 
-    const parsed = incoming.map((value: unknown) => {
+    const parsed: URL[] = incoming.map((value: unknown): URL => {
       if (typeof value !== "string") throw new Error("Every URL must be a text URL.");
       const url = new URL(value.trim());
       if (url.protocol !== "https:" || url.username || url.password || url.port) {
@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
       }
       return url;
     });
-    const unique = Array.from(new Map(parsed.map((url) => [url.toString(), url])).values());
+    const unique = Array.from(new Map<string, URL>(parsed.map((url: URL) => [url.toString(), url] as const)).values());
     if (unique.length !== parsed.length) {
       return NextResponse.json({ error: "Remove duplicate URLs before submitting." }, { status: 400 });
     }
