@@ -50,6 +50,7 @@ export async function POST(request: NextRequest) {
       auth: { persistSession: false, autoRefreshToken: false },
       global: { headers: { Authorization: "Bearer " + token } }
     });
+    const rpc = supabase.rpc.bind(supabase) as unknown as (name: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
     const { data: authData, error: authError } = await supabase.auth.getUser(token);
     if (authError || !authData.user) return NextResponse.json({ error: "Your session is invalid or expired. Please sign in again." }, { status: 401 });
 
@@ -102,7 +103,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "The key file content does not exactly match the supplied key." }, { status: 400 });
     }
 
-    const { data: reservedId, error: reserveError } = await supabase.rpc("reserve_indexnow_batch", {
+    const { data: reservedId, error: reserveError } = await rpc("reserve_indexnow_batch", {
       p_host: host,
       p_url_count: unique.length
     });
@@ -111,7 +112,7 @@ export async function POST(request: NextRequest) {
       const status = /limit reached/i.test(message) ? 429 : 400;
       return NextResponse.json({ error: message }, { status });
     }
-    batchId = reservedId as string;
+    batchId = String(reservedId);
 
     const indexNowResponse = await fetch("https://api.indexnow.org/indexnow", {
       method: "POST",
@@ -122,7 +123,7 @@ export async function POST(request: NextRequest) {
     });
     const responseText = (await indexNowResponse.text()).slice(0, 500);
     const accepted = indexNowResponse.status === 200 || indexNowResponse.status === 202;
-    const { error: finishError } = await supabase.rpc("finish_indexnow_batch", {
+    const { error: finishError } = await rpc("finish_indexnow_batch", {
       p_batch_id: batchId,
       p_status: accepted ? "accepted" : "failed",
       p_response_code: indexNowResponse.status,
