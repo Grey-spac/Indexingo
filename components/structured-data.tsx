@@ -28,7 +28,6 @@ const graph = {
       operatingSystem: "Web",
       url: site,
       description: "A practical technical SEO workspace for public URL audits, crawlability checks and Google Search Console inspection workflows.",
-      offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
     },
   ],
 };
