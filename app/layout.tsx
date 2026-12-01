@@ -16,8 +16,8 @@ const ga4Id = process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID;
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   alternates: { canonical: "/" },
-  title: { default: "Indexingo | URL Indexing & Technical SEO Toolkit", template: "%s | Indexingo" },
-  description: "Audit public URLs, review crawlability signals and understand Google Search Console inspection data with Indexingo's practical technical SEO workspace.",
+  title: { default: "Indexingo | SEO & Backlink Audit Workspace", template: "%s | Indexingo" },
+  description: "Audit technical SEO signals and backlink page URLs in bulk, then inspect Google Search Console data for properties you manage with Indexingo.",
   applicationName: "Indexingo",
   keywords: ["Indexingo", "URL audit", "technical SEO", "Google Search Console", "bulk URL audit", "crawlability checks"],
   verification: {
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "Indexingo | URL Indexing & Technical SEO Toolkit",
-    description: "Bulk URL audits, crawlability checks and Google Search Console inspection workflows.",
+    description: "Technical SEO checks, bulk backlink URL audits and Google Search Console inspection workflows.",
     type: "website", siteName: "Indexingo", url: siteUrl,
     images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Indexingo URL indexing and technical SEO toolkit" }],
   },
