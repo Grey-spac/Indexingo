@@ -1,1 +1,80 @@
-import type{Metadata}from"next";import{SiteFooter,SiteHeader}from"@/components/site-chrome";import{getPublicRows}from"@/lib/site-data";export const metadata:Metadata={title:"Digital Services",description:"Explore SEO, paid advertising, website development, local SEO, analytics and practical automation services.",alternates:{canonical:"/services"},openGraph:{title:"Digital Services | Indexingo",description:"Explore SEO, paid advertising, website development, local SEO, analytics and automation services.",url:"/services",type:"website"}};type S={slug:string;title:string;summary:string;description:string;icon:string};const fallback:S[]=[{slug:"seo",title:"SEO & Search Visibility",summary:"Build a stronger foundation for organic discovery.",description:"Technical SEO, on-page improvements, content structure and search visibility planning.",icon:"⌕"},{slug:"ads",title:"Google & Meta Ads",summary:"Reach the right audience with measurable campaigns.",description:"Campaign planning, conversion tracking, creative testing and performance optimisation.",icon:"↗"},{slug:"web",title:"Website Design & Development",summary:"Fast, responsive websites built around your goals.",description:"Modern website experiences, landing pages, UX improvements and ongoing website operations.",icon:"◇"},{slug:"local",title:"Local SEO & Business Profile",summary:"Make your local presence easier to discover.",description:"Business profile optimisation, local landing pages and consistent business information.",icon:"⌖"},{slug:"analytics",title:"Analytics & Conversion Tracking",summary:"Understand what is working across digital channels.",description:"Analytics setup, tag management, conversion events and reporting foundations.",icon:"◎"},{slug:"automation",title:"AI & Workflow Automation",summary:"Reduce repetitive work with practical automation.",description:"AI-assisted workflows, process automation and connected digital operations.",icon:"✧"}];export default async function ServicesPage(){const rows=await getPublicRows<S>("service_catalog","select=slug,title,summary,description,icon&is_active=eq.true&order=sort_order.asc"),items=rows.length?rows:fallback;return <div className="site-page"><div className="page-wrap"><SiteHeader/><main className="subpage-content"><span className="page-eyebrow">WHAT WE CAN WORK ON</span><h1>Digital services with <em>purpose.</em></h1><p className="page-lead">Choose a starting point. We can shape the scope around your website, business goals and current setup.</p><section className="service-grid">{items.map(x=><article className="glass-panel service-card" key={x.slug}><span className="story-icon">{x.icon}</span><h2>{x.title}</h2><p className="service-summary">{x.summary}</p><p>{x.description}</p><a href="/contact">Discuss this service <span>↗</span></a></article>)}</section><section className="page-callout"><div><h2>Not sure where to start?</h2><p>Describe what you are trying to achieve.</p></div><a className="header-cta" href="/contact">Start a conversation ↗</a></section></main><SiteFooter/></div></div>}
+import type { Metadata } from "next";
+import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+
+export const metadata: Metadata = {
+  title: "SEO & Backlink Audit Capabilities",
+  description: "Explore Indexingo's technical SEO checks, bulk backlink URL diagnostics and Google Search Console URL inspection workflow.",
+  alternates: { canonical: "/services" },
+  openGraph: {
+    title: "SEO & Backlink Audit Capabilities | Indexingo",
+    description: "Review technical URL health, backlink page signals and Google Search Console inspection data.",
+    url: "/services",
+    type: "website"
+  }
+};
+
+const capabilities = [
+  {
+    number: "01",
+    title: "Technical URL health checks",
+    summary: "Find common crawlability and indexability signals on public pages.",
+    details: "Review HTTP status, redirects, page titles, meta descriptions, H1 presence, canonical signals, robots directives and robots.txt availability."
+  },
+  {
+    number: "02",
+    title: "Bulk backlink page diagnostics",
+    summary: "Review multiple backlink destination pages in one controlled workflow.",
+    details: "Import public backlink-page URLs from a CSV or text file, check technical responses in batches and export the findings for further review. A technical pass does not prove link quality or Google indexing."
+  },
+  {
+    number: "03",
+    title: "Google Search Console inspection",
+    summary: "View Google's reported indexing information for properties you can access.",
+    details: "Connect an authorised Google account, select an available Search Console property and inspect a URL using Google's read-only URL Inspection API."
+  },
+  {
+    number: "04",
+    title: "SEO, GEO and AEO learning resources",
+    summary: "Build a stronger content and discoverability process with practical guidance.",
+    details: "Use clear explanations about crawlability, helpful content, source credibility and answer-focused structure. These resources are guidance, not a promise of search rankings or AI citations."
+  }
+];
+
+export default function ServicesPage() {
+  return (
+    <div className="site-page">
+      <div className="page-wrap">
+        <SiteHeader />
+        <main className="subpage-content">
+          <span className="page-eyebrow">INDEXINGO PLATFORM</span>
+          <h1>SEO and backlink insights, <em>in one workspace.</em></h1>
+          <p className="page-lead">
+            Indexingo brings technical URL checks, bulk backlink-page diagnostics and Google Search Console inspection into one practical workflow. Each result is labelled according to what the tool can actually verify.
+          </p>
+          <section className="service-grid" aria-label="Indexingo platform capabilities">
+            {capabilities.map((item) => (
+              <article className="glass-panel service-card" key={item.number}>
+                <span className="story-icon">{item.number}</span>
+                <h2>{item.title}</h2>
+                <p className="service-summary">{item.summary}</p>
+                <p>{item.details}</p>
+                <a href="/workspace">Open workspace <span>↗</span></a>
+              </article>
+            ))}
+          </section>
+          <section className="page-callout">
+            <div>
+              <h2>Start with a technical check.</h2>
+              <p>Audit public URLs, then use Search Console for properties you manage.</p>
+            </div>
+            <a className="header-cta" href="/workspace">Open SEO workspace ↗</a>
+          </section>
+          <p className="page-lead">
+            Important: Indexingo does not submit third-party backlink pages to Google and cannot guarantee crawling, indexing, rankings, traffic or AI-search citations.
+          </p>
+        </main>
+        <SiteFooter />
+      </div>
+    </div>
+  );
+}
