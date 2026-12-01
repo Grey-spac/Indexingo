@@ -259,3 +259,12 @@ html.theme-dark .site-page .site-unified-footer,html.theme-dark .workspace-page 
 }
 html.theme-dark .site-unified-footer .footer-col h3,html.theme-dark .site-unified-footer .business-name { color:#e1e6ed !important; }
 html.theme-dark .site-unified-footer .footer-col a,html.theme-dark .site-unified-footer .footer-intro p { color:#aeb7c3 !important; }
+
+
+/* Accessible header login shortcut */
+.site-unified-header .site-login-link{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;min-height:38px!important;padding:8px 12px!important;border:1px solid rgba(91,108,215,.22)!important;border-radius:999px!important;background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(228,235,255,.82))!important;color:#4654c9!important;font-size:10px!important;font-weight:850!important;text-decoration:none!important;white-space:nowrap!important;box-shadow:0 5px 16px rgba(77,91,190,.08)!important;transition:transform .2s,box-shadow .2s!important}
+.site-unified-header .site-login-link:hover{transform:translateY(-1px)!important;box-shadow:0 8px 20px rgba(77,91,190,.15)!important}
+.site-unified-header .site-login-link svg{width:16px!important;height:16px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+html.theme-dark .site-unified-header .site-login-link{background:linear-gradient(145deg,#414750,#242930)!important;border-color:rgba(255,255,255,.18)!important;color:#e5eaff!important}
+@media(max-width:700px){.site-unified-header .site-login-link{min-height:36px!important;padding:7px 9px!important;font-size:9px!important;gap:5px!important}.site-unified-header .site-login-link svg{width:15px!important;height:15px!important}}
+@media(max-width:420px){.site-unified-header .site-login-link span{display:none!important}.site-unified-header .site-login-link{width:36px!important;padding:7px!important;flex:0 0 36px!important}}
