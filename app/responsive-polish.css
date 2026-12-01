@@ -290,3 +290,47 @@ html.theme-dark .site-unified-header .site-login-link{background:linear-gradient
   .site-unified-header .site-login-link { width:36px !important; min-width:36px !important; padding:7px !important; }
   .site-unified-header .site-login-link span { display:none !important; }
 }
+
+
+/* Definitive shared header layout: desktop navigation on wide screens,
+   one compact action row and hamburger navigation on tablet/mobile. */
+.site-unified-header { box-sizing:border-box!important; width:100%!important; min-width:0!important; }
+.site-unified-header .site-header-top { display:flex!important; align-items:center!important; justify-content:space-between!important; gap:14px!important; min-width:0!important; }
+.site-unified-header .site-header-actions { display:flex!important; align-items:center!important; justify-content:flex-end!important; gap:8px!important; flex:0 0 auto!important; min-width:0!important; }
+.site-unified-header .site-login-link { display:inline-flex!important; flex:0 0 auto!important; align-items:center!important; justify-content:center!important; gap:6px!important; }
+.site-unified-header .site-menu-toggle { display:none!important; }
+.site-unified-header .site-complete-nav { display:flex!important; align-items:center!important; flex-wrap:nowrap!important; justify-content:space-between!important; gap:4px!important; width:100%!important; overflow:visible!important; }
+.site-unified-header .site-complete-nav a { flex:0 1 auto!important; min-width:0!important; white-space:nowrap!important; padding:8px clamp(6px,.8vw,12px)!important; font-size:clamp(10px,.78vw,12px)!important; }
+.site-unified-header .site-nav.is-open { display:flex!important; }
+@media (min-width:1101px) {
+ .site-unified-header .site-menu-toggle { display:none!important; }
+ .site-unified-header .site-complete-nav { display:flex!important; }
+ .site-unified-header .site-complete-nav.is-open { display:flex!important; }
+}
+@media (max-width:1100px) {
+ .site-unified-header .site-menu-toggle { display:flex!important; flex:0 0 40px!important; width:40px!important; height:40px!important; }
+ .site-unified-header .site-complete-nav { display:none!important; }
+ .site-unified-header .site-complete-nav.is-open { display:grid!important; grid-template-columns:repeat(3,minmax(0,1fr))!important; gap:8px!important; overflow:visible!important; white-space:normal!important; }
+ .site-unified-header .site-complete-nav.is-open a { justify-content:center!important; white-space:normal!important; text-align:center!important; overflow-wrap:anywhere!important; }
+}
+@media (max-width:700px) {
+ .site-unified-header { padding:11px 12px!important; }
+ .site-unified-header .site-brand { flex:0 1 116px!important; gap:6px!important; }
+ .site-unified-header .site-brand img { width:36px!important; height:36px!important; flex-basis:36px!important; }
+ .site-unified-header .site-brand strong { font-size:16px!important; }
+ .site-unified-header .site-brand small { font-size:6px!important; white-space:normal!important; }
+ .site-unified-header .site-header-actions { gap:6px!important; }
+ .site-unified-header .site-header-status { display:none!important; }
+ .site-unified-header .site-theme-toggle { width:36px!important; height:36px!important; min-height:36px!important; padding:6px!important; flex:0 0 36px!important; }
+ .site-unified-header .site-theme-toggle small { display:none!important; }
+ .site-unified-header .site-login-link { width:36px!important; height:36px!important; min-height:36px!important; flex:0 0 36px!important; padding:6px!important; }
+ .site-unified-header .site-login-link span { display:none!important; }
+ .site-unified-header .site-login-link svg { width:16px!important; height:16px!important; }
+ .site-unified-header .header-cta { min-height:36px!important; padding:7px 9px!important; font-size:9px!important; }
+ .site-unified-header .site-menu-toggle { width:36px!important; height:36px!important; flex-basis:36px!important; }
+ .site-unified-header .site-complete-nav.is-open { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+}
+@media (max-width:380px) {
+ .site-unified-header .site-brand { flex-basis:100px!important; }
+ .site-unified-header .header-cta { display:none!important; }
+}
