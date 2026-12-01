@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import "./account.css";
@@ -10,6 +11,7 @@ type Profile = { full_name: string; website: string | null; avatar_url: string |
 type Mode = "signin" | "signup" | "forgot";
 
 export default function AccountPage() {
+  const router = useRouter();
   const supabase = useMemo(() => getSupabaseBrowserClient(), []);
   const [mode, setMode] = useState<Mode>("signin");
   const [user, setUser] = useState<{ id: string; email?: string } | null>(null);
@@ -88,6 +90,7 @@ export default function AccountPage() {
           await ensureProfile(data.user.id, String(data.user.user_metadata?.full_name || ""));
           setUser({ id: data.user.id, email: data.user.email });
           setNotice("You are signed in.");
+          if (new URLSearchParams(window.location.search).get("next") === "/admin") router.push("/admin");
         }
       }
     } catch (caught) {
