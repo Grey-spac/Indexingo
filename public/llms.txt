@@ -1,6 +1,6 @@
 # Indexingo
 
-> Indexingo is a practical URL indexing and technical SEO toolkit. It helps website owners review public URL technical signals, organise bulk URL checks, and understand Google Search Console inspection data.
+> Indexingo is a technical SEO and backlink audit workspace. It helps users review public URL signals, run bulk backlink-page checks, and inspect Google Search Console data for properties they are authorised to access.
 
 ## Website
 
@@ -20,9 +20,9 @@
 
 ## What the toolkit does
 
-- Checks selected technical signals for publicly accessible URLs.
+- Checks selected technical SEO signals for publicly accessible URLs, including backlink-page URLs.
 - Reports page metadata and crawl-related signals where available.
-- Supports bulk URL workflows and CSV export.
+- Supports bulk URL audit workflows and CSV export.
 - Can display Google Search Console URL inspection information when a user connects an authorised Google account.
 
 ## Important limitations
