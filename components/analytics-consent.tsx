@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 
+type AnalyticsDataLayerItem = Record<string, unknown> | IArguments;
+
 export default function AnalyticsConsent({ gtmId, ga4Id }: { gtmId?: string; ga4Id?: string }) {
   useEffect(() => {
     const load = () => {
@@ -17,14 +19,14 @@ export default function AnalyticsConsent({ gtmId, ga4Id }: { gtmId?: string; ga4
       } else if (ga4Id) {
         script.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(ga4Id);
         window.dataLayer = window.dataLayer || [];
-        window.gtag = function gtag(){ window.dataLayer.push(arguments); };
+        window.gtag = function gtag() { window.dataLayer.push(arguments); };
         window.gtag("js", new Date());
         window.gtag("config", ga4Id);
       } else {
         return;
       }
       document.head.appendChild(script);
-      if (gtmId) {
+      if (gtmId && !document.getElementById("indexingo-consented-clarity")) {
         const clarity = document.createElement("script");
         clarity.id = "indexingo-consented-clarity";
         clarity.async = true;
@@ -41,7 +43,7 @@ export default function AnalyticsConsent({ gtmId, ga4Id }: { gtmId?: string; ga4
 
 declare global {
   interface Window {
-    dataLayer?: IArguments[] | Record<string, unknown>[];
+    dataLayer?: AnalyticsDataLayerItem[];
     gtag?: (...args: unknown[]) => void;
   }
 }
