@@ -18,8 +18,8 @@ export default function AnalyticsConsent({ gtmId, ga4Id }: { gtmId?: string; ga4
         script.src = "https://www.googletagmanager.com/gtm.js?id=" + encodeURIComponent(gtmId);
       } else if (ga4Id) {
         script.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(ga4Id);
-        window.dataLayer = window.dataLayer || [];
-        window.gtag = function gtag() { window.dataLayer.push(arguments); };
+        const dataLayer = window.dataLayer ?? (window.dataLayer = []);
+        window.gtag = function gtag() { dataLayer.push(arguments); };
         window.gtag("js", new Date());
         window.gtag("config", ga4Id);
       } else {
