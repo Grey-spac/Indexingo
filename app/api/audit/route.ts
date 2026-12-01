@@ -84,6 +84,7 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     if (typeof body.url !== "string") return NextResponse.json({ error: "URL is required" }, { status: 400 });
     const original = await safeUrl(body.url);
+    const target = typeof body.targetUrl === "string" && body.targetUrl.trim() ? await safeUrl(body.targetUrl.trim()) : null;
     let current = original;
     let response: Response | null = null;
 
@@ -114,6 +115,24 @@ export async function POST(req: NextRequest) {
       robotsTxt = robotsResponse.ok ? "available" : robotsResponse.status === 404 ? "not_found" : "http_" + robotsResponse.status;
     } catch { robotsTxt = "unreachable"; }
     const noindex = /noindex/i.test(robotsMeta) || /noindex/i.test(xRobots);
+    let backlink = { checked: Boolean(target), found: false, href: "", anchorText: "", rel: "", linkType: "not_checked" };
+    if (target && html) {
+      const anchors = Array.from(html.matchAll(/<a\\b([^>]*)>([\\s\\S]*?)<\\/a>/gi));
+      for (const match of anchors) {
+        const attrs = match[1] || "";
+        const hrefMatch = attrs.match(/\\bhref\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))/i);
+        if (!hrefMatch) continue;
+        let resolved: URL;
+        try { resolved = new URL(hrefMatch[1] || hrefMatch[2] || hrefMatch[3], current); } catch { continue; }
+        if (resolved.origin !== target.origin || resolved.pathname.replace(/\\/$/, "") !== target.pathname.replace(/\\/$/, "")) continue;
+        const rel = (attrs.match(/\\brel\\s*=\\s*(?:"([^"]*)"|'([^']*)')/i)?.[1] || attrs.match(/\\brel\\s*=\\s*(?:"([^"]*)"|'([^']*)')/i)?.[2] || "").toLowerCase();
+        const anchorText = (match[2] || "").replace(/<[^>]*>/g, " ").replace(/\\s+/g, " ").trim().slice(0, 300);
+        const linkType = rel.split(/\\s+/).includes("sponsored") ? "sponsored" : rel.split(/\\s+/).includes("ugc") ? "ugc" : rel.split(/\\s+/).includes("nofollow") ? "nofollow" : "follow";
+        backlink = { checked: true, found: true, href: resolved.toString(), anchorText, rel, linkType };
+        break;
+      }
+      if (!backlink.found) backlink = { ...backlink, checked: true, linkType: "missing" };
+    }
     const redirected = current.toString() !== original.toString();
     const issue = response.status >= 400 ? "HTTP " + response.status :
       noindex ? "Noindex directive detected" :
@@ -124,7 +143,7 @@ export async function POST(req: NextRequest) {
       requestedUrl: body.url, finalUrl: current.toString(), httpStatus: response.status,
       contentType, redirect: redirected, title: extract(html, "title"),
       metaDescription: getMeta(html, "description"), h1: extract(html, "h1"),
-      canonical, robotsMeta, xRobots, robotsTxt, noindex,
+      canonical, robotsMeta, xRobots, robotsTxt, noindex, backlink,
       indexStatus: "unverified", issue, auditedAt: new Date().toISOString()
     });
   } catch (error) {
