@@ -237,3 +237,17 @@ html.theme-dark .site-header-host > .site-chrome-header.site-unified-header { ba
   .site-header-host .site-login-link,
   .site-header-host .site-menu-toggle { flex-basis:32px !important; width:32px !important; min-width:32px !important; height:32px !important; }
 }
+
+/* Final shared-header behavior: sticky without reserving artificial top space. */
+.site-header-host{
+  position:sticky!important;top:8px!important;left:auto!important;transform:none!important;
+  width:100%!important;max-width:1320px!important;min-width:0!important;
+  margin:0 auto 24px!important;padding:0 clamp(10px,2vw,24px)!important;
+  z-index:10000!important;box-sizing:border-box!important;
+}
+.site-header-host>.site-chrome-header.site-unified-header{
+  margin:0!important;width:100%!important;max-width:none!important;
+}
+@media(max-width:900px){
+  .site-header-host{top:max(6px,env(safe-area-inset-top))!important;margin-bottom:18px!important}
+}
