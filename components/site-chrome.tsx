@@ -93,7 +93,7 @@ export function SiteFooter() {
         </div>
         <div className="footer-col">
           <h3>Pages &amp; Information</h3>
-          <Link href="/about">About</Link><Link href="/services">Services</Link><Link href="/faq">Frequently Asked Questions</Link><Link href="/contact">Contact</Link><Link href="/privacy">Privacy Policy</Link><Link href="/terms">Terms of Use</Link><a href="/sitemap.xml">XML Sitemap ↗</a><a href="/robots.txt">Robots.txt ↗</a>
+          <Link href="/about">About</Link><Link href="/services">Services</Link><Link href="/faq">Frequently Asked Questions</Link><Link href="/contact">Contact</Link><Link href="/privacy">Privacy Policy</Link><Link href="/terms">Terms of Use</Link><button className="footer-privacy-settings" type="button" onClick={() => window.dispatchEvent(new Event("indexingo-open-privacy-settings"))}>Privacy Settings</button><a href="/sitemap.xml">XML Sitemap ↗</a><a href="/robots.txt">Robots.txt ↗</a>
         </div>
         <div className="footer-col footer-contact">
           <h3>Contact &amp; Support</h3>
