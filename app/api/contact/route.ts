@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
     if (name.length < 2 || name.length > 100) {
       return NextResponse.json({ error: "Please enter your name." }, { status: 400 });
     }
-    if (!/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email) || email.length > 254) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
       return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
     }
     if (phone.length > 30 || service.length > 120 || message.length < 10 || message.length > 3000) {
