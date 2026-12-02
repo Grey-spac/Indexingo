@@ -40,6 +40,7 @@ export function SiteHeader() {
   }, [menuOpen]);
 
   return (
+    <div className="site-header-host">
     <header className="site-chrome-header glass-panel site-unified-header">
       <div className="site-header-top">
         <Link className="site-brand" href="/" aria-label="Indexingo home" onClick={() => setMenuOpen(false)}>
@@ -73,6 +74,7 @@ export function SiteHeader() {
         })}
       </nav>
     </header>
+    </div>
   );
 }
 
