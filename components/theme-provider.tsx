@@ -26,6 +26,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.classList.toggle("theme-dark", theme === "dark");
     document.documentElement.dataset.theme = theme;
     document.body.classList.toggle("theme-dark", theme === "dark");
+    document.body.dataset.theme = theme;
     try { window.localStorage.setItem("indexingo-theme", theme); } catch { /* Storage is optional. */ }
   }, [theme, ready]);
 
