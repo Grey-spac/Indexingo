@@ -39,7 +39,7 @@ html.theme-dark .site-unified-header .header-cta{background:linear-gradient(120d
 html.theme-dark .site-unified-footer{color:#aeb7c3}
 html.theme-dark .site-unified-footer .footer-col h3,html.theme-dark .site-unified-footer .business-name{color:#e1e6ed}
 html.theme-dark .site-unified-footer .footer-col a,html.theme-dark .site-unified-footer .footer-intro p{color:#aeb7c3}
-@media(max-width:1180px){
+@media(max-width:980px){
  .site-unified-header .site-menu-toggle{display:flex!important}
  .site-unified-header .site-complete-nav{display:none!important}
  .site-unified-header .site-complete-nav.is-open{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;padding-top:7px!important}
