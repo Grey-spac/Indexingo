@@ -775,3 +775,51 @@ html.theme-dark .site-header-host > .site-chrome-header.site-unified-header {
     transform:none !important;
   }
 }
+
+
+/* MOBILE HEADER VISIBILITY HOTFIX — collapsed navigation must stay hidden until menu button is opened. */
+@media (max-width:760px) {
+  .site-header-host .site-complete-nav,
+  .site-header-host .site-complete-nav:not(.is-open) {
+    display:none !important;
+    visibility:hidden !important;
+    height:0 !important;
+    min-height:0 !important;
+    margin:0 !important;
+    padding:0 !important;
+    border:0 !important;
+    overflow:hidden !important;
+  }
+  .site-header-host .site-complete-nav.is-open {
+    display:flex !important;
+    visibility:visible !important;
+    height:auto !important;
+    min-height:0 !important;
+    flex-direction:column !important;
+    align-items:stretch !important;
+    justify-content:flex-start !important;
+    gap:6px !important;
+    margin:0 !important;
+    padding:10px 0 4px !important;
+    overflow:visible !important;
+    border-top:1px solid rgba(105,120,155,.18) !important;
+  }
+  .site-header-host .site-complete-nav.is-open > a,
+  .site-header-host .site-complete-nav.is-open > .site-nav-dropdown,
+  .site-header-host .site-complete-nav.is-open > .site-nav-dropdown > .site-nav-dropdown-trigger {
+    display:flex !important;
+    width:100% !important;
+    min-width:0 !important;
+    justify-content:center !important;
+  }
+  .site-header-host .site-complete-nav.is-open > a {
+    min-height:40px !important;
+  }
+  .site-header-host .site-nav-dropdown.is-open > .site-nav-dropdown-menu {
+    display:grid !important;
+    position:static !important;
+    width:100% !important;
+    transform:none !important;
+    margin-top:5px !important;
+  }
+}
