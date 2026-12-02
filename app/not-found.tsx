@@ -1,9 +1,7 @@
 import Link from "next/link";
-import { SiteFooter, SiteHeader } from "@/components/site-chrome";
-
 export default function NotFound() {
   return <div className="site-page"><div className="page-wrap">
-    <SiteHeader />
+    
     <main className="subpage-content" style={{minHeight:"52vh",display:"grid",alignContent:"center",textAlign:"center"}}>
       <span className="page-eyebrow">404 · PAGE NOT FOUND</span>
       <h1>This page seems to be <em>off the map.</em></h1>
@@ -13,6 +11,6 @@ export default function NotFound() {
         <Link className="header-cta" href="/workspace">Open toolkit ↗</Link>
       </div>
     </main>
-    <SiteFooter />
+    
   </div></div>;
 }
