@@ -209,6 +209,11 @@ export default function IndexingoWorkspace() {
           <p className="fine-print">Google's URL Inspection API reports the last indexed view; it is not a live indexing request. The API is read-only and subject to Google's per-property quotas. Indexingo does not use the restricted Indexing API for ordinary backlink URLs.</p>
         </section>
 
+        <section className="bulk-card">
+          <div className="card-heading"><div><span className="card-kicker">03 / BACKLINK PORTFOLIO</span><h2>Track saved backlinks</h2><p>Save backlink source pages, recheck whether your link is still live, and review technical indexability signals over time.</p></div><span className="connected-pill">Monitor</span></div>
+          <div className="connect-panel"><div><b>Open your backlink monitor</b><p>Manage your saved backlink portfolio, run live rechecks, pause monitoring, and export or review each source page.</p></div><a className="primary-action" href="/backlinks">Open backlink monitor ↗</a></div>
+        </section>
+
         <SiteFooter />
       </div>
     </main>
