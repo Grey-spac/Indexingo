@@ -70,11 +70,8 @@ export function SiteHeader() {
         </div>
       </div>
       <nav id="indexingo-primary-navigation" className={`site-nav site-complete-nav${menuOpen ? " is-open" : ""}`} aria-label="Main navigation">
-        {navigation.filter((item) => item.href !== "/services").map((item) => {
-          const active = item.href === "/" ? pathname === "/" : item.href.startsWith("/#") ? false : pathname === item.href || pathname.startsWith(item.href + "/");
-          return <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} onClick={() => { setMenuOpen(false); setServicesOpen(false); }}>{item.label}</Link>;
-        })}
-        <div className={`site-nav-dropdown${servicesOpen ? " is-open" : ""}`}>
+        {navigation.map((item) => {
+          if (item.href === "/services") return <div className={`site-nav-dropdown${servicesOpen ? " is-open" : ""}`}>
           <button type="button" className="site-nav-dropdown-trigger" aria-expanded={servicesOpen} aria-controls="indexingo-services-menu" onClick={() => setServicesOpen((open) => !open)}>
             Services <span aria-hidden="true">⌄</span>
           </button>
@@ -99,7 +96,10 @@ export function SiteHeader() {
               <Link href="/account" onClick={() => {setMenuOpen(false);setServicesOpen(false);}}>My Account / Sign in</Link>
             </div>
           </div>
-        </div>
+        </div>;
+          const active = item.href === "/" ? pathname === "/" : item.href.startsWith("/#") ? false : pathname === item.href || pathname.startsWith(item.href + "/");
+          return <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} onClick={() => { setMenuOpen(false); setServicesOpen(false); }}>{item.label}</Link>;
+        })}
       </nav>
     </header>
     </div>
