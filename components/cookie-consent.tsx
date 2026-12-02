@@ -7,20 +7,21 @@ export default function CookieConsent() {
   const [hasChoice, setHasChoice] = useState(false);
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("indexingo-cookie-consent");
+    let saved: string | null = null;
+    try { saved = window.localStorage.getItem("indexingo-cookie-consent"); } catch { /* Consent remains changeable for this visit. */ }
     setHasChoice(saved === "accepted" || saved === "rejected");
     setShow(saved !== "accepted" && saved !== "rejected");
   }, []);
 
   function save(value: "accepted" | "rejected") {
-    window.localStorage.setItem("indexingo-cookie-consent", value);
+    try { window.localStorage.setItem("indexingo-cookie-consent", value); } catch { /* Keep the in-memory choice for this visit. */ }
     setHasChoice(true);
     setShow(false);
     window.dispatchEvent(new CustomEvent("indexingo-consent-change", { detail: value }));
   }
 
   function manage() {
-    window.localStorage.removeItem("indexingo-cookie-consent");
+    try { window.localStorage.removeItem("indexingo-cookie-consent"); } catch { /* Re-open the preferences panel anyway. */ }
     setHasChoice(false);
     setShow(true);
   }
