@@ -4,7 +4,6 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import "./account.css";
 
 type Profile = { full_name: string; website: string | null; avatar_url: string | null };
@@ -136,7 +135,7 @@ export default function AccountPage() {
   return (
     <main className="account-page">
       <div className="account-wrap">
-        <SiteHeader />
+        
         <section className="account-intro">
           <span className="account-kicker">YOUR INDEXINGO SPACE</span>
           <h1>One account.<br/><em>Your SEO workspace.</em></h1>
@@ -179,7 +178,7 @@ export default function AccountPage() {
           {error && <p className="account-message error" role="alert">{error}</p>}
           {notice && <p className="account-message success" role="status">{notice}</p>}
         </section>
-        <SiteFooter />
+        
       </div>
     </main>
   );
