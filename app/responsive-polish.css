@@ -347,3 +347,58 @@ html.theme-dark .site-chrome-header .site-complete-nav{border-top-color:rgba(255
 @media(min-width:761px) and (max-width:1050px){.site-chrome-header .site-header-status{display:none!important}.site-chrome-header .header-cta{display:none!important}.site-chrome-header .site-complete-nav{gap:5px!important}.site-chrome-header .site-complete-nav a{font-size:10px!important;padding:7px 8px!important}}
 @media(max-width:760px){.site-chrome-header.site-unified-header{display:flex!important;gap:9px!important}.site-chrome-header .site-menu-toggle{display:flex!important}.site-chrome-header .site-complete-nav{display:none!important;border-top:0!important}.site-chrome-header .site-complete-nav.is-open{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;padding:10px 0 4px!important;border-top:1px solid rgba(105,120,155,.14)!important}.site-chrome-header .site-complete-nav.is-open a{white-space:normal!important;min-width:0!important;justify-content:center!important}.site-chrome-header .site-header-status{display:none!important}}
 @media(max-width:420px){.site-chrome-header .site-brand{flex:0 1 105px!important}.site-chrome-header .site-header-actions{gap:4px!important}.site-chrome-header .header-cta{display:none!important}}
+
+
+/* MOBILE HOMEPAGE REPAIR — prevent desktop two-column panels being squeezed on phones. */
+@media (max-width:760px) {
+  .site-shell { width:calc(100% - 32px) !important; }
+  .site-shell > .site-chrome-header { width:100% !important; }
+  .site-shell .hero {
+    min-height:0 !important;
+    grid-template-columns:minmax(0,1fr) !important;
+    gap:8px !important;
+    padding:34px 24px 24px !important;
+  }
+  .site-shell .hero-copy { min-width:0 !important; }
+  .site-shell .hero h1 {
+    font-size:clamp(36px,8vw,52px) !important;
+    letter-spacing:-1.8px !important;
+    overflow-wrap:normal !important;
+  }
+  .site-shell .hero-lead { max-width:100% !important; font-size:13px !important; }
+  .site-shell .hero-visual { height:260px !important; min-width:0 !important; }
+  .site-shell .orb-back { width:210px !important; height:210px !important; }
+  .site-shell .orb-front { width:140px !important; height:140px !important; }
+  .site-shell .orbit-a { width:290px !important; height:118px !important; }
+  .site-shell .orbit-b { width:255px !important; height:180px !important; }
+  .site-shell .hero-glass-card { right:3% !important; bottom:8px !important; width:132px !important; }
+  .site-shell .metrics-grid { grid-template-columns:minmax(0,1fr) !important; gap:10px !important; margin-bottom:52px !important; }
+  .site-shell .metric-card { min-width:0 !important; padding:15px 16px !important; }
+  .site-shell .workspace-grid,
+  .site-shell .indexing-section { grid-template-columns:minmax(0,1fr) !important; }
+  .site-shell .workspace-main,
+  .site-shell .coverage-card,
+  .site-shell .results-card,
+  .site-shell .indexing-main,
+  .site-shell .factors-card { min-width:0 !important; padding:19px !important; }
+  .site-shell .section-heading { align-items:flex-start !important; flex-direction:column !important; gap:12px !important; }
+  .site-shell .section-heading h2 { font-size:clamp(24px,6vw,31px) !important; }
+  .site-shell .results-heading { align-items:flex-start !important; flex-direction:column !important; }
+  .site-shell .results-actions { display:flex !important; flex-wrap:wrap !important; gap:8px !important; width:100% !important; }
+  .site-shell .results-actions > * { min-width:0 !important; }
+  .site-shell .steps-grid,
+  .site-shell .faq-grid { grid-template-columns:minmax(0,1fr) !important; }
+  .site-shell .table-wrap { max-width:100% !important; overflow-x:auto !important; }
+  .site-shell .table-wrap table { min-width:620px !important; }
+}
+@media (max-width:420px) {
+  .site-shell { width:calc(100% - 20px) !important; }
+  .site-shell .hero { padding:28px 17px 18px !important; }
+  .site-shell .hero-visual { height:220px !important; }
+  .site-shell .hero-actions { flex-wrap:wrap !important; gap:14px !important; }
+  .site-shell .workspace-main,
+  .site-shell .coverage-card,
+  .site-shell .results-card { padding:15px !important; }
+  .site-shell .button-row .button { flex:1 1 100% !important; }
+  .site-shell .input-footer { align-items:flex-start !important; flex-wrap:wrap !important; }
+}
