@@ -24,7 +24,7 @@ export default function BacklinkMonitorPage() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
-  const urls = useMemo(() => Array.from(new Set(raw.split(/[\r\n,]+/).map((v) => v.trim()).filter((v) => v.startsWith("https://") || v.startsWith("http://"))), []);
+  const urls = useMemo(() => Array.from(new Set(raw.split(/[\r\n,]+/).map((v) => v.trim()).filter((v) => v.startsWith("https://") || v.startsWith("http://")))), []);
 
   const request = useCallback(async (path: string, init: RequestInit = {}) => {
     const response = await fetch(path, {
