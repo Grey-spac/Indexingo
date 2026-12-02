@@ -686,3 +686,92 @@ html.theme-dark .site-header-host > .site-chrome-header.site-unified-header {
   .site-header-host .site-nav-dropdown:focus-within > .site-nav-dropdown-menu { display:grid !important; }
   .site-header-host .site-nav-dropdown-menu a { justify-content:center !important; text-align:center !important; }
 }
+
+
+/* FINAL HEADER ALIGNMENT + PREDICTABLE CLICK-TOGGLE DROPDOWN */
+.site-header-host > .site-chrome-header.site-unified-header {
+  position:relative !important;
+  z-index:300 !important;
+}
+.site-header-host .site-complete-nav {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  flex-wrap:wrap !important;
+  gap:8px !important;
+  min-height:42px !important;
+}
+.site-header-host .site-complete-nav > a,
+.site-header-host .site-complete-nav > .site-nav-dropdown > .site-nav-dropdown-trigger {
+  box-sizing:border-box !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  min-width:104px !important;
+  min-height:38px !important;
+  padding:8px 16px !important;
+  border-radius:999px !important;
+  line-height:1.2 !important;
+  text-align:center !important;
+}
+.site-header-host .site-nav-dropdown {
+  position:relative !important;
+  display:inline-flex !important;
+  align-items:center !important;
+}
+.site-header-host .site-nav-dropdown-menu {
+  display:none !important;
+  pointer-events:none !important;
+}
+.site-header-host .site-nav-dropdown.is-open > .site-nav-dropdown-menu {
+  display:grid !important;
+  pointer-events:auto !important;
+}
+/* Do not use :hover or :focus-within to keep a clicked dropdown open.
+   React's is-open state is the single source of truth, so a second click closes it. */
+.site-header-host .site-nav-dropdown:hover > .site-nav-dropdown-menu,
+.site-header-host .site-nav-dropdown:focus-within > .site-nav-dropdown-menu {
+  display:none !important;
+}
+.site-header-host .site-nav-dropdown.is-open:hover > .site-nav-dropdown-menu,
+.site-header-host .site-nav-dropdown.is-open:focus-within > .site-nav-dropdown-menu {
+  display:grid !important;
+}
+.site-header-host .site-nav-dropdown-trigger {
+  min-width:104px !important;
+  min-height:38px !important;
+  font-weight:700 !important;
+}
+@media (min-width:761px) {
+  .site-header-host .site-complete-nav {
+    justify-content:center !important;
+    flex-wrap:nowrap !important;
+    gap:clamp(8px,2vw,22px) !important;
+  }
+  .site-header-host .site-nav-dropdown-menu {
+    top:calc(100% + 6px) !important;
+    left:50% !important;
+    transform:translateX(-50%) !important;
+  }
+}
+@media (max-width:760px) {
+  .site-header-host .site-complete-nav.is-open {
+    display:flex !important;
+    flex-direction:column !important;
+    align-items:stretch !important;
+    justify-content:flex-start !important;
+    gap:6px !important;
+  }
+  .site-header-host .site-complete-nav.is-open > a,
+  .site-header-host .site-complete-nav.is-open > .site-nav-dropdown,
+  .site-header-host .site-complete-nav.is-open > .site-nav-dropdown > .site-nav-dropdown-trigger {
+    width:100% !important;
+    min-width:0 !important;
+  }
+  .site-header-host .site-complete-nav.is-open > a {
+    min-height:40px !important;
+  }
+  .site-header-host .site-nav-dropdown-menu {
+    transform:none !important;
+  }
+}
