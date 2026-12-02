@@ -46,7 +46,7 @@ export function SiteHeader() {
           <span><strong>indexingo</strong><small>URL INDEXING &amp; SEO TOOLKIT</small></span>
         </Link>
         <div className="site-header-actions">
-          <span className="site-header-status"><i /> All systems ready</span>
+          <span className="site-header-status"><i /> SEO workspace</span>
           <button className="site-theme-toggle" type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`} aria-pressed={theme === "dark"}>
             <span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span>
             <small>{theme === "light" ? "Dark mode" : "Light mode"}</small>
