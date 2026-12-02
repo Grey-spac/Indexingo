@@ -988,3 +988,118 @@ html.theme-dark .site-header-host > .site-chrome-header.site-unified-header {
   .site-header-host .site-complete-nav > a,
   .site-header-host .site-nav-dropdown > .site-nav-dropdown-trigger { padding-inline:3px !important; font-size:9px !important; }
 }
+
+
+/* MOBILE HAMBURGER MENU — explicit two-row grid: brand/actions first, menu panel only on toggle. */
+@media (max-width:760px) {
+  .site-header-host > .site-chrome-header.site-unified-header {
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) max-content !important;
+    grid-template-rows:auto auto !important;
+    grid-template-areas:"brand actions" "navigation navigation" !important;
+    align-items:center !important;
+    column-gap:8px !important;
+    row-gap:0 !important;
+    padding:9px 10px !important;
+  }
+  .site-header-host .site-header-top { display:contents !important; }
+  .site-header-host .site-brand { grid-area:brand !important; }
+  .site-header-host .site-header-actions {
+    grid-area:actions !important;
+    display:flex !important;
+    align-items:center !important;
+    justify-content:flex-end !important;
+    gap:5px !important;
+  }
+  .site-header-host .site-header-status,
+  .site-header-host .header-cta,
+  .site-header-host .site-theme-toggle small,
+  .site-header-host .site-login-link span { display:none !important; }
+  .site-header-host .site-theme-toggle,
+  .site-header-host .site-login-link,
+  .site-header-host .site-menu-toggle {
+    display:inline-flex !important;
+    flex:0 0 34px !important;
+    width:34px !important;
+    min-width:34px !important;
+    height:34px !important;
+    align-items:center !important;
+    justify-content:center !important;
+    padding:0 !important;
+  }
+  .site-header-host .site-menu-toggle {
+    flex-direction:column !important;
+    gap:4px !important;
+    border-radius:10px !important;
+    cursor:pointer !important;
+  }
+  .site-header-host .site-menu-toggle span {
+    display:block !important;
+    width:17px !important;
+    height:2px !important;
+    border-radius:2px !important;
+    background:currentColor !important;
+  }
+  .site-header-host .site-complete-nav,
+  .site-header-host .site-complete-nav:not(.is-open) {
+    grid-area:navigation !important;
+    display:none !important;
+    visibility:hidden !important;
+    height:0 !important;
+    min-height:0 !important;
+    margin:0 !important;
+    padding:0 !important;
+    border:0 !important;
+    overflow:hidden !important;
+  }
+  .site-header-host .site-complete-nav.is-open {
+    grid-area:navigation !important;
+    display:flex !important;
+    visibility:visible !important;
+    flex-direction:column !important;
+    flex-wrap:nowrap !important;
+    align-items:stretch !important;
+    justify-content:flex-start !important;
+    gap:5px !important;
+    width:100% !important;
+    height:auto !important;
+    min-height:0 !important;
+    margin-top:9px !important;
+    padding:9px 0 2px !important;
+    border-top:1px solid rgba(120,130,150,.2) !important;
+    overflow:visible !important;
+  }
+  .site-header-host .site-complete-nav.is-open > a,
+  .site-header-host .site-complete-nav.is-open > .site-nav-dropdown {
+    display:flex !important;
+    width:100% !important;
+    min-width:0 !important;
+    min-height:39px !important;
+    justify-content:center !important;
+    align-items:center !important;
+    flex:0 0 auto !important;
+  }
+  .site-header-host .site-complete-nav.is-open > a {
+    padding:8px 12px !important;
+    white-space:nowrap !important;
+  }
+  .site-header-host .site-complete-nav.is-open > .site-nav-dropdown {
+    flex-direction:column !important;
+    align-items:stretch !important;
+  }
+  .site-header-host .site-complete-nav.is-open .site-nav-dropdown-trigger {
+    display:flex !important;
+    width:100% !important;
+    min-height:39px !important;
+    justify-content:center !important;
+  }
+  .site-header-host .site-nav-dropdown.is-open > .site-nav-dropdown-menu {
+    display:grid !important;
+    position:static !important;
+    width:100% !important;
+    max-width:100% !important;
+    transform:none !important;
+    margin-top:5px !important;
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+}
