@@ -1392,119 +1392,28 @@ html.theme-dark .site-unified-footer .footer-privacy-settings:hover { color:#fff
 }
 
 
-/* GLOBAL STICKY HEADER — SiteHeader is mounted once in app/layout.tsx, directly under body. */
-.site-header-host {
-  position:sticky !important;
-  top:0 !important;
-  z-index:1200 !important;
-  width:100% !important;
-  max-width:1360px !important;
-  margin:0 auto !important;
-  padding:8px 12px 0 !important;
-  box-sizing:border-box !important;
-  isolation:isolate !important;
-  overflow:visible !important;
+/* Canonical shared header behavior: sticky in document flow; no artificial body offset. */
+.site-header-host{
+  position:sticky!important;
+  top: max(6px, env(safe-area-inset-top))!important;
+  left:auto!important;right:auto!important;transform:none!important;
+  z-index:5000!important;
+  display:block!important;
+  width:100%!important;max-width:1360px!important;min-width:0!important;
+  margin:0 auto 18px!important;
+  padding:8px clamp(8px,2vw,16px) 0!important;
+  box-sizing:border-box!important;
+  isolation:isolate!important;overflow:visible!important;background:transparent!important;
 }
-.site-header-host > .site-chrome-header.site-unified-header {
-  position:relative !important;
-  z-index:1201 !important;
-  margin:0 0 18px !important;
-  scroll-margin-top:90px !important;
+.site-header-host>.site-chrome-header.site-unified-header{
+  position:relative!important;z-index:5001!important;
+  width:100%!important;margin:0!important;
 }
 .site-header-host .site-complete-nav.is-open,
-.site-header-host .site-nav-dropdown.is-open > .site-nav-dropdown-menu {
-  z-index:1202 !important;
+.site-header-host .site-nav-dropdown.is-open>.site-nav-dropdown-menu{z-index:5002!important}
+@media(max-width:900px){
+  .site-header-host{top:max(4px,env(safe-area-inset-top))!important;margin-bottom:14px!important;padding:5px 8px 0!important}
 }
-@media (max-width:900px) {
-  .site-header-host {
-    top:0 !important;
-    padding:6px 8px 0 !important;
-    margin:0 auto !important;
-  }
-  .site-header-host > .site-chrome-header.site-unified-header {
-    margin-bottom:14px !important;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .site-header-host { transition:background-color .2s ease !important; }
-}
-
-
-/* FIXED GLOBAL HEADER: stays visible while scrolling on every route. */
-body {
-  padding-top: 112px !important;
-}
-.site-header-host {
-  position:fixed !important;
-  top:0 !important;
-  left:0 !important;
-  right:0 !important;
-  z-index:5000 !important;
-  width:100% !important;
-  max-width:1360px !important;
-  margin:0 auto !important;
-  padding:8px 12px 0 !important;
-  box-sizing:border-box !important;
-  isolation:isolate !important;
-  overflow:visible !important;
-  background:transparent !important;
-  transform:none !important;
-}
-.site-header-host > .site-chrome-header.site-unified-header {
-  position:relative !important;
-  z-index:5001 !important;
-  margin:0 0 12px !important;
-}
-.site-header-host .site-complete-nav.is-open,
-.site-header-host .site-nav-dropdown.is-open > .site-nav-dropdown-menu {
-  z-index:5002 !important;
-}
-@media (max-width:900px) {
-  body { padding-top:76px !important; }
-  .site-header-host { padding:6px 8px 0 !important; }
-  .site-header-host > .site-chrome-header.site-unified-header { margin-bottom:8px !important; }
-}
-@media (max-width:380px) {
-  body { padding-top:72px !important; }
-  .site-header-host { padding-inline:6px !important; }
-}
-
-
-/* Privacy Settings should look exactly like the other footer text links. */
-.site-unified-footer .footer-col > .footer-privacy-settings {
-  appearance:none !important;
-  display:inline !important;
-  width:auto !important;
-  max-width:none !important;
-  min-height:0 !important;
-  margin:0 !important;
-  padding:0 !important;
-  border:0 !important;
-  border-radius:0 !important;
-  background:transparent !important;
-  box-shadow:none !important;
-  color:#687697 !important;
-  font:600 10px/normal inherit !important;
-  text-align:left !important;
-  text-decoration:none !important;
-  text-underline-offset:0 !important;
-  transform:none !important;
-  cursor:pointer !important;
-}
-.site-unified-footer .footer-col > .footer-privacy-settings:hover {
-  color:#4351dc !important;
-  text-decoration:none !important;
-  transform:translateX(3px) !important;
-}
-html.theme-dark .site-unified-footer .footer-col > .footer-privacy-settings {
-  color:#aeb8cb !important;
-}
-html.theme-dark .site-unified-footer .footer-col > .footer-privacy-settings:hover {
-  color:#fff !important;
-}
-@media (max-width:760px) {
-  .site-unified-footer .footer-col > .footer-privacy-settings {
-    font-size:11px !important;
-    line-height:1.5 !important;
-  }
+@media(prefers-reduced-motion:no-preference){
+  .site-header-host{transition:background-color .2s ease!important}
 }
