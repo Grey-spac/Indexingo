@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import "./backlinks.css";
 
@@ -112,7 +111,7 @@ export default function BacklinkMonitorPage() {
   return (
     <main className="backlink-monitor-page">
       <div className="backlink-monitor-wrap">
-        <SiteHeader />
+        
         <section className="bm-hero">
           <span className="bm-eyebrow">INDEXINGO · BACKLINK OPERATIONS</span>
           <h1>Track every backlink.<br/><span>Know what changed.</span></h1>
@@ -153,7 +152,7 @@ export default function BacklinkMonitorPage() {
         {error ? <div className="bm-alert bm-error" role="alert">{error}</div> : null}
         {notice ? <div className="bm-alert" role="status">{notice}</div> : null}
         <section className="bm-note"><strong>What these results mean</strong><p>IndexNow can notify participating engines only for a domain whose owner has published the verification key. Google URL Inspection can inspect pages only inside properties accessible to your connected Search Console account. A successful notification or live backlink check is not an indexing confirmation. DA/PA scores require a licensed metrics provider; Indexingo does not invent authority scores or promise indexing.</p></section>
-        <SiteFooter />
+        
       </div>
     </main>
   );
