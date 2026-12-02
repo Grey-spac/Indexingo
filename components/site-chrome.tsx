@@ -11,14 +11,6 @@ const navigation = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About" },
   { href: "/services", label: "Services" },
-  { href: "/#workspace", label: "URL Audit" },
-  { href: "/workspace", label: "Bulk & GSC" },
-  { href: "/indexnow", label: "IndexNow Submit" },
-  { href: "/backlinks", label: "Backlink Monitor" },
-  { href: "/integrations", label: "Integrations" },
-  { href: "/indexing-guide", label: "Indexing Guide" },
-  { href: "/faq", label: "FAQ" },
-  { href: "/contact", label: "Contact" },
 ];
 
 export function SiteHeader() {
@@ -71,29 +63,19 @@ export function SiteHeader() {
       </div>
       <nav id="indexingo-primary-navigation" className={`site-nav site-complete-nav${menuOpen ? " is-open" : ""}`} aria-label="Main navigation">
         {navigation.map((item) => {
-          if (item.href === "/services") return <div className={`site-nav-dropdown${servicesOpen ? " is-open" : ""}`}>
+          if (item.href === "/services") return <div key="services-dropdown" className={`site-nav-dropdown${servicesOpen ? " is-open" : ""}`}>
           <button type="button" className="site-nav-dropdown-trigger" aria-expanded={servicesOpen} aria-controls="indexingo-services-menu" onClick={() => setServicesOpen((open) => !open)}>
             Services <span aria-hidden="true">⌄</span>
           </button>
           <div id="indexingo-services-menu" className="site-nav-dropdown-menu">
             <div className="site-nav-dropdown-group">
-              <span className="site-nav-dropdown-heading">SEO Tools</span>
+              <span className="site-nav-dropdown-heading">Services &amp; SEO Tools</span>
+              <Link href="/services" onClick={() => {setMenuOpen(false);setServicesOpen(false);}}>All Services</Link>
               <Link href="/#workspace" onClick={() => {setMenuOpen(false);setServicesOpen(false);}}>Single URL Audit</Link>
               <Link href="/workspace" onClick={() => {setMenuOpen(false);setServicesOpen(false);}}>Bulk URL Audit &amp; GSC</Link>
               <Link href="/indexnow" onClick={() => {setMenuOpen(false);setServicesOpen(false);}}>IndexNow URL Submission</Link>
               <Link href="/backlinks" onClick={() => {setMenuOpen(false);setServicesOpen(false);}}>Backlink Monitor</Link>
               <Link href="/integrations" onClick={() => {setMenuOpen(false);setServicesOpen(false);}}>Integrations</Link>
-            </div>
-            <div className="site-nav-dropdown-group">
-              <span className="site-nav-dropdown-heading">Resources &amp; Pages</span>
-              <Link href="/indexing-guide" onClick={() => {setMenuOpen(false);setServicesOpen(false);}}>Indexing Guide</Link>
-              <Link href="/faq" onClick={() => {setMenuOpen(false);setServicesOpen(false);}}>Frequently Asked Questions</Link>
-              <Link href="/site-map" onClick={() => {setMenuOpen(false);setServicesOpen(false);}}>Website Directory</Link>
-              <Link href="/about" onClick={() => {setMenuOpen(false);setServicesOpen(false);}}>About</Link>
-              <Link href="/contact" onClick={() => {setMenuOpen(false);setServicesOpen(false);}}>Contact</Link>
-              <Link href="/privacy" onClick={() => {setMenuOpen(false);setServicesOpen(false);}}>Privacy Policy</Link>
-              <Link href="/terms" onClick={() => {setMenuOpen(false);setServicesOpen(false);}}>Terms of Use</Link>
-              <Link href="/account" onClick={() => {setMenuOpen(false);setServicesOpen(false);}}>My Account / Sign in</Link>
             </div>
           </div>
         </div>;
