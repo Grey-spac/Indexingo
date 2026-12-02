@@ -307,3 +307,24 @@ html.theme-dark .site-unified-header .site-complete-nav {
 html.theme-dark .site-chrome-header .site-complete-nav {
   scrollbar-color:rgba(190,199,214,.35) transparent !important;
 }
+
+
+/* DESKTOP NAVIGATION FIT — show the complete menu without a hamburger or horizontal scrolling. */
+@media (min-width:761px) {
+  .site-chrome-header .site-complete-nav,
+  .site-chrome-header .site-complete-nav.is-open {
+    display:flex !important;
+    flex-wrap:wrap !important;
+    align-items:center !important;
+    justify-content:flex-start !important;
+    gap:6px 8px !important;
+    overflow:visible !important;
+    white-space:normal !important;
+    padding:8px 0 2px !important;
+  }
+  .site-chrome-header .site-complete-nav a {
+    flex:0 0 auto !important;
+    white-space:nowrap !important;
+  }
+  .site-chrome-header .site-menu-toggle { display:none !important; }
+}
