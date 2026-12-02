@@ -402,3 +402,73 @@ html.theme-dark .site-chrome-header .site-complete-nav{border-top-color:rgba(255
   .site-shell .button-row .button { flex:1 1 100% !important; }
   .site-shell .input-footer { align-items:flex-start !important; flex-wrap:wrap !important; }
 }
+
+/* HEADER FIX V2 — compact, readable mobile header; remove desktop-only actions on tablet/phone. */
+@media (max-width:760px) {
+  .site-chrome-header.site-unified-header {
+    width:100% !important;
+    padding:10px 12px !important;
+    margin:0 auto 20px !important;
+    border-radius:16px !important;
+    gap:8px !important;
+  }
+  .site-chrome-header .site-header-top {
+    width:100% !important;
+    gap:8px !important;
+  }
+  .site-chrome-header .site-brand {
+    flex:1 1 auto !important;
+    min-width:0 !important;
+    gap:8px !important;
+  }
+  .site-chrome-header .site-brand img {
+    width:38px !important;
+    height:38px !important;
+    flex:0 0 38px !important;
+  }
+  .site-chrome-header .site-brand strong {
+    font-size:15px !important;
+    line-height:1.1 !important;
+  }
+  .site-chrome-header .site-brand small {
+    display:block !important;
+    font-size:6px !important;
+    letter-spacing:.2px !important;
+    white-space:nowrap !important;
+  }
+  .site-chrome-header .site-header-actions {
+    flex:0 0 auto !important;
+    gap:6px !important;
+  }
+  .site-chrome-header .site-header-status,
+  .site-chrome-header .header-cta,
+  .site-chrome-header .site-theme-toggle small,
+  .site-chrome-header .site-login-link span {
+    display:none !important;
+  }
+  .site-chrome-header .site-theme-toggle,
+  .site-chrome-header .site-login-link {
+    display:inline-flex !important;
+    width:36px !important;
+    height:36px !important;
+    min-width:36px !important;
+    padding:0 !important;
+    align-items:center !important;
+    justify-content:center !important;
+  }
+  .site-chrome-header .site-menu-toggle {
+    width:36px !important;
+    height:36px !important;
+    min-width:36px !important;
+    flex:0 0 36px !important;
+    padding:0 !important;
+    border-radius:10px !important;
+  }
+  .site-chrome-header .site-complete-nav.is-open {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  }
+}
+@media (max-width:380px) {
+  .site-chrome-header .site-brand small { font-size:5.5px !important; }
+  .site-chrome-header .site-header-actions { gap:4px !important; }
+}
