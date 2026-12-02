@@ -2,7 +2,6 @@
 
 import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import "./workspace.css";
-import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 type AuditRow = {
@@ -172,7 +171,7 @@ export default function IndexingoWorkspace() {
   return (
     <main className="workspace-page">
       <div className="workspace-wrap">
-        <SiteHeader />
+        
         <section className="workspace-intro">
           <span className="workspace-eyebrow">BULK AUDIT + GOOGLE SEARCH CONSOLE</span>
           <h1>One workspace.<br/><span>5,000 URLs in a batch.</span></h1>
@@ -214,7 +213,7 @@ export default function IndexingoWorkspace() {
           <div className="connect-panel"><div><b>Open your backlink monitor</b><p>Manage your saved backlink portfolio, run live rechecks, pause monitoring, and export or review each source page.</p></div><a className="primary-action" href="/backlinks">Open backlink monitor ↗</a></div>
         </section>
 
-        <SiteFooter />
+        
       </div>
     </main>
   );
