@@ -45,7 +45,7 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body><ThemeProvider>
+  return <html lang="en"><body><script dangerouslySetInnerHTML={{ __html: `try { var t = localStorage.getItem("indexingo-theme"); if (t !== "dark" && t !== "light") t = "light"; document.documentElement.dataset.theme = t; document.documentElement.classList.toggle("theme-dark", t === "dark"); document.body.dataset.theme = t; document.body.classList.toggle("theme-dark", t === "dark"); } catch (e) {}` }} /><ThemeProvider>
     <StructuredData />
     {children}
     <AnalyticsConsent gtmId={gtmId} ga4Id={ga4Id} />
