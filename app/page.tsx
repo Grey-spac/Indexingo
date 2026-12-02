@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { SiteFooter, SiteHeader } from "@/components/site-chrome";
-
 type Audit = {
   requestedUrl: string;
   finalUrl?: string;
@@ -109,7 +107,7 @@ export default function Home() {
       <div className="ambient ambient-one" />
       <div className="ambient ambient-two" />
       <div className="site-shell">
-        <SiteHeader />
+        
 
 
         <main id="top">
@@ -222,7 +220,7 @@ export default function Home() {
             </div>
           </section>
         </main>
-        <SiteFooter />
+        
       </div>
     </div>
   );
