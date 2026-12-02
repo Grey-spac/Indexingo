@@ -46,9 +46,6 @@ export function SiteHeader() {
     };
   }, []);
 
-  useEffect(() => {
-
-
   return (
     <div className="site-header-host">
     <header ref={headerRef} className="site-chrome-header glass-panel site-unified-header">
