@@ -1417,3 +1417,89 @@ html.theme-dark .site-unified-footer .footer-privacy-settings:hover { color:#fff
 @media(prefers-reduced-motion:no-preference){
   .site-header-host{transition:background-color .2s ease!important}
 }
+
+
+/* FINAL INTERACTION POLISH — consistent links, calm motion and clear menu affordance. */
+.site-header-host .site-nav-dropdown-trigger{
+  display:inline-flex!important;align-items:center!important;gap:8px!important;
+  transition:background-color .22s ease,color .22s ease,box-shadow .22s ease,transform .22s ease!important;
+}
+.site-header-host .site-nav-dropdown-trigger:hover,
+.site-header-host .site-nav-dropdown.is-open>.site-nav-dropdown-trigger{
+  background:rgba(94,116,224,.09)!important;
+  color:#4357bd!important;
+}
+.site-header-host .site-dropdown-chevron{
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  width:15px!important;height:15px!important;flex:0 0 15px!important;
+  transition:transform .24s cubic-bezier(.2,.8,.2,1)!important;
+}
+.site-header-host .site-dropdown-chevron svg{
+  display:block!important;width:12px!important;height:12px!important;
+  fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+.site-header-host .site-nav-dropdown.is-open .site-dropdown-chevron{
+  transform:rotate(180deg)!important;
+}
+.site-header-host .site-nav-dropdown-menu{
+  transform:translate(-50%,-5px)!important;
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+  transition:opacity .18s ease,transform .18s ease,visibility .18s ease!important;
+}
+.site-header-host .site-nav-dropdown.is-open>.site-nav-dropdown-menu{
+  transform:translate(-50%,0)!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important;
+}
+.site-header-host .site-nav-dropdown-menu a{
+  transition:background-color .18s ease,color .18s ease,transform .18s ease!important;
+}
+.site-header-host .site-nav-dropdown-menu a:hover{transform:translateX(2px)!important}
+html.theme-dark .site-header-host .site-nav-dropdown-trigger:hover,
+html.theme-dark .site-header-host .site-nav-dropdown.is-open>.site-nav-dropdown-trigger{
+  background:rgba(170,188,255,.12)!important;color:#eef2ff!important;
+}
+/* Privacy Settings is a button for consent controls, but visually identical to footer links. */
+.site-unified-footer .footer-col>.footer-privacy-settings{
+  appearance:none!important;display:inline-flex!important;align-items:center!important;
+  width:auto!important;max-width:100%!important;min-height:0!important;
+  margin:0!important;padding:3px 0!important;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;
+  color:#687697!important;font-family:inherit!important;font-size:11px!important;
+  font-weight:650!important;line-height:1.55!important;text-align:left!important;
+  text-decoration:none!important;text-underline-offset:0!important;
+  transform:none!important;cursor:pointer!important;
+  transition:color .2s ease,transform .2s ease!important;
+}
+.site-unified-footer .footer-col>.footer-privacy-settings:hover{
+  color:#4351dc!important;text-decoration:none!important;transform:translateX(3px)!important;
+}
+html.theme-dark .site-unified-footer .footer-col>.footer-privacy-settings{color:#aeb8cb!important}
+html.theme-dark .site-unified-footer .footer-col>.footer-privacy-settings:hover{color:#fff!important}
+/* Gentle, consistent hover feedback for interactive surfaces across the site. */
+.site a,.site button,.site input,.site textarea,.site select,
+.site-page a,.site-page button,.site-page input,.site-page textarea,.site-page select{
+  transition-property:color,background-color,border-color,box-shadow,transform,opacity!important;
+  transition-duration:.2s!important;transition-timing-function:ease!important;
+}
+.site .glass-panel,.site-page .glass-panel,.site .metric-card,.site .service-card,
+.site-page .story-card,.site-page .faq-page-card,.site .results-card,.site .workspace-main{
+  transition:box-shadow .24s ease,border-color .24s ease,transform .24s ease!important;
+}
+@media(hover:hover) and (pointer:fine){
+  .site .glass-panel:hover,.site-page .glass-panel:hover,
+  .site .metric-card:hover,.site .service-card:hover,.site-page .story-card:hover,
+  .site-page .faq-page-card:hover,.site .results-card:hover{
+    border-color:rgba(99,137,182,.28)!important;
+    box-shadow:0 16px 38px rgba(66,99,132,.12),inset 0 1px 0 rgba(255,255,255,.82)!important;
+  }
+}
+.site a:focus-visible,.site button:focus-visible,
+.site-page a:focus-visible,.site-page button:focus-visible{
+  outline:3px solid rgba(91,113,231,.42)!important;outline-offset:3px!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .site-header-host *, .site-unified-footer *, .site *, .site-page *{
+    animation-duration:.01ms!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;scroll-behavior:auto!important;
+  }
+}
