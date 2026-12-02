@@ -1390,3 +1390,41 @@ html.theme-dark .site-unified-footer .footer-privacy-settings:hover { color:#fff
     border-color:rgba(190,205,255,.10) !important;
   }
 }
+
+
+/* GLOBAL STICKY HEADER — SiteHeader is mounted once in app/layout.tsx, directly under body. */
+.site-header-host {
+  position:sticky !important;
+  top:0 !important;
+  z-index:1200 !important;
+  width:100% !important;
+  max-width:1360px !important;
+  margin:0 auto !important;
+  padding:8px 12px 0 !important;
+  box-sizing:border-box !important;
+  isolation:isolate !important;
+  overflow:visible !important;
+}
+.site-header-host > .site-chrome-header.site-unified-header {
+  position:relative !important;
+  z-index:1201 !important;
+  margin:0 0 18px !important;
+  scroll-margin-top:90px !important;
+}
+.site-header-host .site-complete-nav.is-open,
+.site-header-host .site-nav-dropdown.is-open > .site-nav-dropdown-menu {
+  z-index:1202 !important;
+}
+@media (max-width:900px) {
+  .site-header-host {
+    top:0 !important;
+    padding:6px 8px 0 !important;
+    margin:0 auto !important;
+  }
+  .site-header-host > .site-chrome-header.site-unified-header {
+    margin-bottom:14px !important;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .site-header-host { transition:background-color .2s ease !important; }
+}
