@@ -67,3 +67,26 @@ body.theme-dark .profile-heading,body.theme-dark .account-shortcuts{border-color
 body.theme-dark .account-empty p{color:#aab5c4!important}
 body.theme-dark .account-message.success{background:rgba(41,145,100,.15)!important;color:#8fe0b7!important}
 body.theme-dark .account-message.error{background:rgba(191,75,75,.15)!important;color:#ffaaaa!important}
+
+
+/* Responsive form polish and consistent control alignment */
+.account-page,.account-page *{box-sizing:border-box}
+.account-page .site-header{width:100%;max-width:100%}
+.account-form input,.account-form button,.account-form label{min-width:0}
+.account-form input{min-height:48px;font-size:16px}
+.account-form button:focus-visible,.auth-tabs button:focus-visible,.forgot-link:focus-visible,.back-link:focus-visible,.account-logout:focus-visible{outline:3px solid #6575f4;outline-offset:3px}
+.auth-tabs button,.account-primary,.account-logout{min-height:44px}
+.auth-box{min-width:0}
+@media(max-width:480px){
+ .account-intro h1{font-size:clamp(36px,11vw,48px);letter-spacing:-1.8px}
+ .account-intro p{font-size:13px}
+ .auth-aside h2{font-size:24px}
+ .auth-box{padding:16px;border-radius:18px}
+ .profile-heading{align-items:flex-start}
+ .profile-heading>div:nth-child(2){min-width:0;flex:1}
+ .account-logout{width:100%;margin:4px 0 0}
+ .account-shortcuts{gap:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ .account-page *{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
