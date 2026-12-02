@@ -6,10 +6,7 @@ html.theme-dark .cookie-consent-panel p{color:#b1bdcc!important}
 html.theme-dark .cookie-consent-panel a{color:#aebaff!important}
 html.theme-dark .cookie-consent-actions button{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.16)!important;color:#e2e9f2!important}
 html.theme-dark .cookie-consent-actions button:last-child{background:#5968df!important;border-color:#5968df!important;color:#fff!important}
-html.theme-dark .cookie-manage-button{background:#252c38!important;border-color:rgba(255,255,255,.18)!important;color:#e7edf6!important}
 .cookie-consent-panel{max-height:min(70vh,360px);overflow:auto}
-.cookie-consent-actions button:focus-visible,.cookie-manage-button:focus-visible{outline:3px solid #6878f4;outline-offset:3px}
-.cookie-manage-button{position:fixed;z-index:9998;right:16px;bottom:14px;border:1px solid #dce1f4;border-radius:999px;padding:9px 13px;background:rgba(255,255,255,.96);color:#3c4770;font-size:10px;font-weight:750;box-shadow:0 8px 22px rgba(35,49,100,.12);cursor:pointer}
 
 
 /* Consent banner: compact, readable and safe-area aware */
@@ -18,10 +15,12 @@ html.theme-dark .cookie-manage-button{background:#252c38!important;border-color:
 .cookie-consent-panel strong{display:block;line-height:1.35}
 .cookie-consent-panel p{overflow-wrap:anywhere}
 .cookie-consent-actions button{min-height:42px}
-.cookie-consent-actions button:focus-visible,.cookie-manage-button:focus-visible{outline-offset:3px}
-.cookie-manage-button{bottom:max(14px,env(safe-area-inset-bottom));right:max(14px,env(safe-area-inset-right))}
 @media(max-width:640px){
  .cookie-consent-panel{left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));width:auto;max-height:65dvh}
  .cookie-consent-actions{display:grid;grid-template-columns:1fr 1fr}
  .cookie-consent-actions button{min-width:0;padding:10px 8px}
 }
+
+.footer-privacy-settings{display:block;width:max-content;max-width:100%;padding:0;border:0;background:transparent;color:inherit;font:inherit;font-size:inherit;text-align:left;text-decoration:underline;text-decoration-color:rgba(120,132,154,.45);text-underline-offset:3px;cursor:pointer}
+.footer-privacy-settings:hover{color:var(--accent-strong)}
+.footer-privacy-settings:focus-visible{outline:3px solid #6878f4;outline-offset:4px;border-radius:4px}
