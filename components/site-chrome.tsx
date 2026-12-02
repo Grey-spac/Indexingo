@@ -40,7 +40,7 @@ export function SiteHeader() {
   }, [menuOpen]);
 
   return (
-    <header className="site-header glass-panel site-unified-header">
+    <header className="site-chrome-header glass-panel site-unified-header">
       <div className="site-header-top">
         <Link className="site-brand" href="/" aria-label="Indexingo home" onClick={() => setMenuOpen(false)}>
           <img src="/indexingo-logo.svg" alt="Indexingo URL indexing and SEO toolkit logo" width="48" height="48" />
