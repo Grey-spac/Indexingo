@@ -1468,3 +1468,43 @@ body {
   body { padding-top:72px !important; }
   .site-header-host { padding-inline:6px !important; }
 }
+
+
+/* Privacy Settings should look exactly like the other footer text links. */
+.site-unified-footer .footer-col > .footer-privacy-settings {
+  appearance:none !important;
+  display:inline !important;
+  width:auto !important;
+  max-width:none !important;
+  min-height:0 !important;
+  margin:0 !important;
+  padding:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  color:#687697 !important;
+  font:600 10px/normal inherit !important;
+  text-align:left !important;
+  text-decoration:none !important;
+  text-underline-offset:0 !important;
+  transform:none !important;
+  cursor:pointer !important;
+}
+.site-unified-footer .footer-col > .footer-privacy-settings:hover {
+  color:#4351dc !important;
+  text-decoration:none !important;
+  transform:translateX(3px) !important;
+}
+html.theme-dark .site-unified-footer .footer-col > .footer-privacy-settings {
+  color:#aeb8cb !important;
+}
+html.theme-dark .site-unified-footer .footer-col > .footer-privacy-settings:hover {
+  color:#fff !important;
+}
+@media (max-width:760px) {
+  .site-unified-footer .footer-col > .footer-privacy-settings {
+    font-size:11px !important;
+    line-height:1.5 !important;
+  }
+}
