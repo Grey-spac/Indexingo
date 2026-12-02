@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import "./indexnow.css";
 
@@ -94,7 +93,7 @@ export default function IndexNowPage() {
   return (
     <main className="indexnow-page">
       <div className="indexnow-wrap">
-        <SiteHeader />
+        
         <section className="indexnow-hero">
           <span className="indexnow-eyebrow">INDEXINGO · SEARCH ENGINE NOTIFICATIONS</span>
           <h1>Submit URLs.<br/><span>Help search engines discover updates.</span></h1>
@@ -155,7 +154,7 @@ export default function IndexNowPage() {
           <p className="indexnow-warning">A successful response means the notification was received. It does not guarantee that a search engine will crawl or index the URL. Google indexing can only be inspected through Search Console properties you own or are authorized to access.</p>
           <a className="indexnow-text-link" href="/workspace">Open 5,000 URL backlink audit & Google inspection ↗</a>
         </section>
-        <SiteFooter />
+        
       </div>
     </main>
   );
