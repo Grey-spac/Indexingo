@@ -11,12 +11,20 @@ function privateIp(ip: string) {
     return p[0] === 10 || p[0] === 127 || p[0] === 0 ||
       (p[0] === 169 && p[1] === 254) ||
       (p[0] === 172 && p[1] >= 16 && p[1] <= 31) ||
-      (p[0] === 192 && p[1] === 168) || p[0] >= 224;
+      (p[0] === 192 && (p[1] === 168 || p[1] === 0 || p[1] === 2)) ||
+      (p[0] === 100 && p[1] >= 64 && p[1] <= 127) ||
+      (p[0] === 198 && (p[1] === 18 || p[1] === 19 || p[1] === 51)) ||
+      (p[0] === 203 && p[1] === 0 && p[2] === 113) || p[0] >= 224;
   }
   if (net.isIPv6(ip)) {
     const x = ip.toLowerCase();
+    if (x.startsWith("::ffff:")) {
+      const mapped = x.slice(7);
+      if (net.isIPv4(mapped)) return privateIp(mapped);
+    }
     return x === "::1" || x === "::" || x.startsWith("fc") ||
-      x.startsWith("fd") || x.startsWith("fe80:");
+      x.startsWith("fd") || x.startsWith("fe80:") ||
+      x.startsWith("ff") || x.startsWith("2001:db8:");
   }
   return true;
 }
@@ -26,6 +34,10 @@ async function safeUrl(raw: string) {
   try { url = new URL(raw); } catch { throw new Error("Invalid URL"); }
   if (url.protocol !== "http:" && url.protocol !== "https:") throw new Error("Only HTTP and HTTPS URLs are supported");
   if (url.username || url.password) throw new Error("URLs containing credentials are not allowed");
+  if (url.port && !((url.protocol === "http:" && url.port === "80") || (url.protocol === "https:" && url.port === "443"))) {
+    throw new Error("Only standard HTTP and HTTPS ports are supported");
+  }
+  if (url.toString().length > 2048) throw new Error("URL is too long");
   const host = url.hostname.toLowerCase();
   if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local")) throw new Error("Local hosts are not allowed");
   if (net.isIP(host)) {
@@ -81,7 +93,10 @@ function extract(html: string, tag: string) {
 
 export async function POST(req: NextRequest) {
   try {
+    const contentLength = Number(req.headers.get("content-length") || 0);
+    if (contentLength > 8192) return NextResponse.json({ error: "Request is too large." }, { status: 413 });
     const body = await req.json();
+    if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
     if (typeof body.url !== "string") return NextResponse.json({ error: "URL is required" }, { status: 400 });
     const original = await safeUrl(body.url);
     const target = typeof body.targetUrl === "string" && body.targetUrl.trim() ? await safeUrl(body.targetUrl.trim()) : null;
