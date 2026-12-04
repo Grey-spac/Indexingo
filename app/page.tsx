@@ -20,10 +20,12 @@ type Audit = {
   lastCrawlTime?: string;
   issue?: string;
   error?: string;
+  backlink?: { checked: boolean; found: boolean; href: string; anchorText: string; rel: string; linkType: string; status?: string; targetUrl?: string };
 };
 
 export default function Home() {
   const [raw, setRaw] = useState("");
+  const [targetUrl, setTargetUrl] = useState("");
   const [rows, setRows] = useState<Audit[]>([]);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -97,6 +99,8 @@ export default function Home() {
 
   async function runAudit(list = urls) {
     if (!list.length || busy) return;
+    if (!targetUrl.trim()) { setMessage("Enter your destination website/page URL first. Backlink detection cannot run without a target."); return; }
+    try { new URL(targetUrl.trim()); } catch { setMessage("Enter a valid destination URL, including https://."); return; }
     setBusy(true);
     setRows([]);
     setProgress(0);
@@ -108,7 +112,7 @@ export default function Home() {
         const response = await fetch("/api/audit", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ url: list[i] }),
+          body: JSON.stringify({ url: list[i], targetUrl: targetUrl.trim() }),
         });
         const data = await response.json();
         let row: Audit = response.ok
@@ -157,7 +161,7 @@ export default function Home() {
   function exportCsv() {
     const columns = [
       "requestedUrl", "finalUrl", "httpStatus", "title", "metaDescription", "h1",
-      "canonical", "robotsMeta", "xRobots", "robotsTxt", "noindex", "indexStatus", "googleVerdict", "coverageState", "googleCanonical", "lastCrawlTime", "issue", "error",
+      "canonical", "robotsMeta", "xRobots", "robotsTxt", "noindex", "indexStatus", "googleVerdict", "coverageState", "googleCanonical", "lastCrawlTime", "targetUrl", "backlinkStatus", "backlinkFound", "backlinkHref", "anchorText", "linkRel", "linkType", "issue", "error",
     ];
     const escapeCsv = (value: unknown) => '"' + String(value ?? "").replace(/"/g, '""') + '"';
     const csv = [
@@ -219,7 +223,10 @@ export default function Home() {
 
             <div className="workspace-grid">
               <div className="glass workspace-main">
-                <div className="panel-title-row"><div><span className="step-label">01 / INPUT</span><h3>Add your URLs</h3></div><span className="count-pill">{urls.length} unique URL{urls.length === 1 ? "" : "s"}</span></div>
+                <div className="panel-title-row"><div><span className="step-label">01 / INPUT</span><h3>Add backlink URLs</h3></div><span className="count-pill">{urls.length} unique URL{urls.length === 1 ? "" : "s"}</span></div>
+                <label className="step-label" htmlFor="backlink-target-url">YOUR WEBSITE / DESTINATION URL (REQUIRED)</label>
+                <input id="backlink-target-url" className="url-input" type="url" required value={targetUrl} onChange={(event) => setTargetUrl(event.target.value)} placeholder="https://theglamsutra.com/" aria-label="Destination website URL for backlink detection" />
+                <p className="muted-copy">Enter the page your publisher URLs should link to. www/non-www and trailing-slash differences are normalized.</p>
                 <textarea
                   className="url-input"
                   value={raw}
@@ -231,7 +238,7 @@ export default function Home() {
                 <div className="button-row">
                   <button className="button button-secondary" onClick={() => fileRef.current?.click()}>＋ Import CSV / TXT</button>
                   <input ref={fileRef} type="file" accept=".csv,.txt" hidden onChange={(event) => importFile(event.target.files?.[0])} />
-                  <button className="button button-primary" disabled={busy || !urls.length} onClick={() => runAudit()}>
+                  <button className="button button-primary" disabled={busy || !urls.length || !targetUrl.trim()} onClick={() => runAudit()}>
                     {busy ? <><span className="spinner" /> Checking…</> : <>Check {urls.length || ""} URL{urls.length === 1 ? "" : "s"} <span>→</span></>}
                   </button>
                 </div>
@@ -275,7 +282,7 @@ export default function Home() {
           <section className="glass results-card">
             <div className="results-heading"><div><span className="step-label">03 / FINDINGS</span><h3>Your audit results</h3></div><div className="results-actions"><span className="count-pill">{rows.length} records</span><button className="button button-secondary button-small" disabled={!rows.length} onClick={exportCsv}>↓ Export CSV</button><button className="button button-secondary button-small" disabled={busy || !rows.length} onClick={() => runAudit(rows.map((row) => row.requestedUrl))}>↻ Recheck</button></div></div>
             {!rows.length ? <div className="empty-state"><div className="empty-icon">⌁</div><strong>Your results will appear here</strong><p>Add URLs above and run a check to see their technical signals.</p></div> :
-              <div className="table-wrap"><table><thead><tr><th>URL</th><th>HTTP</th><th>Technical finding</th><th>Google index status</th><th>Verify</th></tr></thead><tbody>{rows.map((row, index) => <tr key={row.requestedUrl + index}><td><a href={row.requestedUrl} target="_blank" rel="noreferrer">{row.requestedUrl}</a></td><td>{row.httpStatus ?? "—"}</td><td>{row.error || row.issue || "No obvious issue found"}</td><td><span className="status-pill">{row.indexStatus || "Not checked"}</span>{row.coverageState && <small className="google-coverage">{row.coverageState}</small>}{row.lastCrawlTime && <small className="google-coverage">Last crawl: {new Date(row.lastCrawlTime).toLocaleDateString()}</small>}</td><td><button className="subtle-button" disabled={!gscConnected || inspectingUrl === row.requestedUrl} onClick={() => verifyRow(row.requestedUrl)}>{inspectingUrl === row.requestedUrl ? "Checking…" : "Inspect"}</button></td></tr>)}</tbody></table></div>}
+              <div className="table-wrap"><table><thead><tr><th>URL</th><th>HTTP</th><th>Backlink check</th><th>Technical finding</th><th>Google index status</th><th>Verify</th></tr></thead><tbody>{rows.map((row, index) => <tr key={row.requestedUrl + index}><td><a href={row.requestedUrl} target="_blank" rel="noreferrer">{row.requestedUrl}</a></td><td>{row.httpStatus ?? "—"}</td><td>{row.backlink?.status === "found" ? `${row.backlink.linkType} · ${row.backlink.anchorText || "Link found"}` : row.backlink?.status === "missing" ? "Target link missing in fetched HTML" : row.backlink?.status === "source_unavailable" ? "Publisher blocked / unavailable" : row.backlink?.status === "unsupported_content" ? "Non-HTML / unsupported" : "Not checked"}</td><td>{row.error || row.issue || "No obvious issue found"}</td><td><span className="status-pill">{row.indexStatus || "Not checked"}</span>{row.coverageState && <small className="google-coverage">{row.coverageState}</small>}{row.lastCrawlTime && <small className="google-coverage">Last crawl: {new Date(row.lastCrawlTime).toLocaleDateString()}</small>}</td><td><button className="subtle-button" disabled={!gscConnected || inspectingUrl === row.requestedUrl} onClick={() => verifyRow(row.requestedUrl)}>{inspectingUrl === row.requestedUrl ? "Checking…" : "Inspect"}</button></td></tr>)}</tbody></table></div>}
           </section>
 
           <section id="how-it-works" className="info-section">
