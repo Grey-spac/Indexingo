@@ -249,15 +249,33 @@ export default function Home() {
                   <li><span>✓</span> Meta / X-Robots noindex</li>
                   <li><span>✓</span> Robots.txt availability</li>
                 </ul>
-                <div className="coverage-foot"><span className="status-dot" /> <span>Google index status is not verified by this audit</span></div>
+                <div className="coverage-foot"><span className="status-dot" /> <span>{gscConnected ? "Search Console connected — Google index can be checked for matching properties" : "Google index status requires Search Console access"}</span></div>
               </aside>
+            </div>
+            <div className="glass gsc-inline-panel">
+              <div>
+                <span className="step-label">GOOGLE INDEX VERIFICATION</span>
+                <h3>{gscConnected ? "Search Console is connected" : "Verify the real Google index status"}</h3>
+                <p>{gscConnected ? "URLs belonging to properties you manage are checked against Google's indexed data during the audit." : "Connect the Google account that owns the Search Console property. Indexingo can then show Google's actual indexed verdict instead of guessing from HTTP and robots signals."}</p>
+              </div>
+              {gscConnected ? <div className="gsc-inline-controls">
+                <label>Search Console property
+                  <select value={gscSiteUrl} onChange={(event) => setGscSiteUrl(event.target.value)} disabled={gscLoading}>
+                    <option value="">{gscLoading ? "Loading properties…" : "Select a property"}</option>
+                    {gscSites.map((site) => <option key={site.siteUrl} value={site.siteUrl}>{site.siteUrl} — {site.permissionLevel}</option>)}
+                  </select>
+                </label>
+                <button className="button button-secondary" onClick={loadGoogleSites} disabled={gscLoading}>↻ Refresh properties</button>
+                <button className="subtle-button" onClick={async () => { await fetch("/api/google/disconnect", { method: "POST" }); setGscConnected(false); setGscSites([]); setGscSiteUrl(""); }}>Disconnect</button>
+              </div> : <a className="button button-primary" href="/api/google/connect">Connect Google Search Console ↗</a>}
+              {gscError && <p className="gsc-inline-error" role="alert">{gscError}</p>}
             </div>
           </section>
 
           <section className="glass results-card">
             <div className="results-heading"><div><span className="step-label">03 / FINDINGS</span><h3>Your audit results</h3></div><div className="results-actions"><span className="count-pill">{rows.length} records</span><button className="button button-secondary button-small" disabled={!rows.length} onClick={exportCsv}>↓ Export CSV</button><button className="button button-secondary button-small" disabled={busy || !rows.length} onClick={() => runAudit(rows.map((row) => row.requestedUrl))}>↻ Recheck</button></div></div>
             {!rows.length ? <div className="empty-state"><div className="empty-icon">⌁</div><strong>Your results will appear here</strong><p>Add URLs above and run a check to see their technical signals.</p></div> :
-              <div className="table-wrap"><table><thead><tr><th>URL</th><th>HTTP</th><th>Technical finding</th><th>Google index status</th></tr></thead><tbody>{rows.map((row, index) => <tr key={row.requestedUrl + index}><td><a href={row.requestedUrl} target="_blank" rel="noreferrer">{row.requestedUrl}</a></td><td>{row.httpStatus ?? "—"}</td><td>{row.error || row.issue || "No obvious issue found"}</td><td><span className="status-pill">{row.indexStatus || "unverified"}</span></td></tr>)}</tbody></table></div>}
+              <div className="table-wrap"><table><thead><tr><th>URL</th><th>HTTP</th><th>Technical finding</th><th>Google index status</th><th>Verify</th></tr></thead><tbody>{rows.map((row, index) => <tr key={row.requestedUrl + index}><td><a href={row.requestedUrl} target="_blank" rel="noreferrer">{row.requestedUrl}</a></td><td>{row.httpStatus ?? "—"}</td><td>{row.error || row.issue || "No obvious issue found"}</td><td><span className="status-pill">{row.indexStatus || "Not checked"}</span>{row.coverageState && <small className="google-coverage">{row.coverageState}</small>}{row.lastCrawlTime && <small className="google-coverage">Last crawl: {new Date(row.lastCrawlTime).toLocaleDateString()}</small>}</td><td><button className="subtle-button" disabled={!gscConnected || inspectingUrl === row.requestedUrl} onClick={() => verifyRow(row.requestedUrl)}>{inspectingUrl === row.requestedUrl ? "Checking…" : "Inspect"}</button></td></tr>)}</tbody></table></div>}
           </section>
 
           <section id="how-it-works" className="info-section">
