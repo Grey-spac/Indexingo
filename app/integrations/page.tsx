@@ -4,25 +4,27 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import "./integrations.css";
 
-type IntegrationState = { gsc: boolean; loading: boolean };
+type IntegrationState = { gsc: boolean; loading: boolean; gtm: boolean; ga4: boolean; analyticsLoading: boolean };
 
 export default function IntegrationsPage() {
-  const [state, setState] = useState<IntegrationState>({ gsc: false, loading: true });
-  const gtm = Boolean(process.env.NEXT_PUBLIC_GTM_ID);
-  const ga4 = Boolean(process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID);
+  const [state, setState] = useState<IntegrationState>({ gsc: false, loading: true, gtm: false, ga4: false, analyticsLoading: true });
   const clarity = true;
 
   useEffect(() => {
     fetch("/api/google/status", { cache: "no-store" })
       .then((response) => response.json())
-      .then((data) => setState({ gsc: Boolean(data.connected), loading: false }))
-      .catch(() => setState({ gsc: false, loading: false }));
+      .then((data) => setState((current) => ({ ...current, gsc: Boolean(data.connected), loading: false })))
+      .catch(() => setState((current) => ({ ...current, gsc: false, loading: false })));
+    fetch("/api/integrations/status", { cache: "no-store" })
+      .then((response) => response.json())
+      .then((data) => setState((current) => ({ ...current, gtm: Boolean(data.gtm?.configured), ga4: Boolean(data.ga4?.configured), analyticsLoading: false })))
+      .catch(() => setState((current) => ({ ...current, gtm: false, ga4: false, analyticsLoading: false })));
   }, []);
 
   const items = [
     { name: "Google Search Console", tag: "SEO data", description: "Inspect Google’s indexed view of URLs for properties your Google account can access.", status: state.loading ? "Checking…" : state.gsc ? "Connected" : "Not connected", ready: state.gsc, action: <Link className="integration-action" href="/workspace">Open connection in workspace ↗</Link> },
-    { name: "Google Analytics 4", tag: "Audience analytics", description: "Add your GA4 measurement ID to enable lightweight page-view tracking on Indexingo.", status: ga4 ? "Configured" : "Setup required", ready: ga4, action: <span className="integration-hint">Set NEXT_PUBLIC_GA4_MEASUREMENT_ID in Vercel</span> },
-    { name: "Google Tag Manager", tag: "Tag management", description: "Manage approved analytics and marketing tags through a GTM container. When configured, GTM takes priority over direct GA4 loading to avoid duplicate tracking.", status: gtm ? "Configured" : "Setup required", ready: gtm, action: <span className="integration-hint">Set NEXT_PUBLIC_GTM_ID in Vercel</span> },
+    { name: "Google Analytics 4", tag: "Audience analytics", description: "GA4 page-view tracking is configured directly or as a destination in your Google Tag Manager container. Tracking loads after analytics consent.", status: state.analyticsLoading ? "Checking…" : state.ga4 ? "Configured" : "Setup required", ready: state.ga4, action: <span className="integration-hint">{state.ga4 ? "Measurement ID detected · consent required before tracking" : "Set NEXT_PUBLIC_GA4_MEASUREMENT_ID in Vercel"}</span> },
+    { name: "Google Tag Manager", tag: "Tag management", description: "Manage approved analytics and marketing tags through a GTM container. When configured, GTM takes priority over direct GA4 loading to avoid duplicate tracking.", status: state.analyticsLoading ? "Checking…" : state.gtm ? "Configured" : "Setup required", ready: state.gtm, action: <span className="integration-hint">{state.gtm ? "Container detected · consent required before tags load" : "Set NEXT_PUBLIC_GTM_ID in Vercel"}</span> },
     { name: "Microsoft Clarity", tag: "UX insights", description: "Session and interaction insights are enabled for the site through the existing Clarity project configuration.", status: clarity ? "Configured" : "Setup required", ready: clarity, action: <a className="integration-action" href="https://clarity.microsoft.com/" target="_blank" rel="noreferrer">Open Clarity ↗</a> },
   ];
 
