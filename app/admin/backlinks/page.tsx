@@ -17,7 +17,7 @@ export default function BacklinkModerationPage(){
  return <main className="backlink-moderation"><div className="moderation-wrap"><span className="moderation-eyebrow">INDEXINGO · ADMIN</span><h1>Backlink <em>Moderation</em></h1><p>Review, approve, publish, unpublish or remove member backlink submissions.</p><Link href="/admin">← Admin control center</Link>
  {error&&<p className="moderation-error" role="alert">{error}</p>}
  {!token?<section className="moderation-empty">Sign in with an authorized administrator account to continue.</section>:<>
- <section className="moderation-stats">{(["pending","approved","published","removed","rejected"] as Status[]).map(s=><div key={s}><strong>{count(s)}</strong><span>{labels[s]}</span></div>)}</section>
+ <section className="moderation-stats">{(["pending","approved","published","removed","trashed","rejected"] as Status[]).map(s=><div key={s}><strong>{count(s)}</strong><span>{labels[s]}</span></div>)}</section>
  <div className="moderation-toolbar"><h2>Submissions <small>{visible.length} records</small></h2><button className="refresh-button" onClick={()=>load(token)}>↻ Refresh</button></div>
  <div className="moderation-filters" role="tablist" aria-label="Filter submissions">{filters.map(f=><button key={f} className={filter===f?"active":""} onClick={()=>setFilter(f)}>{labels[f]}{f!=="all"?<small>{count(f)}</small>:null}</button>)}</div>
  <div className="moderation-table-wrap"><table className="moderation-table"><thead><tr><th>Backlink source</th><th>Destination</th><th>Submitted</th><th>Status</th><th>Actions</th></tr></thead><tbody>
