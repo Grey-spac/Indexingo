@@ -20,7 +20,7 @@ type Audit = {
   lastCrawlTime?: string;
   issue?: string;
   error?: string;
-  backlink?: { checked: boolean; found: boolean; href: string; anchorText: string; rel: string; linkType: string; status?: string; targetUrl?: string };
+  backlink?: { checked: boolean; found: boolean; href: string; anchorText: string; rel: string; linkType: string; status?: string; targetUrl?: string; renderingMode?: string; renderingNote?: string };
 };
 
 export default function Home() {
@@ -161,7 +161,7 @@ export default function Home() {
   function exportCsv() {
     const columns = [
       "requestedUrl", "finalUrl", "httpStatus", "title", "metaDescription", "h1",
-      "canonical", "robotsMeta", "xRobots", "robotsTxt", "noindex", "indexStatus", "googleVerdict", "coverageState", "googleCanonical", "lastCrawlTime", "targetUrl", "backlinkStatus", "backlinkFound", "backlinkHref", "anchorText", "linkRel", "linkType", "issue", "error",
+      "canonical", "robotsMeta", "xRobots", "robotsTxt", "noindex", "indexStatus", "googleVerdict", "coverageState", "googleCanonical", "lastCrawlTime", "targetUrl", "backlinkStatus", "backlinkFound", "backlinkHref", "anchorText", "linkRel", "linkType", "renderingMode", "renderingNote", "issue", "error",
     ];
     const escapeCsv = (value: unknown) => '"' + String(value ?? "").replace(/"/g, '""') + '"';
     const csv = [
@@ -170,7 +170,7 @@ export default function Home() {
         const nested: Record<string, unknown> = {
           targetUrl: row.backlink?.targetUrl, backlinkStatus: row.backlink?.status,
           backlinkFound: row.backlink?.found, backlinkHref: row.backlink?.href,
-          anchorText: row.backlink?.anchorText, linkRel: row.backlink?.rel, linkType: row.backlink?.linkType
+          anchorText: row.backlink?.anchorText, linkRel: row.backlink?.rel, linkType: row.backlink?.linkType, renderingMode: row.backlink?.renderingMode, renderingNote: row.backlink?.renderingNote
         };
         const value = column in nested ? nested[column] : (row as unknown as Record<string, unknown>)[column];
         return escapeCsv(value);
@@ -286,6 +286,7 @@ export default function Home() {
           </section>
 
           <section className="glass results-card">
+            <p className="muted-copy">Backlink detection checks publisher HTML responses. JavaScript-injected links may need a separate browser-rendered scan and are not counted as confirmed or missing here.</p>
             <div className="results-heading"><div><span className="step-label">03 / FINDINGS</span><h3>Your audit results</h3></div><div className="results-actions"><span className="count-pill">{rows.length} records</span><button className="button button-secondary button-small" disabled={!rows.length} onClick={exportCsv}>↓ Export CSV</button><button className="button button-secondary button-small" disabled={busy || !rows.length} onClick={() => runAudit(rows.map((row) => row.requestedUrl))}>↻ Recheck</button></div></div>
             {!rows.length ? <div className="empty-state"><div className="empty-icon">⌁</div><strong>Your results will appear here</strong><p>Add URLs above and run a check to see their technical signals.</p></div> :
               <div className="table-wrap"><table><thead><tr><th>URL</th><th>HTTP</th><th>Backlink check</th><th>Technical finding</th><th>Google index status</th><th>Verify</th></tr></thead><tbody>{rows.map((row, index) => <tr key={row.requestedUrl + index}><td><a href={row.requestedUrl} target="_blank" rel="noreferrer">{row.requestedUrl}</a></td><td>{row.httpStatus ?? "—"}</td><td>{row.backlink?.status === "found" ? `${row.backlink.linkType} · ${row.backlink.anchorText || "Link found"}` : row.backlink?.status === "missing" ? "Target link missing in fetched HTML" : row.backlink?.status === "blocked" ? "HTTP 403 · blocked" : row.backlink?.status === "not_found" ? "HTTP 404 · not found" : row.backlink?.status === "source_unavailable" ? "Publisher HTTP error" : row.backlink?.status === "unsupported_content" ? "Non-HTML / unsupported" : "Not checked"}</td><td>{row.error || row.issue || "No obvious issue found"}</td><td><span className="status-pill">{row.indexStatus || "Not checked"}</span>{row.coverageState && <small className="google-coverage">{row.coverageState}</small>}{row.lastCrawlTime && <small className="google-coverage">Last crawl: {new Date(row.lastCrawlTime).toLocaleDateString()}</small>}</td><td><button className="subtle-button" disabled={!gscConnected || inspectingUrl === row.requestedUrl} onClick={() => verifyRow(row.requestedUrl)}>{inspectingUrl === row.requestedUrl ? "Checking…" : "Inspect"}</button></td></tr>)}</tbody></table></div>}
