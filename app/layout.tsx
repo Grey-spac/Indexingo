@@ -13,7 +13,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://indexingo.vercel.app").replace(/\/$/, "");
 const indexingoIcon = "/indexingo-icon.svg?v=4";
-const configuredGtmId = process.env.NEXT_PUBLIC_GTM_ID?.trim();
+const configuredGtmId = process.env.NEXT_PUBLIC_GTM_ID?.trim() || "GTM-P5536JJX";
 const gtmId = configuredGtmId && /^GTM-[A-Z0-9]+$/.test(configuredGtmId) ? configuredGtmId : undefined;
 const ga4Id = process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID;
 
