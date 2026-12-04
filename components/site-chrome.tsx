@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTheme } from "@/components/theme-provider";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 const greeting = encodeURIComponent("Hello Rishabh, I found Indexingo and would like to discuss a digital project.");
 
@@ -18,7 +19,18 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
+  const [accountEmail, setAccountEmail] = useState<string | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const client = getSupabaseBrowserClient();
+    if (!client) return;
+    void client.auth.getSession().then(({ data }) => setAccountEmail(data.session?.user.email || null));
+    const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
+      setAccountEmail(session?.user.email || null);
+    });
+    return () => listener.subscription.unsubscribe();
+  }, []);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -60,7 +72,7 @@ export function SiteHeader() {
             <span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span>
             <small>{theme === "light" ? "Dark mode" : "Light mode"}</small>
           </button>
-          <Link className="site-login-link" href="/account?next=%2Fadmin" aria-label="Login to Indexingo" title="Login to Indexingo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/></svg><span>Login</span></Link>
+          {accountEmail ? <><Link className="site-login-link" href="/account" aria-label="Open your account" title={accountEmail}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/></svg><span>Account</span></Link><button className="site-logout-button" type="button" onClick={async () => { const client = getSupabaseBrowserClient(); if (client) await client.auth.signOut(); setAccountEmail(null); }}>Sign out</button></> : <Link className="site-login-link" href="/account" aria-label="Login to Indexingo" title="Login to Indexingo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/></svg><span>Login</span></Link>}
           <Link className="header-cta" href="/workspace">Open toolkit <span aria-hidden="true">↗</span></Link>
           <button
             className={`site-menu-toggle${menuOpen ? " is-open" : ""}`}
