@@ -68,7 +68,7 @@ export function SiteHeader() {
             aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={menuOpen}
             aria-controls="indexingo-primary-navigation"
-            onClick={() => setMenuOpen((open) => !open)}
+            onClick={() => { setMenuOpen((open) => !open); setServicesOpen(false); }}
           >
             <span /><span /><span />
           </button>
