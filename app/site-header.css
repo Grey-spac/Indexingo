@@ -256,3 +256,58 @@ html.theme-dark .site-header-host .site-nav-dropdown-menu a:hover { background:r
 @media(max-width:900px){
   .site-header-host{top:max(6px,env(safe-area-inset-top))!important;margin-bottom:18px!important}
 }
+
+
+/* Mobile dropdown containment: keep every menu inside the viewport. */
+@media (max-width: 900px) {
+  .site-header-host,
+  .site-header-host > .site-chrome-header,
+  .site-header-host .site-complete-nav,
+  .site-header-host .site-nav-dropdown,
+  .site-header-host .site-nav-dropdown-menu {
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+  }
+  .site-header-host .site-complete-nav.is-open {
+    max-height: calc(100dvh - 112px) !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    scrollbar-width: thin !important;
+  }
+  .site-header-host .site-complete-nav.is-open > .site-nav-dropdown {
+    display: flex !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    align-self: stretch !important;
+  }
+  .site-header-host .site-complete-nav.is-open .site-nav-dropdown-trigger {
+    display: flex !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    justify-content: center !important;
+    flex-wrap: wrap !important;
+    white-space: normal !important;
+  }
+  .site-header-host .site-complete-nav.is-open .site-nav-dropdown.is-open > .site-nav-dropdown-menu {
+    display: grid !important;
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: min(42dvh, 280px) !important;
+    margin: 5px 0 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    overflow-wrap: anywhere !important;
+  }
+  .site-header-host .site-nav-dropdown-menu a {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
+  }
+}
