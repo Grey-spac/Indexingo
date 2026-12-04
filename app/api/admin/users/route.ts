@@ -14,7 +14,8 @@ async function requireAdmin(request: NextRequest) {
 
 export async function GET(request: NextRequest) {
   const gate = await requireAdmin(request);
-  if (gate.response || !gate.auth) return gate.response;
+  if (gate.response) return gate.response;
+  if (!gate.auth) return NextResponse.json({ error: "Administrator access required." }, { status: 403 });
   const { data, error } = await gate.auth.client!.rpc("admin_list_users", { p_limit: 200 });
   if (error) return NextResponse.json({ error: "Could not load users." }, { status: 500 });
   return NextResponse.json({ users: data || [] }, { headers: { "Cache-Control": "no-store, max-age=0" } });
