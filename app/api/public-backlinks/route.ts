@@ -17,7 +17,7 @@ function validUrl(value: unknown) {
 }
 export async function GET(request:NextRequest) {
   try {
-    const token=(request.headers.get("authorization")||"").replace(/^Bearer\\s+/i,"");
+    const token=(request.headers.get("authorization")||"").replace(/^Bearer\s+/i,"");
     if(token){
       const url=process.env.NEXT_PUBLIC_SUPABASE_URL, anon=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, service=process.env.SUPABASE_SERVICE_ROLE_KEY;
       const admins=(process.env.INDEXINGO_ADMIN_EMAILS||"").split(",").map(v=>v.trim().toLowerCase()).filter(Boolean);
