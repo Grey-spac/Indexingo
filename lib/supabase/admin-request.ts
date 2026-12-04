@@ -1,8 +1,8 @@
-import { createClient, type User } from "@supabase/supabase-js";
+import { createClient, type User, type SupabaseClient } from "@supabase/supabase-js";
 import type { NextRequest } from "next/server";
 
 export type AdminContext =
-  | { ok: true; supabase: ReturnType<typeof createClient>; user: User; role: string }
+  | { ok: true; supabase: SupabaseClient; user: User; role: string }
   | { ok: false; status: number; error: string };
 
 export async function getAdminContext(request: NextRequest): Promise<AdminContext> {
