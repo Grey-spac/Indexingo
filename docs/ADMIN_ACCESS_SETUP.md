@@ -19,7 +19,7 @@ After adding/changing variables, redeploy the Preview environment. Create the ad
 - `/admin`: checks the signed-in user's email against the server-side allowlist
 - `/admin/backlinks`: pending backlink review queue
 
-Only allowlisted emails can pass the admin access endpoint. Backlink approval also requires the server-side service-role key. Do not share service-role credentials or put them in browser code.
+Only allowlisted emails with an active `owner` or `admin` membership can pass the admin access endpoint. Both the email allowlist and the Supabase role membership are checked server-side. Backlink approval also requires the server-side service-role key. Do not share service-role credentials or put them in browser code.
 
 ## Important
 
