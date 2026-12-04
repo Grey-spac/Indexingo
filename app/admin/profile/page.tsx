@@ -49,7 +49,7 @@ export default function AdminProfilePage() {
 
   async function signOut() {
     const supabase = getSupabaseBrowserClient();
-    if (supabase) await supabase.auth.signOut();
+    if (supabase) await supabase.auth.signOut({ scope: "global" });
     router.replace("/admin/login");
     router.refresh();
   }
