@@ -59,6 +59,19 @@ export default function AccountPage() {
     return () => { alive = false; listener.subscription.unsubscribe(); };
   }, [supabase]);
 
+  useEffect(() => {
+    if (!supabase || !user) { setIsAdmin(false); return; }
+    let active = true;
+    void supabase.auth.getSession().then(async ({ data }) => {
+      const token = data.session?.access_token;
+      if (!token) { if (active) setIsAdmin(false); return; }
+      const response = await fetch("/api/admin/access", { headers: { Authorization: "Bearer " + token }, cache: "no-store" });
+      const result = await response.json().catch(() => ({}));
+      if (active) setIsAdmin(Boolean(response.ok && result.isAdmin));
+    }).catch(() => { if (active) setIsAdmin(false); });
+    return () => { active = false; };
+  }, [supabase, user?.id]);
+
   async function ensureProfile(userId: string, fullName: string) {
     if (!supabase) return;
     const { data: existing } = await supabase.from("profiles").select("id,full_name,website,avatar_url").eq("id", userId).maybeSingle();
