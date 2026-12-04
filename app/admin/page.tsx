@@ -14,12 +14,16 @@ export default function AdminPage() {
  {state==="error"&&<div className="admin-state admin-error"><h2>Unable to verify access</h2><p>{message}</p></div>}
  {state==="allowed"&&<><span className="admin-eyebrow">AUTHENTICATED ADMIN</span><h2>Welcome to the control center</h2><p>Signed in as <span className="admin-email">{email}</span></p><div className="admin-grid">
  <Link className="admin-tile" href="/admin/backlinks"><b>Backlink Moderation ↗</b><span>Review member submissions and approve or reject public listings.</span></Link>
+ <Link className="admin-tile" href="/admin/users"><b>User Management ↗</b><span>Review accounts, roles and access status with audited role changes.</span></Link>
+ <Link className="admin-tile" href="/admin/billing"><b>Billing & Invoices ↗</b><span>Review customer records, subscriptions and invoice history.</span></Link>
+ <Link className="admin-tile" href="/admin/audits"><b>Audit History ↗</b><span>Inspect real saved audit runs and their processing status.</span></Link>
+ <Link className="admin-tile" href="/admin/settings"><b>Platform Settings ↗</b><span>Manage configuration with an audit trail for every change.</span></Link>
  <Link className="admin-tile" href="/workspace"><b>SEO &amp; Backlink Audits ↗</b><span>Open single and bulk URL audits and export technical reports.</span></Link>
  <Link className="admin-tile" href="/integrations"><b>Integrations ↗</b><span>Review search and analytics integration workflows.</span></Link>
  <Link className="admin-tile" href="/account"><b>Account &amp; Profile ↗</b><span>Review account and profile settings.</span></Link>
  <Link className="admin-tile" href="/site-map"><b>Website Pages ↗</b><span>Inspect the published website directory.</span></Link>
  <Link className="admin-tile" href="/faq"><b>Help &amp; FAQs ↗</b><span>Review product guidance and supported workflows.</span></Link>
  <Link className="admin-tile" href="/contact"><b>Support ↗</b><span>Open the contact page.</span></Link></div>
- <div className="admin-note">User management, billing, saved audit history and platform-wide settings are not enabled yet. They need dedicated database tables, authorization policies and audited server actions. This dashboard does not display fabricated metrics or inactive controls.</div></>}
+ <div className="admin-note">Administrative changes are permission-checked by Supabase and recorded in the platform audit log. Billing remains read-only until a payment provider is configured.</div></>}
  </section></div></main>;
 }
