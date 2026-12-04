@@ -87,7 +87,8 @@ export function SiteHeader() {
               <Link href="/#workspace" onClick={() => {setMenuOpen(false);setServicesOpen(false);}}>Single URL Audit</Link>
               <Link href="/workspace" onClick={() => {setMenuOpen(false);setServicesOpen(false);}}>Bulk URL Audit &amp; GSC</Link>
               <Link href="/indexnow" onClick={() => {setMenuOpen(false);setServicesOpen(false);}}>IndexNow URL Submission</Link>
-              <Link href="/backlinks" onClick={() => {setMenuOpen(false);setServicesOpen(false);}}>Backlink Monitor</Link>\n              <Link href="/backlink-listings" onClick={() => {setMenuOpen(false);setServicesOpen(false);}}>Public Backlink Listings</Link>
+              <Link href="/backlinks" onClick={() => {setMenuOpen(false);setServicesOpen(false);}}>Backlink Monitor</Link>
+              <Link href="/backlink-listings" onClick={() => {setMenuOpen(false);setServicesOpen(false);}}>Public Backlink Listings</Link>
               <Link href="/integrations" onClick={() => {setMenuOpen(false);setServicesOpen(false);}}>Integrations</Link>
             </div>
           </div>
