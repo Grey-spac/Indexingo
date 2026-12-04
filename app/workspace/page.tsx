@@ -183,7 +183,7 @@ export default function IndexingoWorkspace() {
     const linkFound = checked.filter((row) => row.backlink?.found);
     const attention = checked.filter((row) => row.error || row.noindex || (row.httpStatus ?? 0) >= 400 || (row.backlink?.checked && !row.backlink.found));
     const linkMissing = checked.filter((row) => row.backlink?.status === "missing");
-    const linkBlocked = checked.filter((row) => row.backlink?.status === "source_unavailable");
+    const linkBlocked = checked.filter((row) => ["blocked", "not_found", "source_unavailable"].includes(row.backlink?.status || ""));
     const unsupported = checked.filter((row) => row.backlink?.status === "unsupported_content");
     return { checked: checked.length, blocked: blocked.length, linkFound: linkFound.length, linkMissing: linkMissing.length, linkBlocked, unsupported: unsupported.length, attention: attention.length, unverified: results.length };
   }, [results]);
