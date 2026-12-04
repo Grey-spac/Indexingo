@@ -78,7 +78,7 @@ export function SiteHeader() {
         {navigation.map((item) => {
           if (item.href === "/services") return <div key="services-dropdown" className={`site-nav-dropdown${servicesOpen ? " is-open" : ""}`}>
           <button type="button" className="site-nav-dropdown-trigger" aria-expanded={servicesOpen} aria-controls="indexingo-services-menu" onClick={() => setServicesOpen((open) => !open)}>
-            Services <span className="site-dropdown-chevron" aria-hidden="true">⌄</span>
+            <span className="site-dropdown-bolt" aria-hidden="true">⚡</span> Services <span className="site-dropdown-chevron" aria-hidden="true"></span>
           </button>
           <div id="indexingo-services-menu" className="site-nav-dropdown-menu">
             <div className="site-nav-dropdown-group">
