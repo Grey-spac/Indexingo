@@ -14,7 +14,8 @@ async function requireAdmin(request: NextRequest) {
 
 export async function GET(request: NextRequest) {
   const gate = await requireAdmin(request);
-  if (gate.response || !gate.auth) return gate.response;
+  if (gate.response) return gate.response;
+  if (!gate.auth) return NextResponse.json({ error: "Administrator access required." }, { status: 403 });
   const { data, error } = await gate.auth.client!.from("site_settings").select("key,value,updated_at").order("key");
   if (error) return NextResponse.json({ error: "Could not load platform settings." }, { status: 500 });
   return NextResponse.json({ settings: data || [] }, { headers: { "Cache-Control": "no-store, max-age=0" } });
