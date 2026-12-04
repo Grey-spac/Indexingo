@@ -90,3 +90,9 @@ body.theme-dark .account-message.error{background:rgba(191,75,75,.15)!important;
 @media(prefers-reduced-motion:reduce){
  .account-page *{scroll-behavior:auto!important;animation:none!important;transition:none!important}
 }
+
+/* Google sign-in action */
+.account-google-button{display:flex;width:100%;min-height:46px;align-items:center;justify-content:center;margin-top:12px;border:1px solid rgba(100,116,170,.24);border-radius:12px;background:rgba(255,255,255,.82);color:#263452;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.account-google-button:hover{background:#fff;box-shadow:0 8px 22px rgba(50,70,130,.1)}
+.account-google-button:disabled{opacity:.6;cursor:wait}
+body.theme-dark .account-google-button{background:#222b39;color:#eaf0fb;border-color:#3a475b}
