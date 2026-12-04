@@ -1769,3 +1769,20 @@ html.theme-dark .site-unified-header .site-nav-dropdown-trigger:hover,html.theme
 .site.theme-dark tr:hover td{background:rgba(95,120,163,.1)!important}
 .site.theme-dark .glass,.site.theme-dark .faq-card,.site.theme-dark .step-card,.site.theme-dark .results-card,.site.theme-dark .workspace-main,.site.theme-dark .coverage-card{color:#eaf0f8!important}
 .site.theme-dark .muted-copy,.site.theme-dark .section-heading p,.site.theme-dark .faq-card p,.site.theme-dark .step-card p{color:#aebbd0!important}
+
+
+/* ThemeProvider toggles the html/body class, so scope dark overrides there. */
+html.theme-dark .site-unified-header,body.theme-dark .site-unified-header{background:linear-gradient(135deg,rgba(31,38,49,.97),rgba(25,33,45,.94) 58%,rgba(24,43,49,.9))!important;border-color:rgba(177,198,224,.18)!important}
+html.theme-dark .site-unified-header .site-brand,html.theme-dark .site-unified-header .site-brand strong,html.theme-dark .site-unified-header .site-nav>a,html.theme-dark .site-unified-header .site-nav-dropdown-trigger,body.theme-dark .site-unified-header .site-nav-dropdown-trigger{color:#edf4ff!important}
+html.theme-dark .site-unified-header .site-brand small{color:#a9b8cc!important}
+html.theme-dark .site-unified-header .site-nav-dropdown-menu{background:rgba(24,31,43,.98)!important;border:1px solid rgba(174,194,222,.2)!important}
+html.theme-dark .site-unified-header .site-nav-dropdown-heading{color:#aebed4!important}
+html.theme-dark .site-unified-header .site-nav-dropdown-group a{background:rgba(83,105,143,.2)!important;border-color:rgba(177,198,224,.15)!important;color:#e5edfa!important}
+html.theme-dark .site-unified-footer{background:rgba(22,28,38,.92)!important;border-color:rgba(177,198,224,.17)!important;color:#e8eef8!important}
+html.theme-dark .site-unified-footer p,html.theme-dark .site-unified-footer a,html.theme-dark .site-unified-footer button,html.theme-dark .site-unified-footer .footer-bottom{color:#c4cfdf!important}
+html.theme-dark .site-unified-footer h3,html.theme-dark .site-unified-footer strong{color:#f1f5fb!important}
+html.theme-dark input,html.theme-dark textarea,html.theme-dark select,body.theme-dark input,body.theme-dark textarea,body.theme-dark select{background:#171e29!important;color:#edf3fb!important;border-color:rgba(178,196,220,.24)!important}
+html.theme-dark input::placeholder,html.theme-dark textarea::placeholder{color:#8999ad!important}
+html.theme-dark table,body.theme-dark table{color:#dbe5f2!important}
+html.theme-dark th,body.theme-dark th{color:#b6c5d9!important;background:rgba(79,101,137,.17)!important}
+html.theme-dark td,body.theme-dark td{color:#d0dbea!important;border-color:rgba(178,196,220,.15)!important}
