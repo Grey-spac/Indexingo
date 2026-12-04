@@ -358,3 +358,14 @@ html.theme-dark .site-header-host .site-nav-dropdown-menu a:hover { background:r
 .site-logout-button:hover{background:rgba(255,255,255,.9);box-shadow:0 6px 18px rgba(78,94,180,.12)}
 body.theme-dark .site-logout-button{background:rgba(255,255,255,.08);color:#e9eff8;border-color:rgba(255,255,255,.14)}
 @media(max-width:700px){.site-logout-button{padding:8px 10px;font-size:11px}}
+
+.site-account-menu{position:relative}
+.site-account-menu>summary{display:inline-flex;align-items:center;gap:7px;list-style:none;cursor:pointer}
+.site-account-menu>summary::-webkit-details-marker{display:none}
+.site-account-dropdown{position:absolute;right:0;top:calc(100% + 12px);z-index:80;display:grid;gap:4px;min-width:220px;padding:10px;border:1px solid rgba(105,121,180,.2);border-radius:16px;background:rgba(255,255,255,.96);box-shadow:0 18px 45px rgba(37,52,105,.16);backdrop-filter:blur(18px)}
+.site-account-dropdown small{padding:8px 10px;color:#74809a;overflow-wrap:anywhere}
+.site-account-dropdown a,.site-account-dropdown button{display:block;width:100%;padding:10px;border:0;border-radius:9px;background:transparent;color:#34415f;text-align:left;text-decoration:none;font:inherit;font-size:13px;cursor:pointer}
+.site-account-dropdown a:hover,.site-account-dropdown button:hover{background:rgba(100,120,220,.1)}
+body.theme-dark .site-account-dropdown{background:rgba(25,32,44,.98);border-color:rgba(255,255,255,.14)}
+body.theme-dark .site-account-dropdown a,body.theme-dark .site-account-dropdown button{color:#e9eff8}
+@media(max-width:700px){.site-account-dropdown{right:0;min-width:205px}}
