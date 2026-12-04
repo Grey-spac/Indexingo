@@ -1786,3 +1786,26 @@ html.theme-dark input::placeholder,html.theme-dark textarea::placeholder{color:#
 html.theme-dark table,body.theme-dark table{color:#dbe5f2!important}
 html.theme-dark th,body.theme-dark th{color:#b6c5d9!important;background:rgba(79,101,137,.17)!important}
 html.theme-dark td,body.theme-dark td{color:#d0dbea!important;border-color:rgba(178,196,220,.15)!important}
+
+
+/* Final Services dropdown: strong contrast, visible bolt, reliable CSS chevron. */
+html.theme-dark .site-unified-header .site-nav-dropdown-trigger,body.theme-dark .site-unified-header .site-nav-dropdown-trigger{display:inline-flex!important;align-items:center!important;gap:8px!important;color:#f0f4fb!important;background:linear-gradient(145deg,#303a4b,#202936)!important;border:1px solid rgba(180,200,230,.25)!important;border-radius:999px!important;font-size:12px!important;font-weight:850!important;letter-spacing:0!important;min-height:38px!important;padding:9px 15px!important}
+.site-unified-header .site-dropdown-bolt{display:inline-flex!important;align-items:center!important;justify-content:center!important;color:#f2c96c!important;font-size:15px!important;line-height:1!important;filter:drop-shadow(0 0 5px rgba(242,201,108,.35))}
+.site-unified-header .site-dropdown-chevron{display:inline-block!important;width:8px!important;height:8px!important;min-width:8px!important;border:0!important;border-right:2px solid currentColor!important;border-bottom:2px solid currentColor!important;border-radius:0!important;background:none!important;font-size:0!important;line-height:0!important;transform:rotate(45deg) translateY(-2px)!important;transition:transform .2s ease!important}
+.site-unified-header .site-nav-dropdown.is-open .site-dropdown-chevron{transform:rotate(225deg) translate(-1px,-1px)!important}
+html.theme-dark .site-unified-header .site-nav-dropdown-menu{background:#171f2c!important;border:1px solid rgba(178,198,227,.25)!important;border-radius:18px!important;box-shadow:0 22px 55px rgba(0,0,0,.65)!important;padding:8px!important}
+html.theme-dark .site-unified-header .site-nav-dropdown-group{background:transparent!important;border:0!important}
+html.theme-dark .site-unified-header .site-nav-dropdown-heading{color:#aebed3!important;font-size:10px!important;font-weight:900!important}
+html.theme-dark .site-unified-header .site-nav-dropdown-group a{background:#263448!important;border:1px solid #394b63!important;color:#edf4ff!important;font-size:12px!important;font-weight:800!important;text-align:center!important;min-height:39px!important}
+html.theme-dark .site-unified-header .site-nav-dropdown-group a:hover{background:#354b68!important;border-color:#7087a8!important;color:#fff!important}
+html.theme-dark .site-unified-header .site-nav-dropdown-trigger:hover,html.theme-dark .site-unified-header .site-nav-dropdown-trigger[aria-expanded=true]{background:#35445a!important;color:#fff!important}
+html.theme-dark .site-unified-header .site-nav-dropdown-trigger:focus-visible{outline:2px solid #829bff!important;outline-offset:3px!important}
+.admin-login-form{display:grid;gap:13px;margin:22px 0 10px;text-align:left}
+.admin-login-form label{display:grid;gap:7px;color:#52647d;font-size:12px;font-weight:800}
+.admin-login-form input{width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid #d5dfeb;border-radius:11px;background:#fff;color:#26364a;font:inherit}
+.admin-login-form .admin-login-button{width:100%;justify-content:center;border:0;cursor:pointer;font-size:13px;font-weight:850}
+.admin-login-form .admin-login-button:disabled{opacity:.6;cursor:wait}
+.admin-login-error{margin:0!important;padding:10px 12px;border-radius:10px;background:#fff0f0;color:#a33d48!important;font-size:12px!important}
+html.theme-dark .admin-login-form label{color:#d5e0ee}
+html.theme-dark .admin-login-form input{background:#151e2a;border-color:#3c4d64;color:#f1f5fb}
+html.theme-dark .admin-login-error{background:#45282f;color:#ffc3ca!important}
