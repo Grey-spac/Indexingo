@@ -20,9 +20,10 @@ export async function PATCH(request:NextRequest){
  const id=typeof body?.id==="string"?body.id:"";
  const action=typeof body?.action==="string"?body.action:"";
  const note=typeof body?.note==="string"?body.note.slice(0,500):null;
- const allowed=["approve","reject","publish","unpublish","move_to_bin","restore","permanent_delete"];
+ const allowed=["approve","reject","publish","unpublish","move_to_bin","restore","permanent_delete","edit"];
  if(!id||!allowed.includes(action))return NextResponse.json({error:"A valid submission ID and action are required."},{status:400});
  if(action==="permanent_delete"&&body?.confirm!=="PERMANENTLY DELETE")return NextResponse.json({error:"Permanent deletion requires explicit confirmation."},{status:400});
+ if(action==="edit"){const changes=body?.changes||{};const {data,error}=await context.supabase.rpc("admin_edit_backlink_submission",{p_submission_id:id,p_source_url:changes.source_url,p_target_url:changes.target_url,p_anchor_text:changes.anchor_text,p_category:changes.category,p_description:changes.description});if(error)return NextResponse.json({error:error.message},{status:400});return NextResponse.json({result:data});}
  const {data,error}=await context.supabase.rpc("admin_moderate_backlink_submission",{p_submission_id:id,p_action:action,p_note:note});
  if(error)return NextResponse.json({error:error.message},{status:400});
  return NextResponse.json({result:data});
