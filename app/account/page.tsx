@@ -20,6 +20,7 @@ export default function AccountPage() {
   const [password, setPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [recovery, setRecovery] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
@@ -157,7 +158,7 @@ export default function AccountPage() {
               <label>Avatar image URL <span className="field-hint">Optional · use a public image URL</span><input type="url" value={profile.avatar_url || ""} onChange={e=>setProfile({...profile,avatar_url:e.target.value})} placeholder="https://…"/></label>
               <button className="account-primary" disabled={saving}>{saving ? "Saving profile…" : "Save profile changes"}</button>
             </form>
-            <div className="account-shortcuts"><Link href="/workspace">Open URL audit workspace ↗</Link><Link href="/indexing-guide">Read indexing guide ↗</Link></div>
+            <div className="account-shortcuts"><Link href="/workspace">Open URL audit workspace ↗</Link><Link href="/indexing-guide">Read indexing guide ↗</Link>{isAdmin && <Link href="/admin">Open Admin Dashboard ↗</Link>}</div>
           </div> :
           <div className="auth-layout">
             <div className="auth-aside"><span className="account-kicker">MEMBER ACCESS</span><h2>Make better SEO decisions with a workspace that remembers you.</h2><ul><li>Personal profile and account settings</li><li>Google Search Console workflow access</li><li>One place for your SEO tools</li></ul><div className="auth-note">Your account details are protected by Supabase authentication and row-level database access rules.</div></div>
