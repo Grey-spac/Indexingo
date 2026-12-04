@@ -111,14 +111,21 @@ export default function Home() {
           body: JSON.stringify({ url: list[i] }),
         });
         const data = await response.json();
-        output.push(response.ok
+        let row: Audit = response.ok
           ? data
-          : { requestedUrl: list[i], error: data.error || "Audit failed", indexStatus: "unverified" });
+          : { requestedUrl: list[i], error: data.error || "Audit failed", indexStatus: "Technical check failed" };
+        if (response.ok && gscConnected) {
+          try { row = { ...row, ...await inspectWithGoogle(list[i]) }; }
+          catch { row.indexStatus = "Google inspection unavailable"; }
+        } else if (response.ok) {
+          row.indexStatus = "Not checked — connect Search Console";
+        }
+        output.push(row);
       } catch (error) {
         output.push({
           requestedUrl: list[i],
           error: error instanceof Error ? error.message : "Request failed",
-          indexStatus: "unverified",
+          indexStatus: "Technical check failed",
         });
       }
       setRows([...output]);
@@ -150,7 +157,7 @@ export default function Home() {
   function exportCsv() {
     const columns = [
       "requestedUrl", "finalUrl", "httpStatus", "title", "metaDescription", "h1",
-      "canonical", "robotsMeta", "xRobots", "robotsTxt", "noindex", "indexStatus", "issue", "error",
+      "canonical", "robotsMeta", "xRobots", "robotsTxt", "noindex", "indexStatus", "googleVerdict", "coverageState", "googleCanonical", "lastCrawlTime", "issue", "error",
     ];
     const escapeCsv = (value: unknown) => '"' + String(value ?? "").replace(/"/g, '""') + '"';
     const csv = [
