@@ -141,7 +141,15 @@ export default function IndexingoWorkspace() {
     if (!results.length) return;
     const columns = ["requestedUrl","finalUrl","httpStatus","targetUrl","backlinkStatus","backlinkFound","backlinkHref","anchorText","linkRel","linkType","title","metaDescription","h1","canonical","robotsMeta","xRobots","robotsTxt","noindex","indexStatus","issue","error"];
     const escape = (value: unknown) => '"' + String(value ?? "").replace(/"/g, '""') + '"';
-    const csv = [columns.join(","), ...results.map((row) => columns.map((key) => escape((row as unknown as Record<string, unknown>)[key])).join(","))].join("\n");
+    const csv = [columns.join(","), ...results.map((row) => columns.map((key) => {
+      const nested: Record<string, unknown> = {
+        targetUrl: row.backlink?.targetUrl, backlinkStatus: row.backlink?.status,
+        backlinkFound: row.backlink?.found, backlinkHref: row.backlink?.href,
+        anchorText: row.backlink?.anchorText, linkRel: row.backlink?.rel, linkType: row.backlink?.linkType
+      };
+      const value = key in nested ? nested[key] : (row as unknown as Record<string, unknown>)[key];
+      return escape(value);
+    }).join(","))].join("\n");
     const blobUrl = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a"); link.href = blobUrl; link.download = "indexingo-bulk-audit.csv"; link.click();
     URL.revokeObjectURL(blobUrl);
