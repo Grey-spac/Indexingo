@@ -7,8 +7,8 @@ export const dynamic = "force-dynamic";
 async function requireAdmin(request: NextRequest) {
   const auth = await createRequestSupabaseClient(request);
   if (!auth.client || !auth.user) return { response: NextResponse.json({ error: auth.error }, { status: auth.status || 401 }), auth: null };
-  const { data, error } = await auth.client.rpc("is_indexingo_admin");
-  if (error || data !== true) return { response: NextResponse.json({ error: "Administrator access required." }, { status: error ? 503 : 403 }), auth: null };
+  const { data, error } = await auth.client.rpc("is_indexingo_owner_or_admin");
+  if (error || data !== true) return { response: NextResponse.json({ error: "Owner or administrator access required." }, { status: error ? 503 : 403 }), auth: null };
   return { response: null, auth };
 }
 
