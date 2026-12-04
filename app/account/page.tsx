@@ -35,6 +35,14 @@ export default function AccountPage() {
       const current = data.session?.user;
       if (current) {
         setUser({ id: current.id, email: current.email });
+        if (data.session?.access_token) {
+          fetch("/api/admin/access", { headers: { Authorization: "Bearer " + data.session.access_token }, cache: "no-store" })
+            .then(async (response) => {
+              const result = await response.json().catch(() => ({}));
+              if (alive) setIsAdmin(Boolean(response.ok && result.isAdmin));
+            })
+            .catch(() => { if (alive) setIsAdmin(false); });
+        }
         if (!email && current.email) setEmail(current.email);
         const { data: row } = await supabase.from("profiles").select("full_name,website,avatar_url").eq("id", current.id).maybeSingle();
         if (alive && row) setProfile({ full_name: row.full_name || "", website: row.website || "", avatar_url: row.avatar_url || "" });
