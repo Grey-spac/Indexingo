@@ -58,7 +58,7 @@ export default function AdminProfilePage() {
     <section className="admin-hero"><span className="admin-eyebrow">INDEXINGO · ADMIN PROFILE</span><h1>Administrator <span>Profile</span></h1><p>Your separate administrator account and secure session.</p></section>
     <section className="admin-panel">
       {state === "checking" && <div className="admin-state">Verifying administrator session…</div>}
-      {state === "signed-out" && <div className="admin-state"><h2>Sign-in required</h2><Link className="account-primary" href="/admin/login">Admin login →</Link></div>}
+      {state === "signed-out" && <div className="admin-state"><h2>Sign-in required</h2><Link className="admin-profile-button" href="/admin/login">Admin login →</Link></div>}
       {state === "denied" && <div className="admin-state admin-error"><h2>Access denied</h2><p>{message}</p><Link href="/account">Open member account ↗</Link></div>}
       {state === "error" && <div className="admin-state admin-error"><h2>Unable to verify</h2><p>{message}</p></div>}
       {state === "ready" && <>
@@ -69,7 +69,7 @@ export default function AdminProfilePage() {
           <Link className="admin-tile" href="/account"><b>Member Profile ↗</b><span>Manage your shared name, website and profile image.</span></Link>
         </div>
         <div style={{display:"flex",gap:12,flexWrap:"wrap",marginTop:22}}>
-          <button className="account-primary" onClick={signOut}>Sign out of Indexingo ↗</button>
+          <button className="admin-profile-button" onClick={signOut}>Sign out of Indexingo ↗</button>
           <Link className="account-primary" href="/admin">Back to dashboard</Link>
         </div>
       </>}
