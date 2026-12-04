@@ -166,9 +166,15 @@ export default function Home() {
     const escapeCsv = (value: unknown) => '"' + String(value ?? "").replace(/"/g, '""') + '"';
     const csv = [
       columns.join(","),
-      ...rows.map((row) => columns.map((column) =>
-        escapeCsv((row as unknown as Record<string, unknown>)[column])
-      ).join(",")),
+      ...rows.map((row) => columns.map((column) => {
+        const nested: Record<string, unknown> = {
+          targetUrl: row.backlink?.targetUrl, backlinkStatus: row.backlink?.status,
+          backlinkFound: row.backlink?.found, backlinkHref: row.backlink?.href,
+          anchorText: row.backlink?.anchorText, linkRel: row.backlink?.rel, linkType: row.backlink?.linkType
+        };
+        const value = column in nested ? nested[column] : (row as unknown as Record<string, unknown>)[column];
+        return escapeCsv(value);
+      }).join(",")),
     ].join("\n");
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
