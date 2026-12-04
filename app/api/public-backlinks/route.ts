@@ -15,8 +15,23 @@ function validUrl(value: unknown) {
   if(!["http:","https:"].includes(parsed.protocol)||parsed.username||parsed.password||["localhost","127.0.0.1","::1"].includes(parsed.hostname)||parsed.hostname.endsWith(".local")) throw new Error("Only public HTTP or HTTPS URLs are allowed.");
   return parsed.toString();
 }
-export async function GET() {
+export async function GET(request:NextRequest) {
   try {
+    const token=(request.headers.get("authorization")||"").replace(/^Bearer\\s+/i,"");
+    if(token){
+      const url=process.env.NEXT_PUBLIC_SUPABASE_URL, anon=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, service=process.env.SUPABASE_SERVICE_ROLE_KEY;
+      const admins=(process.env.INDEXINGO_ADMIN_EMAILS||"").split(",").map(v=>v.trim().toLowerCase()).filter(Boolean);
+      if(url&&anon&&service&&admins.length){
+        const auth=createClient(url,anon,{auth:{persistSession:false,autoRefreshToken:false}});
+        const {data:{user}}=await auth.auth.getUser(token);
+        if(user?.email&&admins.includes(user.email.toLowerCase())){
+          const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
+          const {data,error}=await admin.from("public_backlink_submissions").select("id,source_url,target_url,anchor_text,created_at,status,user_id").eq("status","pending").order("created_at",{ascending:true}).limit(500);
+          if(error) throw error;
+          return NextResponse.json({listings:data||[],pending:true},{headers:{"Cache-Control":"no-store"}});
+        }
+      }
+    }
     const {data,error}=await publicClient().from("public_backlink_submissions").select("id,source_url,target_url,anchor_text,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(500);
     if(error) throw error;
     return NextResponse.json({listings:data||[]},{headers:{"Cache-Control":"public, max-age=60, s-maxage=300, stale-while-revalidate=600"}});
