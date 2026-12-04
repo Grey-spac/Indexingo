@@ -1723,3 +1723,12 @@ html.theme-dark .site-unified-footer .footer-col>.footer-privacy-settings:hover{
  .site-unified-header .site-nav-dropdown-group{grid-template-columns:1fr!important}
  .site-unified-header .site-brand small{font-size:7px!important;letter-spacing:.35px!important}
 }
+
+
+/* Services is a primary nav item: match Home/About weight and keep its chevron visible. */
+.site-unified-header .site-nav-dropdown-trigger{font:750 clamp(9px,.72vw,11px)/1.2 ui-sans-serif,system-ui,sans-serif!important;color:#596784!important;letter-spacing:0!important}
+.site-unified-header .site-dropdown-chevron{width:auto!important;height:auto!important;min-width:12px!important;font:900 16px/1 ui-sans-serif,system-ui,sans-serif!important;color:inherit!important;transform:translateY(-1px)!important}
+.site-unified-header .site-nav-dropdown.is-open .site-dropdown-chevron{transform:rotate(180deg)!important}
+.site-unified-header .site-nav-dropdown-trigger:hover,.site-unified-header .site-nav-dropdown-trigger[aria-expanded=true]{background:rgba(102,119,231,.1)!important;color:#4655c7!important}
+html.theme-dark .site-unified-header .site-nav-dropdown-trigger{color:#c0c7d1!important}
+html.theme-dark .site-unified-header .site-nav-dropdown-trigger:hover,html.theme-dark .site-unified-header .site-nav-dropdown-trigger[aria-expanded=true]{background:rgba(113,129,242,.18)!important;color:#f0f2ff!important}
