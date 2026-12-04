@@ -76,7 +76,7 @@ export default function Home() {
   }
 
   async function inspectWithGoogle(url: string) {
-    const matching = gscSites.filter((site) => propertyMatches(url, site.siteUrl)).sort((a,b) => b.siteUrl.length-a.siteUrl.length)[0];
+    const matching = (gscSiteUrl && propertyMatches(url, gscSiteUrl) ? gscSites.find((site) => site.siteUrl === gscSiteUrl) : undefined) || gscSites.filter((site) => propertyMatches(url, site.siteUrl)).sort((a,b) => b.siteUrl.length-a.siteUrl.length)[0];
     if (!matching) return { indexStatus: "Not checked — no matching property" };
     const response = await fetch("/api/google/inspect", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url, siteUrl: matching.siteUrl }) });
     const data = await response.json();
@@ -84,7 +84,7 @@ export default function Home() {
     const result = data.result?.indexStatusResult || {};
     const verdict = String(result.verdict || "").toUpperCase();
     const coverage = String(result.coverageState || "");
-    const indexStatus = verdict === "PASS" || /indexed/i.test(coverage) ? "Indexed" : verdict === "FAIL" || verdict === "NEUTRAL" ? "Not indexed" : "No Google verdict";
+    const indexStatus = verdict === "PASS" ? "Indexed" : verdict === "NEUTRAL" ? "Excluded by Google" : verdict === "FAIL" ? "Indexing error in Google" : "Google verdict unavailable";
     return { indexStatus, googleVerdict: verdict, coverageState: coverage, googleCanonical: result.googleCanonical || "", lastCrawlTime: result.lastCrawlTime || "" };
   }
 
