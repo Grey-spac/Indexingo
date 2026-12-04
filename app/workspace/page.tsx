@@ -9,7 +9,7 @@ type AuditRow = {
   metaDescription?: string; h1?: string; canonical?: string; robotsMeta?: string;
   xRobots?: string; robotsTxt?: string; noindex?: boolean; indexStatus?: string;
   issue?: string; error?: string;
-  backlink?: { checked: boolean; found: boolean; href: string; anchorText: string; rel: string; linkType: string; status?: string; targetUrl?: string };
+  backlink?: { checked: boolean; found: boolean; href: string; anchorText: string; rel: string; linkType: string; status?: string; targetUrl?: string; renderingMode?: string; renderingNote?: string };
 };
 type GscSite = { siteUrl: string; permissionLevel: string };
 type Inspection = { verdict?: string; coverageState?: string; indexingState?: string; robotsTxtState?: string; pageFetchState?: string; googleCanonical?: string; userCanonical?: string; lastCrawlTime?: string; };
@@ -139,13 +139,13 @@ export default function IndexingoWorkspace() {
 
   function exportCsv() {
     if (!results.length) return;
-    const columns = ["requestedUrl","finalUrl","httpStatus","targetUrl","backlinkStatus","backlinkFound","backlinkHref","anchorText","linkRel","linkType","title","metaDescription","h1","canonical","robotsMeta","xRobots","robotsTxt","noindex","indexStatus","issue","error"];
+    const columns = ["requestedUrl","finalUrl","httpStatus","targetUrl","backlinkStatus","backlinkFound","backlinkHref","anchorText","linkRel","linkType","renderingMode","renderingNote","title","metaDescription","h1","canonical","robotsMeta","xRobots","robotsTxt","noindex","indexStatus","issue","error"];
     const escape = (value: unknown) => '"' + String(value ?? "").replace(/"/g, '""') + '"';
     const csv = [columns.join(","), ...results.map((row) => columns.map((key) => {
       const nested: Record<string, unknown> = {
         targetUrl: row.backlink?.targetUrl, backlinkStatus: row.backlink?.status,
         backlinkFound: row.backlink?.found, backlinkHref: row.backlink?.href,
-        anchorText: row.backlink?.anchorText, linkRel: row.backlink?.rel, linkType: row.backlink?.linkType
+        anchorText: row.backlink?.anchorText, linkRel: row.backlink?.rel, linkType: row.backlink?.linkType, renderingMode: row.backlink?.renderingMode, renderingNote: row.backlink?.renderingNote
       };
       const value = key in nested ? nested[key] : (row as unknown as Record<string, unknown>)[key];
       return escape(value);
@@ -210,6 +210,7 @@ export default function IndexingoWorkspace() {
               <><button className="secondary-action" onClick={() => setPausedState(!paused)}>{paused ? "Resume" : "Pause"}</button><button className="danger-action" onClick={() => { cancelledRef.current = true; pausedRef.current = false; setPaused(false); }}>Stop</button></>}
           </div>
           <div className="progress-meta"><span>{message}</span><b>{progress}%</b></div><div className="progress-rail"><i style={{width: progress + "%"}}/></div>
+          <p className="muted-copy">Backlink detection checks the publisher HTML response. JavaScript-injected links may require a separate browser-rendered scan and are not counted as confirmed or missing here.</p>
           <div className="results-toolbar"><b>Audit results <small>{results.length.toLocaleString()} completed</small></b><button className="secondary-action" onClick={exportCsv} disabled={!results.length}>↓ Export CSV</button></div>
           {results.length > 0 && <section className="audit-insights" aria-label="Audit insights">
             <div className="audit-insights-heading"><div><span className="card-kicker">LIVE AUDIT SNAPSHOT</span><h3>What needs your attention?</h3><p>Technical signals only — Google indexing is not inferred from these checks.</p></div><span className="audit-snapshot-count">{auditInsights.unverified} scanned</span></div>
