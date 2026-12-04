@@ -142,30 +142,30 @@ export async function POST(req: NextRequest) {
     } else if (!contentType.toLowerCase().includes("text/html")) {
       backlink = { ...backlink, status: "unsupported_content", linkType: "unsupported" };
     } else {
-      const normalizeHost = (host: string) => host.toLowerCase().replace(/^www\\./, "");
+      const normalizeHost = (host: string) => host.toLowerCase().replace(/^www\./, "");
       const normalizePath = (path: string) => {
         let decoded = path;
         try { decoded = decodeURIComponent(path); } catch {}
-        return decoded.replace(/\\/{2,}/g, "/").replace(/\\/$/, "") || "/";
+        return decoded.replace(/\/{2,}/g, "/").replace(/\/$/, "") || "/";
       };
-      const anchors = Array.from(html.matchAll(/<a\\b([^>]*)>([\\s\\S]*?)<\\/a>/gi));
+      const anchors = Array.from(html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi));
       let matchFound = false;
       for (const match of anchors) {
         const attrs = match[1] || "";
-        const hrefMatch = attrs.match(/\\bhref\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))/i);
+        const hrefMatch = attrs.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
         if (!hrefMatch) continue;
         const rawHref = (hrefMatch[1] || hrefMatch[2] || hrefMatch[3] || "")
-          .replace(/&amp;/gi, "&").replace(/&#x2f;/gi, "/").replace(/\\\\\\//g, "/");
+          .replace(/&amp;/gi, "&").replace(/&#x2f;/gi, "/").replace(/\\\//g, "/");
         let resolved: URL;
         try { resolved = new URL(rawHref, current); } catch { continue; }
         if (!["http:", "https:"].includes(resolved.protocol)) continue;
         if (normalizeHost(resolved.hostname) !== normalizeHost(target.hostname)) continue;
         if (normalizePath(resolved.pathname) !== normalizePath(target.pathname)) continue;
-        const relMatch = attrs.match(/\\brel\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))/i);
+        const relMatch = attrs.match(/\brel\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
         const rel = (relMatch?.[1] || relMatch?.[2] || relMatch?.[3] || "").toLowerCase().trim();
-        const relTokens = rel.split(/\\s+/).filter(Boolean);
+        const relTokens = rel.split(/\s+/).filter(Boolean);
         const anchorText = (match[2] || "").replace(/<[^>]*>/g, " ")
-          .replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/\\s+/g, " ").trim().slice(0, 300);
+          .replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/\s+/g, " ").trim().slice(0, 300);
         const linkType = relTokens.includes("sponsored") ? "sponsored" : relTokens.includes("ugc") ? "ugc" : relTokens.includes("nofollow") ? "nofollow" : "follow";
         backlink = { checked: true, found: true, href: resolved.toString(), anchorText, rel, linkType, status: "found" };
         matchFound = true;
