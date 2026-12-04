@@ -26,13 +26,13 @@ export async function GET(request:NextRequest) {
         const {data:{user}}=await auth.auth.getUser(token);
         if(user?.email&&admins.includes(user.email.toLowerCase())){
           const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
-          const {data,error}=await admin.from("public_backlink_submissions").select("id,source_url,target_url,anchor_text,created_at,status,user_id").eq("status","pending").order("created_at",{ascending:true}).limit(500);
+          const {data,error}=await admin.from("public_backlink_submissions").select("id,source_url,target_url,anchor_text,created_at,status,user_id").order("created_at",{ascending:false}).limit(500);
           if(error) throw error;
           return NextResponse.json({listings:data||[],pending:true},{headers:{"Cache-Control":"no-store"}});
         }
       }
     }
-    const {data,error}=await publicClient().from("public_backlink_submissions").select("id,source_url,target_url,anchor_text,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(500);
+    const {data,error}=await publicClient().from("public_backlink_submissions").select("id,source_url,target_url,anchor_text,created_at").eq("status","published").order("created_at",{ascending:false}).limit(500);
     if(error) throw error;
     return NextResponse.json({listings:data||[]},{headers:{"Cache-Control":"public, max-age=60, s-maxage=300, stale-while-revalidate=600"}});
   } catch(e) { return NextResponse.json({error:e instanceof Error?e.message:"Could not load listings."},{status:503}); }
@@ -64,9 +64,9 @@ export async function PATCH(request:NextRequest) {
     const {data:{user},error}=await auth.auth.getUser(token);
     if(error||!user?.email||!admins.includes(user.email.toLowerCase())) return NextResponse.json({error:"Administrator access denied."},{status:403});
     const body=await request.json();
-    if(typeof body.id!=="string"||!["approved","rejected"].includes(body.status)) return NextResponse.json({error:"A submission ID and valid review status are required."},{status:400});
+    if(typeof body.id!=="string"||!["approved","published","removed","rejected"].includes(body.status)) return NextResponse.json({error:"A submission ID and valid moderation status are required."},{status:400});
     const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
-    const {data,error:updateError}=await admin.from("public_backlink_submissions").update({status:body.status,admin_note:typeof body.note==="string"?body.note.slice(0,500):null,reviewed_at:new Date().toISOString()}).eq("id",body.id).eq("status","pending").select("id,status").single();
+    const {data,error:updateError}=await admin.from("public_backlink_submissions").update({status:body.status,admin_note:typeof body.note==="string"?body.note.slice(0,500):null,reviewed_at:new Date().toISOString()}).eq("id",body.id).select("id,status").single();
     if(updateError) throw updateError;
     return NextResponse.json({submission:data});
   } catch(e) { return NextResponse.json({error:e instanceof Error?e.message:"Review action failed."},{status:400}); }
