@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
 import "./account.css";
 
 type Profile = { full_name: string; website: string | null; avatar_url: string | null };
@@ -25,6 +26,8 @@ export default function AccountPage() {
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
+  const [verificationPending, setVerificationPending] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
 
   useEffect(() => {
     if (!supabase) return;
@@ -50,12 +53,16 @@ export default function AccountPage() {
       }
     };
     void load();
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event: AuthChangeEvent, session: Session | null) => {
+      if (event === "PASSWORD_RECOVERY") setRecovery(true);
       if (!alive) return;
       setUser(session?.user ? { id: session.user.id, email: session.user.email } : null);
       if (!session?.user) setProfile({ full_name: "", website: "", avatar_url: "" });
     });
-    if (new URLSearchParams(window.location.search).get("recovery") === "1") setRecovery(true);
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("recovery") === "1") setRecovery(true);
+    if (params.get("verified") === "1") setNotice("Email verified. You can now sign in.");
+    if (params.has("authError")) setError("The sign-in link could not be completed. Please try again.");
     return () => { alive = false; listener.subscription.unsubscribe(); };
   }, [supabase]);
 
@@ -90,18 +97,19 @@ export default function AccountPage() {
     setBusy(true); setError(""); setNotice("");
     try {
       if (mode === "signup") {
-        const { data, error: authError } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { full_name: name.trim() } } });
+        const { data, error: authError } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { full_name: name.trim() }, emailRedirectTo: window.location.origin + "/auth/callback?next=" + encodeURIComponent("/account?verified=1") } });
         if (authError) throw authError;
         if (data.user && data.session) {
           await ensureProfile(data.user.id, name.trim());
           setUser({ id: data.user.id, email: data.user.email });
           setNotice("Your account is ready. Welcome to Indexingo!");
         } else {
-          setNotice("Check your inbox to confirm your email. You can sign in after confirmation.");
+          setVerificationPending(true);
+          setNotice("Check your inbox and confirm your email before signing in. You can request a fresh verification email below.");
           setMode("signin");
         }
       } else if (mode === "forgot") {
-        const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin + "/account?recovery=1" });
+        const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin + "/auth/callback?next=" + encodeURIComponent("/account?recovery=1") });
         if (resetError) throw resetError;
         setNotice("If an account exists for this email, a password reset link has been sent.");
       } else {
@@ -111,11 +119,16 @@ export default function AccountPage() {
           await ensureProfile(data.user.id, String(data.user.user_metadata?.full_name || ""));
           setUser({ id: data.user.id, email: data.user.email });
           setNotice("You are signed in.");
-          if (new URLSearchParams(window.location.search).get("next") === "/admin") router.push("/admin");
+          setVerificationPending(false);
+          const next = new URLSearchParams(window.location.search).get("next");
+          if (next && next.startsWith("/") && !next.startsWith("//")) router.replace(next);
+          else router.replace("/workspace");
         }
       }
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Something went wrong. Please try again.");
+      const message = caught instanceof Error ? caught.message : "Something went wrong. Please try again.";
+      if (/email not confirmed|email_not_confirmed/i.test(message)) setVerificationPending(true);
+      setError(message);
     } finally { setBusy(false); }
   }
 
