@@ -78,7 +78,7 @@ export function SiteHeader() {
         {navigation.map((item) => {
           if (item.href === "/services") return <div key="services-dropdown" className={`site-nav-dropdown${servicesOpen ? " is-open" : ""}`}>
           <button type="button" className="site-nav-dropdown-trigger" aria-expanded={servicesOpen} aria-controls="indexingo-services-menu" onClick={() => setServicesOpen((open) => !open)}>
-            Services <span className="site-dropdown-chevron" aria-hidden="true"><svg viewBox="0 0 12 12" focusable="false"><path d="m2.25 4.5 3.75 3.0 3.75-3.0" /></svg></span>
+            Services <span className="site-dropdown-chevron" aria-hidden="true">⌄</span>
           </button>
           <div id="indexingo-services-menu" className="site-nav-dropdown-menu">
             <div className="site-nav-dropdown-group">
@@ -87,7 +87,7 @@ export function SiteHeader() {
               <Link href="/#workspace" onClick={() => {setMenuOpen(false);setServicesOpen(false);}}>Single URL Audit</Link>
               <Link href="/workspace" onClick={() => {setMenuOpen(false);setServicesOpen(false);}}>Bulk URL Audit &amp; GSC</Link>
               <Link href="/indexnow" onClick={() => {setMenuOpen(false);setServicesOpen(false);}}>IndexNow URL Submission</Link>
-              <Link href="/backlinks" onClick={() => {setMenuOpen(false);setServicesOpen(false);}}>Backlink Monitor</Link>
+              <Link href="/backlinks" onClick={() => {setMenuOpen(false);setServicesOpen(false);}}>Backlink Monitor</Link>\n              <Link href="/backlink-listings" onClick={() => {setMenuOpen(false);setServicesOpen(false);}}>Public Backlink Listings</Link>
               <Link href="/integrations" onClick={() => {setMenuOpen(false);setServicesOpen(false);}}>Integrations</Link>
             </div>
           </div>
@@ -115,7 +115,7 @@ export function SiteFooter() {
         </div>
         <div className="footer-col">
           <h3>Website &amp; Tools</h3>
-          <Link href="/">Home</Link><Link href="/workspace">Bulk URL Audit &amp; GSC</Link><Link href="/indexnow">IndexNow URL Submission</Link><Link href="/backlinks">Backlink Monitor</Link><Link href="/#workspace">Single URL Audit</Link><Link href="/integrations">Integrations</Link><Link href="/indexing-guide">Indexing Guide</Link><Link href="/site-map">Complete Website Directory</Link><Link href="/account">My Account / Sign in</Link>
+          <Link href="/">Home</Link><Link href="/workspace">Bulk URL Audit &amp; GSC</Link><Link href="/indexnow">IndexNow URL Submission</Link><Link href="/backlinks">Backlink Monitor</Link><Link href="/backlink-listings">Public Backlink Listings</Link><Link href="/#workspace">Single URL Audit</Link><Link href="/integrations">Integrations</Link><Link href="/indexing-guide">Indexing Guide</Link><Link href="/site-map">Complete Website Directory</Link><Link href="/account">My Account / Sign in</Link>
         </div>
         <div className="footer-col">
           <h3>Pages &amp; Information</h3>
