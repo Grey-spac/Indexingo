@@ -122,7 +122,7 @@ export async function POST(req: NextRequest) {
     if (!response) throw new Error("No response received");
     const contentType = response.headers.get("content-type") || "";
     const xRobots = response.headers.get("x-robots-tag") || "";
-    const html = contentType.includes("text/html") ? await readHtmlLimited(response) : "";
+    const html = response.status < 400 && contentType.toLowerCase().includes("text/html") ? await readHtmlLimited(response) : "";
     const robotsMeta = getMeta(html, "robots") || getMeta(html, "googlebot");
     const canonical = html.match(/<link[^>]+rel=["'][^"']*canonical[^"']*["'][^>]+href=["']([^"']+)["']/i)?.[1] ||
       html.match(/<link[^>]+href=["']([^"']+)["'][^>]+rel=["'][^"']*canonical/i)?.[1] || "";
@@ -138,7 +138,7 @@ export async function POST(req: NextRequest) {
       linkType: "not_checked", status: "not_checked"
     };
     if (response.status >= 400) {
-      backlink = { ...backlink, status: "source_unavailable", linkType: "blocked" };
+      backlink = { ...backlink, status: response.status === 403 ? "blocked" : response.status === 404 ? "not_found" : "source_unavailable", linkType: "blocked" };
     } else if (!contentType.toLowerCase().includes("text/html")) {
       backlink = { ...backlink, status: "unsupported_content", linkType: "unsupported" };
     } else {
