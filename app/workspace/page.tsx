@@ -167,6 +167,13 @@ export default function IndexingoWorkspace() {
   }
 
   const progress = urls.length ? Math.round((completed / urls.length) * 100) : 0;
+  const auditInsights = useMemo(() => {
+    const checked = results.filter((row) => !row.error);
+    const blocked = checked.filter((row) => row.noindex || (row.httpStatus ?? 0) >= 400 || row.robotsTxt === "unreachable");
+    const linkFound = checked.filter((row) => row.backlink?.found);
+    const attention = checked.filter((row) => row.error || row.noindex || (row.httpStatus ?? 0) >= 400 || (row.backlink?.checked && !row.backlink.found));
+    return { checked: checked.length, blocked: blocked.length, linkFound: linkFound.length, attention: attention.length, unverified: results.length };
+  }, [results]);
 
   return (
     <main className="workspace-page">
@@ -191,6 +198,16 @@ export default function IndexingoWorkspace() {
           </div>
           <div className="progress-meta"><span>{message}</span><b>{progress}%</b></div><div className="progress-rail"><i style={{width: progress + "%"}}/></div>
           <div className="results-toolbar"><b>Audit results <small>{results.length.toLocaleString()} completed</small></b><button className="secondary-action" onClick={exportCsv} disabled={!results.length}>↓ Export CSV</button></div>
+          {results.length > 0 && <section className="audit-insights" aria-label="Audit insights">
+            <div className="audit-insights-heading"><div><span className="card-kicker">LIVE AUDIT SNAPSHOT</span><h3>What needs your attention?</h3><p>Technical signals only — Google indexing is not inferred from these checks.</p></div><span className="audit-snapshot-count">{auditInsights.unverified} scanned</span></div>
+            <div className="audit-insight-grid">
+              <div className="audit-insight-tile"><span className="audit-insight-icon">✓</span><strong>{auditInsights.checked}</strong><small>Pages checked</small></div>
+              <div className="audit-insight-tile"><span className="audit-insight-icon">↗</span><strong>{auditInsights.linkFound}</strong><small>Backlinks found</small></div>
+              <div className="audit-insight-tile"><span className="audit-insight-icon">!</span><strong>{auditInsights.attention}</strong><small>Need attention</small></div>
+              <div className="audit-insight-tile"><span className="audit-insight-icon">⊘</span><strong>{auditInsights.blocked}</strong><small>Possible blockers</small></div>
+            </div>
+            <div className="audit-insight-foot">Google index status: <b>Unverified</b> unless checked against an accessible Search Console property.</div>
+          </section>}
           {results.length ? <div className="audit-table-wrap"><table className="audit-table"><thead><tr><th>Backlink URL</th><th>HTTP</th><th>Link check</th><th>Finding</th><th>Next action</th><th>Google status</th></tr></thead><tbody>{results.map((row, i) => <tr key={row.requestedUrl + i}><td><a href={row.requestedUrl} target="_blank" rel="noreferrer">{row.requestedUrl}</a></td><td>{row.httpStatus ?? "—"}</td><td>{row.backlink?.checked ? (row.backlink.found ? `${row.backlink.linkType} · ${row.backlink.anchorText || "link found"}` : "Target link missing") : "Not checked"}</td><td>{row.error || row.issue || "No obvious technical issue"}</td><td><div className="action-hint"><strong>{row.error ? "Resolve audit error" : row.httpStatus && row.httpStatus >= 400 ? "Publisher page unavailable" : row.noindex ? "Ask publisher to review noindex" : row.backlink?.checked && !row.backlink.found ? "Backlink not found" : row.backlink?.found && ["nofollow","sponsored","ugc"].includes(row.backlink.linkType) ? "Review link attribute with publisher" : row.backlink?.found ? "Link found — improve discovery signals" : "Review page content & crawl access"}</strong>{row.error ? "Retry when the source page is publicly reachable." : row.httpStatus && row.httpStatus >= 400 ? "Contact the publisher to restore the page or provide a live replacement." : row.noindex ? "Only the publisher can change page-level indexing directives." : row.backlink?.checked && !row.backlink.found ? "Confirm the destination URL with the publisher and ask them to add or correct the link." : row.backlink?.found ? "Check that the page is useful, internally linked and included in the publisher’s sitemap; indexing is still Google’s decision." : "Check the publisher’s robots rules, canonical and content quality. Use Search Console only if you manage that property."}</div></td><td><span className="unverified-label">Unverified</span></td></tr>)}</tbody></table></div> : <div className="empty-results">Your completed URL checks will appear here.</div>}
           <div className="workflow-note"><b>What Indexingo can do:</b> verify that a backlink is present, check common crawl/indexability signals, and give you a practical publisher follow-up. <b>What it cannot do:</b> force Google to index a third-party page or request indexing through your Search Console for a property you do not manage.</div><p className="fine-print">This is a technical audit, not a Google indexing request. Third-party backlink pages can be audited publicly, but their Google index status cannot be verified through your Search Console unless the property is accessible to your connected account.</p>
         </section>
