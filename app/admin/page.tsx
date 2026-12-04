@@ -13,6 +13,7 @@ export default function AdminPage() {
  {state==="denied"&&<div className="admin-state admin-error"><h2>Access not authorized</h2><p>{message}</p><p>Signed in as: {email}</p><Link href="/account">Switch account ↗</Link></div>}
  {state==="error"&&<div className="admin-state admin-error"><h2>Unable to verify access</h2><p>{message}</p></div>}
  {state==="allowed"&&<><span className="admin-eyebrow">AUTHENTICATED ADMIN</span><h2>Welcome to the control center</h2><p>Signed in as <span className="admin-email">{email}</span></p><div className="admin-grid">
+ <Link className="admin-tile" href="/admin/backlinks"><b>Backlink Moderation ↗</b><span>Review member submissions and approve or reject public listings.</span></Link>
  <Link className="admin-tile" href="/workspace"><b>SEO &amp; Backlink Audits ↗</b><span>Open single and bulk URL audits and export technical reports.</span></Link>
  <Link className="admin-tile" href="/integrations"><b>Integrations ↗</b><span>Review search and analytics integration workflows.</span></Link>
  <Link className="admin-tile" href="/account"><b>Account &amp; Profile ↗</b><span>Review account and profile settings.</span></Link>
