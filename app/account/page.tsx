@@ -132,6 +132,31 @@ export default function AccountPage() {
     } finally { setBusy(false); }
   }
 
+  async function signInWithGoogle() {
+    if (!supabase) { setError("Account service is not configured."); return; }
+    setGoogleBusy(true); setError(""); setNotice("");
+    const next = new URLSearchParams(window.location.search).get("next");
+    const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/workspace";
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.origin + "/auth/callback?next=" + encodeURIComponent(safeNext), queryParams: { access_type: "offline", prompt: "select_account" } },
+    });
+    if (oauthError) { setError(oauthError.message); setGoogleBusy(false); }
+  }
+
+  async function resendVerification() {
+    if (!supabase || !email.trim()) { setError("Enter your email address first."); return; }
+    setBusy(true); setError(""); setNotice("");
+    const { error: resendError } = await supabase.auth.resend({
+      type: "signup",
+      email: email.trim(),
+      options: { emailRedirectTo: window.location.origin + "/auth/callback?next=" + encodeURIComponent("/account?verified=1") },
+    });
+    if (resendError) setError(resendError.message);
+    else setNotice("A new verification email has been sent. Check your inbox and spam folder.");
+    setBusy(false);
+  }
+
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!supabase || !user) return;
@@ -161,7 +186,7 @@ export default function AccountPage() {
   async function logout() {
     if (!supabase) return;
     setBusy(true);
-    const { error: signOutError } = await supabase.auth.signOut();
+    const { error: signOutError } = await supabase.auth.signOut({ scope: "global" });
     if (signOutError) setError(signOutError.message);
     else { setUser(null); setNotice("You have been signed out."); }
     setBusy(false);
@@ -192,7 +217,7 @@ export default function AccountPage() {
               <label>Avatar image URL <span className="field-hint">Optional · use a public image URL</span><input type="url" value={profile.avatar_url || ""} onChange={e=>setProfile({...profile,avatar_url:e.target.value})} placeholder="https://…"/></label>
               <button className="account-primary" disabled={saving}>{saving ? "Saving profile…" : "Save profile changes"}</button>
             </form>
-            <div className="account-shortcuts"><Link href="/workspace">Open URL audit workspace ↗</Link><Link href="/indexing-guide">Read indexing guide ↗</Link>{isAdmin && <Link href="/admin">Open Admin Dashboard ↗</Link>}</div>
+            <div className="account-shortcuts"><Link href="/workspace">Open URL audit workspace ↗</Link><Link href="/account/security">Security & password ↗</Link><Link href="/indexing-guide">Read indexing guide ↗</Link>{isAdmin && <Link href="/admin">Open Admin Dashboard ↗</Link>}</div>
           </div> :
           <div className="auth-layout">
             <div className="auth-aside"><span className="account-kicker">MEMBER ACCESS</span><h2>Make better SEO decisions with a workspace that remembers you.</h2><ul><li>Personal profile and account settings</li><li>Google Search Console workflow access</li><li>One place for your SEO tools</li></ul><div className="auth-note">Your account details are protected by Supabase authentication and row-level database access rules.</div></div>
@@ -206,6 +231,8 @@ export default function AccountPage() {
                 {mode==="signin" && <button type="button" className="forgot-link" onClick={()=>{setMode("forgot");setError("");setNotice("");}}>Forgot password?</button>}
                 <button className="account-primary" disabled={busy}>{busy ? "Please wait…" : mode==="signup"?"Create account":mode==="forgot"?"Send reset link":"Sign in securely"}</button>
               </form>
+              {mode !== "forgot" && <button type="button" className="account-google-button" onClick={signInWithGoogle} disabled={googleBusy || busy}>{googleBusy ? "Connecting to Google…" : "Continue with Google"}</button>}
+              {verificationPending && <button type="button" className="back-link" onClick={resendVerification} disabled={busy}>{busy ? "Sending…" : "Resend verification email"}</button>}
               {mode==="forgot" && <button className="back-link" onClick={()=>setMode("signin")}>← Back to sign in</button>}
               <p className="auth-terms">By continuing, you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.</p><p className="auth-terms"><Link href="/admin/login">Administrator login ↗</Link></p>
             </div>
