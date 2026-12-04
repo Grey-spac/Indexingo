@@ -311,3 +311,45 @@ html.theme-dark .site-header-host .site-nav-dropdown-menu a:hover { background:r
     word-break: normal !important;
   }
 }
+
+
+/* Consistent Services dropdown chevron across desktop, mobile and themes. */
+.site-header-host .site-nav-dropdown-trigger .site-dropdown-chevron {
+  display: inline-block !important;
+  flex: 0 0 8px !important;
+  width: 8px !important;
+  height: 8px !important;
+  margin: -4px 0 0 2px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-right: 2px solid currentColor !important;
+  border-bottom: 2px solid currentColor !important;
+  border-radius: 1px !important;
+  background: transparent !important;
+  opacity: .82 !important;
+  transform: rotate(45deg) !important;
+  transform-origin: 50% 50% !important;
+  transition: transform .18s ease, opacity .18s ease !important;
+  pointer-events: none !important;
+}
+.site-header-host .site-nav-dropdown.is-open > .site-nav-dropdown-trigger .site-dropdown-chevron {
+  margin-top: 4px !important;
+  transform: rotate(225deg) !important;
+  opacity: 1 !important;
+}
+.site-header-host .site-nav-dropdown-trigger:hover .site-dropdown-chevron,
+.site-header-host .site-nav-dropdown-trigger:focus-visible .site-dropdown-chevron {
+  opacity: 1 !important;
+}
+.site-header-host .site-nav-dropdown-trigger:focus-visible {
+  outline: 2px solid rgba(91,108,230,.45) !important;
+  outline-offset: 3px !important;
+}
+@media (max-width: 900px) {
+  .site-header-host .site-complete-nav.is-open .site-nav-dropdown-trigger {
+    gap: 9px !important;
+  }
+  .site-header-host .site-complete-nav.is-open .site-nav-dropdown-trigger .site-dropdown-chevron {
+    margin-left: 3px !important;
+  }
+}
