@@ -183,7 +183,12 @@ export async function POST(req: NextRequest) {
       requestedUrl: body.url, finalUrl: current.toString(), httpStatus: response.status,
       contentType, redirect: redirected, title: extract(html, "title"),
       metaDescription: getMeta(html, "description"), h1: extract(html, "h1"),
-      canonical, robotsMeta, xRobots, robotsTxt, noindex, backlink: { ...backlink, targetUrl: target.toString() },
+      canonical, robotsMeta, xRobots, robotsTxt, noindex, backlink: {
+        ...backlink,
+        targetUrl: target.toString(),
+        renderingMode: "static_html",
+        renderingNote: "This check inspects the publisher HTML returned by the server. Links inserted later by JavaScript may not appear in this result."
+      },
       indexStatus: "unverified", issue, auditedAt: new Date().toISOString()
     });
   } catch (error) {
