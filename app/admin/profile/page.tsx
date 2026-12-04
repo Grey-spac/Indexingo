@@ -70,7 +70,7 @@ export default function AdminProfilePage() {
         </div>
         <div style={{display:"flex",gap:12,flexWrap:"wrap",marginTop:22}}>
           <button className="admin-profile-button" onClick={signOut}>Sign out of Indexingo ↗</button>
-          <Link className="account-primary" href="/admin">Back to dashboard</Link>
+          <Link className="admin-profile-button" href="/admin">Back to dashboard</Link>
         </div>
       </>}
     </section>
