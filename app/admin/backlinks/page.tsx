@@ -3,10 +3,10 @@ import {useEffect,useMemo,useState} from "react";
 import Link from "next/link";
 import {getSupabaseBrowserClient} from "@/lib/supabase/client";
 import "./moderation.css";
-type Status="pending"|"approved"|"published"|"removed"|"rejected";
+type Status="pending"|"approved"|"published"|"removed"|"rejected"|"trashed";
 type Submission={id:string;source_url:string;target_url:string;anchor_text:string|null;created_at:string;status:Status;user_id?:string};
-const filters:("all"|Status)[]=["all","pending","approved","published","removed","rejected"];
-const labels:Record<string,string>={all:"All",pending:"Pending",approved:"Approved",published:"Published",removed:"Removed",rejected:"Rejected"};
+const filters:("all"|Status)[]=["all","pending","approved","published","removed","trashed","rejected"];
+const labels:Record<string,string>={all:"All",pending:"Pending",approved:"Approved",published:"Published",removed:"Removed",trashed:"Bin",rejected:"Rejected"};
 export default function BacklinkModerationPage(){
  const [token,setToken]=useState("");const [items,setItems]=useState<Submission[]>([]);const [filter,setFilter]=useState<"all"|Status>("all");const [error,setError]=useState("");const [busy,setBusy]=useState("");
  async function load(t:string){const r=await fetch("/api/public-backlinks",{headers:{Authorization:"Bearer "+t},cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Could not load moderation queue.");setItems(d.listings||[]);}
@@ -22,12 +22,12 @@ export default function BacklinkModerationPage(){
  <div className="moderation-filters" role="tablist" aria-label="Filter submissions">{filters.map(f=><button key={f} className={filter===f?"active":""} onClick={()=>setFilter(f)}>{labels[f]}{f!=="all"?<small>{count(f)}</small>:null}</button>)}</div>
  <div className="moderation-table-wrap"><table className="moderation-table"><thead><tr><th>Backlink source</th><th>Destination</th><th>Submitted</th><th>Status</th><th>Actions</th></tr></thead><tbody>
  {visible.map(x=><tr key={x.id}><td><a href={x.source_url} target="_blank" rel="noopener noreferrer">{x.source_url}</a>{x.anchor_text&&<small>Anchor: {x.anchor_text}</small>}</td><td><a href={x.target_url} target="_blank" rel="noopener noreferrer">{x.target_url}</a></td><td>{new Date(x.created_at).toLocaleDateString()}</td><td><span className={"moderation-status status-"+x.status}>{labels[x.status]}</span></td><td><div className="moderation-actions">
- {x.status==="pending"&&<><button disabled={busy===x.id} onClick={()=>changeStatus(x.id,"approved")}>Approve</button><button className="danger" disabled={busy===x.id} onClick={()=>changeStatus(x.id,"rejected")}>Reject</button></>}
- {x.status==="approved"&&<><button disabled={busy===x.id} onClick={()=>changeStatus(x.id,"published")}>Publish</button><button className="danger" disabled={busy===x.id} onClick={()=>changeStatus(x.id,"removed")}>Remove</button></>}
- {x.status==="published"&&<button className="danger" disabled={busy===x.id} onClick={()=>changeStatus(x.id,"removed")}>Unpublish / Remove</button>}
- {(x.status==="removed"||x.status==="rejected")&&<button disabled={busy===x.id} onClick={()=>changeStatus(x.id,"approved")}>Restore to approved</button>}
+ {x.status==="pending"&&<><button disabled={busy===x.id} onClick={()=>changeStatus(x.id,"approved")}>Approve</button><button className="danger" disabled={busy===x.id} onClick={()=>changeStatus(x.id,"rejected")}>Reject</button><button className="danger" disabled={busy===x.id} onClick={()=>changeStatus(x.id,"trashed")}>Move to Bin</button></>}
+ {x.status==="approved"&&<><button disabled={busy===x.id} onClick={()=>changeStatus(x.id,"published")}>Publish</button><button className="danger" disabled={busy===x.id} onClick={()=>changeStatus(x.id,"removed")}>Unpublish</button><button className="danger" disabled={busy===x.id} onClick={()=>changeStatus(x.id,"trashed")}>Move to Bin</button></>}
+ {x.status==="published"&&<><button className="danger" disabled={busy===x.id} onClick={()=>changeStatus(x.id,"removed")}>Unpublish</button><button className="danger" disabled={busy===x.id} onClick={()=>changeStatus(x.id,"trashed")}>Move to Bin</button></>}
+ {(x.status==="removed"||x.status==="rejected"||x.status==="trashed")&&<><button disabled={busy===x.id} onClick={()=>changeStatus(x.id,"approved")}>Restore to approved</button>{x.status==="trashed"&&<button className="danger" disabled={busy===x.id} onClick={async()=>{if(!window.confirm("Permanently delete this backlink? This cannot be undone."))return;setBusy(x.id);setError("");try{const r=await fetch("/api/public-backlinks",{method:"DELETE",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({id:x.id})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Permanent delete failed.");setItems(old=>old.filter(v=>v.id!==x.id));}catch(e){setError(e instanceof Error?e.message:"Permanent delete failed.");}finally{setBusy("");}}}>Delete permanently</button>}</>}
  </div></td></tr>)}
  {!visible.length&&<tr><td colSpan={5} className="moderation-no-data">No {filter==="all"?"":labels[filter].toLowerCase()+" "}submissions found.</td></tr>}
- </tbody></table></div><p className="moderation-footnote">Only records marked Published appear in the public backlink directory. Approved records remain private until published.</p>
+ </tbody></table></div><p className="moderation-footnote">Only Published records appear publicly. Bin items are soft-deleted and can be restored; permanent deletion cannot be undone.</p>
  </>}</div></main>;
 }
