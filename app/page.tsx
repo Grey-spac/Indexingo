@@ -14,6 +14,10 @@ type Audit = {
   robotsTxt?: string;
   noindex?: boolean;
   indexStatus?: string;
+  googleVerdict?: string;
+  coverageState?: string;
+  googleCanonical?: string;
+  lastCrawlTime?: string;
   issue?: string;
   error?: string;
 };
@@ -24,12 +28,72 @@ export default function Home() {
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
   const [message, setMessage] = useState("Your workspace is ready. Add URLs to begin.");
+  const [gscConnected, setGscConnected] = useState(false);
+  const [gscSites, setGscSites] = useState<{siteUrl:string;permissionLevel:string}[]>([]);
+  const [gscSiteUrl, setGscSiteUrl] = useState("");
+  const [gscLoading, setGscLoading] = useState(false);
+  const [gscError, setGscError] = useState("");
+  const [inspectingUrl, setInspectingUrl] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
   const urls = useMemo(
     () => Array.from(new Set(raw.split(/[\n,\r]+/).map((url) => url.trim()).filter(Boolean))),
     [raw]
   );
+
+  async function loadGoogleSites() {
+    setGscLoading(true); setGscError("");
+    try {
+      const response = await fetch("/api/google/sites", { cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not load Search Console properties.");
+      const available = (data.sites || []) as {siteUrl:string;permissionLevel:string}[];
+      setGscSites(available);
+      setGscSiteUrl((current) => current || available[0]?.siteUrl || "");
+    } catch (error) { setGscError(error instanceof Error ? error.message : "Could not load Search Console properties."); }
+    finally { setGscLoading(false); }
+  }
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("gsc") === "connected") setMessage("Google Search Console connected. Choose a property to verify indexing.");
+    void fetch("/api/google/status", { cache: "no-store" }).then((response) => response.json()).then((data) => {
+      const active = Boolean(data.connected); setGscConnected(active); if (active) void loadGoogleSites();
+    }).catch(() => setGscConnected(false));
+  }, []);
+
+  function propertyMatches(urlValue: string, property: string) {
+    try {
+      const url = new URL(urlValue);
+      if (property.startsWith("sc-domain:")) {
+        const domain = property.slice(10).toLowerCase().replace(/^\\*\\./, "");
+        return url.hostname.toLowerCase() === domain || url.hostname.toLowerCase().endsWith("." + domain);
+      }
+      const prefix = new URL(property);
+      const path = prefix.pathname.endsWith("/") ? prefix.pathname : prefix.pathname + "/";
+      return url.origin === prefix.origin && (url.pathname === prefix.pathname || url.pathname.startsWith(path));
+    } catch { return false; }
+  }
+
+  async function inspectWithGoogle(url: string) {
+    const matching = gscSites.filter((site) => propertyMatches(url, site.siteUrl)).sort((a,b) => b.siteUrl.length-a.siteUrl.length)[0];
+    if (!matching) return { indexStatus: "Not checked — no matching property" };
+    const response = await fetch("/api/google/inspect", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url, siteUrl: matching.siteUrl }) });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Google URL inspection failed.");
+    const result = data.result?.indexStatusResult || {};
+    const verdict = String(result.verdict || "").toUpperCase();
+    const coverage = String(result.coverageState || "");
+    const indexStatus = verdict === "PASS" || /indexed/i.test(coverage) ? "Indexed" : verdict === "FAIL" || verdict === "NEUTRAL" ? "Not indexed" : "No Google verdict";
+    return { indexStatus, googleVerdict: verdict, coverageState: coverage, googleCanonical: result.googleCanonical || "", lastCrawlTime: result.lastCrawlTime || "" };
+  }
+
+  async function verifyRow(url: string) {
+    setInspectingUrl(url); setGscError("");
+    try { const result = await inspectWithGoogle(url); setRows((current) => current.map((row) => row.requestedUrl === url ? { ...row, ...result } : row)); }
+    catch (error) { setGscError(error instanceof Error ? error.message : "Google URL inspection failed."); }
+    finally { setInspectingUrl(""); }
+  }
 
   async function runAudit(list = urls) {
     if (!list.length || busy) return;
