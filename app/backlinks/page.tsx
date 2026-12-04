@@ -3,6 +3,7 @@ import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import "./backlinks.css";
 
 type Listing={id:string;source_url:string;target_url:string;anchor_text:string;category:string;description:string;submitted_at:string};
 export default function BacklinkDirectoryPage(){
