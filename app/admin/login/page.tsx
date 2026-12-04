@@ -3,6 +3,7 @@ import { FormEvent, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import "../admin.css";
 
 export default function AdminLoginPage(){
  const router=useRouter();
