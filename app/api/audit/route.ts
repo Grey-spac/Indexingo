@@ -99,7 +99,10 @@ export async function POST(req: NextRequest) {
     if (!body || typeof body !== "object" || Array.isArray(body)) return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
     if (typeof body.url !== "string") return NextResponse.json({ error: "URL is required" }, { status: 400 });
     const original = await safeUrl(body.url);
-    const target = typeof body.targetUrl === "string" && body.targetUrl.trim() ? await safeUrl(body.targetUrl.trim()) : null;
+    if (typeof body.targetUrl !== "string" || !body.targetUrl.trim()) {
+      return NextResponse.json({ error: "Destination URL is required to verify backlinks. Enter the website or page you expect each publisher URL to link to." }, { status: 400 });
+    }
+    const target = await safeUrl(body.targetUrl.trim());
     let current = original;
     let response: Response | null = null;
 
@@ -130,23 +133,45 @@ export async function POST(req: NextRequest) {
       robotsTxt = robotsResponse.ok ? "available" : robotsResponse.status === 404 ? "not_found" : "http_" + robotsResponse.status;
     } catch { robotsTxt = "unreachable"; }
     const noindex = /noindex/i.test(robotsMeta) || /noindex/i.test(xRobots);
-    let backlink = { checked: Boolean(target), found: false, href: "", anchorText: "", rel: "", linkType: "not_checked" };
-    if (target && html) {
-      const anchors = Array.from(html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi));
+    let backlink = {
+      checked: false, found: false, href: "", anchorText: "", rel: "",
+      linkType: "not_checked", status: "not_checked"
+    };
+    if (response.status >= 400) {
+      backlink = { ...backlink, status: "source_unavailable", linkType: "blocked" };
+    } else if (!contentType.toLowerCase().includes("text/html")) {
+      backlink = { ...backlink, status: "unsupported_content", linkType: "unsupported" };
+    } else {
+      const normalizeHost = (host: string) => host.toLowerCase().replace(/^www\\./, "");
+      const normalizePath = (path: string) => {
+        let decoded = path;
+        try { decoded = decodeURIComponent(path); } catch {}
+        return decoded.replace(/\\/{2,}/g, "/").replace(/\\/$/, "") || "/";
+      };
+      const anchors = Array.from(html.matchAll(/<a\\b([^>]*)>([\\s\\S]*?)<\\/a>/gi));
+      let matchFound = false;
       for (const match of anchors) {
         const attrs = match[1] || "";
-        const hrefMatch = attrs.match(/\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+        const hrefMatch = attrs.match(/\\bhref\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))/i);
         if (!hrefMatch) continue;
+        const rawHref = (hrefMatch[1] || hrefMatch[2] || hrefMatch[3] || "")
+          .replace(/&amp;/gi, "&").replace(/&#x2f;/gi, "/").replace(/\\\\\\//g, "/");
         let resolved: URL;
-        try { resolved = new URL(hrefMatch[1] || hrefMatch[2] || hrefMatch[3], current); } catch { continue; }
-        if (resolved.origin !== target.origin || resolved.pathname.replace(/\/$/, "") !== target.pathname.replace(/\/$/, "")) continue;
-        const rel = (attrs.match(/\brel\s*=\s*(?:"([^"]*)"|'([^']*)')/i)?.[1] || attrs.match(/\brel\s*=\s*(?:"([^"]*)"|'([^']*)')/i)?.[2] || "").toLowerCase();
-        const anchorText = (match[2] || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 300);
-        const linkType = rel.split(/\s+/).includes("sponsored") ? "sponsored" : rel.split(/\s+/).includes("ugc") ? "ugc" : rel.split(/\s+/).includes("nofollow") ? "nofollow" : "follow";
-        backlink = { checked: true, found: true, href: resolved.toString(), anchorText, rel, linkType };
+        try { resolved = new URL(rawHref, current); } catch { continue; }
+        if (!["http:", "https:"].includes(resolved.protocol)) continue;
+        if (normalizeHost(resolved.hostname) !== normalizeHost(target.hostname)) continue;
+        if (normalizePath(resolved.pathname) !== normalizePath(target.pathname)) continue;
+        const relMatch = attrs.match(/\\brel\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))/i);
+        const rel = (relMatch?.[1] || relMatch?.[2] || relMatch?.[3] || "").toLowerCase().trim();
+        const relTokens = rel.split(/\\s+/).filter(Boolean);
+        const anchorText = (match[2] || "").replace(/<[^>]*>/g, " ")
+          .replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/\\s+/g, " ").trim().slice(0, 300);
+        const linkType = relTokens.includes("sponsored") ? "sponsored" : relTokens.includes("ugc") ? "ugc" : relTokens.includes("nofollow") ? "nofollow" : "follow";
+        backlink = { checked: true, found: true, href: resolved.toString(), anchorText, rel, linkType, status: "found" };
+        matchFound = true;
         break;
       }
-      if (!backlink.found) backlink = { ...backlink, checked: true, linkType: "missing" };
+      if (!matchFound) backlink = { ...backlink, checked: true, status: "missing", linkType: "missing" };
     }
     const redirected = current.toString() !== original.toString();
     const issue = response.status >= 400 ? "HTTP " + response.status :
@@ -158,7 +183,7 @@ export async function POST(req: NextRequest) {
       requestedUrl: body.url, finalUrl: current.toString(), httpStatus: response.status,
       contentType, redirect: redirected, title: extract(html, "title"),
       metaDescription: getMeta(html, "description"), h1: extract(html, "h1"),
-      canonical, robotsMeta, xRobots, robotsTxt, noindex, backlink,
+      canonical, robotsMeta, xRobots, robotsTxt, noindex, backlink: { ...backlink, targetUrl: target.toString() },
       indexStatus: "unverified", issue, auditedAt: new Date().toISOString()
     });
   } catch (error) {
