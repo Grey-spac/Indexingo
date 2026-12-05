@@ -112,3 +112,9 @@ body.theme-dark .account-form textarea{background:rgba(9,13,19,.76);border-color
 body.theme-dark .profile-privacy{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
 body.theme-dark .privacy-toggle strong,body.theme-dark .privacy-toggle small{color:#c3cddd}
 @media(max-width:760px){.profile-socials{grid-template-columns:1fr}}
+
+.profile-avatar-preview{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:12px;border:1px solid rgba(100,120,190,.18);border-radius:14px}
+.profile-avatar-preview img{width:88px;height:88px;object-fit:cover;border-radius:50%;border:2px solid rgba(100,120,190,.22)}
+.profile-avatar-preview button{border:1px solid rgba(180,70,80,.25);border-radius:9px;padding:8px 12px;background:transparent;color:#b34b59;cursor:pointer}
+body.theme-dark .profile-avatar-preview{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.03)}
+body.theme-dark .profile-avatar-preview button{color:#ff9aa5;border-color:rgba(255,140,150,.3)}
