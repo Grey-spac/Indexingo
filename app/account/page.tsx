@@ -118,6 +118,7 @@ export default function AccountPage() {
         const { data, error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (authError) throw authError;
         if (data.user) {
+          if (!data.session) throw new Error("Sign-in session could not be created.");
           const adminCheck = await fetch("/api/admin/access", { headers: { Authorization: "Bearer " + data.session.access_token }, cache: "no-store" });
           const adminResult = await adminCheck.json().catch(() => ({}));
           if (adminCheck.ok && adminResult.isAdmin) {
