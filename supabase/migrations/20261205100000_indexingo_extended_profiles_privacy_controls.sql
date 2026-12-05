@@ -19,6 +19,7 @@ drop policy if exists "Users can insert their own private profile details" on pu
 create policy "Users can insert their own private profile details" on public.profile_private_details for insert to authenticated with check ((select auth.uid()) = user_id);
 drop policy if exists "Users can update their own private profile details" on public.profile_private_details;
 create policy "Users can update their own private profile details" on public.profile_private_details for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+revoke all on table public.profile_private_details from anon, public;
 grant select, insert, update on public.profile_private_details to authenticated;
 drop policy if exists "Public can view public profiles" on public.profiles;
 create policy "Public can view public profiles" on public.profiles for select to anon, authenticated using (is_public = true);
