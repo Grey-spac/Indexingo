@@ -6,7 +6,7 @@ import { createClient } from "@supabase/supabase-js";
 type PageData = {
   id: string; submission_id: string; title: string; slug: string; summary: string; body_markdown: string;
   category_slug: string; destination_url: string | null; anchor_text: string; outbound_rel: string;
-  seo_title: string; meta_description: string; canonical_url: string | null; robots_index: boolean; published_at: string;
+  seo_title: string; meta_description: string; canonical_url: string | null; robots_index: boolean; robots_follow: boolean; published_at: string;
 };
 
 function client() {
