@@ -7,7 +7,7 @@ export default function NotFound() {
       <h1>This page seems to be <em>off the map.</em></h1>
       <p className="page-lead" style={{marginInline:"auto"}}>The link may be outdated, or the page may have moved. You can return to Indexingo or open the URL audit workspace.</p>
       <div style={{display:"flex",gap:12,justifyContent:"center",flexWrap:"wrap",marginTop:20}}>
-        <Link className="header-cta" href="/">Back to home ↗</Link>
+        <Link className="header-cta" href="/">Back to website ↗</Link>
         <Link className="header-cta" href="/workspace">Open toolkit ↗</Link>
       </div>
     </main>
