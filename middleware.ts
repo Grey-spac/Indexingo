@@ -23,12 +23,28 @@ export async function middleware(request: NextRequest) {
   const protectedPath = pathname === "/account/security";
   const adminPath = pathname === "/admin" || pathname.startsWith("/admin/");
   const adminLoginPath = pathname === "/admin/login";
+  const memberAccountPath = pathname === "/account";
 
   if (protectedPath && !user) {
     const target = request.nextUrl.clone();
     target.pathname = "/account";
     target.searchParams.set("next", pathname);
     return NextResponse.redirect(target);
+  }
+
+  if (memberAccountPath && user) {
+    const allowlist = (process.env.INDEXINGO_ADMIN_EMAILS || "")
+      .split(",").map((email) => email.trim().toLowerCase()).filter(Boolean);
+    const email = user.email?.trim().toLowerCase() || "";
+    if (email && allowlist.includes(email)) {
+      const { data: isAdmin } = await supabase.rpc("is_indexingo_owner_or_admin");
+      if (isAdmin === true) {
+        const target = request.nextUrl.clone();
+        target.pathname = "/admin/profile";
+        target.search = "";
+        return NextResponse.redirect(target);
+      }
+    }
   }
 
   if (adminPath && !adminLoginPath) {
