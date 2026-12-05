@@ -95,6 +95,10 @@ export async function PATCH(request: NextRequest) {
             canonical_url: canonical, robots_index: body.indexable === true, robots_follow: true, status: "published"
           }).select("id,slug").single();
           if (pageError) throw pageError;
+          if (body.indexable === true) {
+            const { error: indexingError } = await client.from("published_page_indexing").insert({ page_id: page.id, checked_url: canonical, source: "sitemap", status: "pending", raw_result: { note: "Eligible for sitemap inclusion; this is not confirmation of Google indexing." } });
+            if (indexingError) throw indexingError;
+          }
           if (submission.destination_url) {
             const { error: linkError } = await client.from("published_page_links").insert({
               page_id: page.id, destination_url: submission.destination_url, anchor_text: submission.anchor_text || "",
