@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 
 type PageData = {
-  id: string; title: string; slug: string; summary: string; body_markdown: string;
+  id: string; submission_id: string; title: string; slug: string; summary: string; body_markdown: string;
   category_slug: string; destination_url: string | null; anchor_text: string; outbound_rel: string;
   seo_title: string; meta_description: string; canonical_url: string | null; robots_index: boolean; published_at: string;
 };
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: page.seo_title || page.title,
     description: page.meta_description || page.summary,
     alternates: page.canonical_url ? { canonical: page.canonical_url } : undefined,
-    robots: { index: page.robots_index, follow: page.robots_index },
+    robots: { index: page.robots_index, follow: page.robots_follow },
     openGraph: { title: page.seo_title || page.title, description: page.meta_description || page.summary, type: "article" }
   };
 }
@@ -40,7 +40,7 @@ export default async function PublishedContentPage({ params }: { params: Promise
   if (!page) notFound();
   const db = client();
   const [{ data: assets }, { data: links }, { data: comments }] = await Promise.all([
-    db.from("publishing_assets").select("id,file_name,mime_type,storage_bucket,storage_path").eq("submission_id", page.id).limit(5),
+    db.from("publishing_assets").select("id,file_name,mime_type,storage_bucket,storage_path").eq("submission_id", page.submission_id).limit(5),
     db.from("published_page_links").select("destination_url,anchor_text,rel_attributes").eq("page_id", page.id),
     db.from("published_page_comments").select("id,content,created_at").eq("page_id", page.id).eq("status", "approved").order("created_at", { ascending: true }).limit(100)
   ]);
