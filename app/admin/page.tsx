@@ -18,6 +18,7 @@ export default function AdminPage() {
  <Link className="admin-tile" href="/admin/billing"><b>Billing & Invoices ↗</b><span>Review customer records, subscriptions and invoice history.</span></Link>
  <Link className="admin-tile" href="/admin/audits"><b>Audit History ↗</b><span>Inspect real saved audit runs and their processing status.</span></Link>
  <Link className="admin-tile" href="/admin/profile"><b>Admin Profile ↗</b><span>View your administrator account and secure session controls.</span></Link>
+ <Link className="admin-tile" href="/admin/content-guidelines"><b>Editorial Guidelines ↗</b><span>Review recommended content lengths and Google-safe publishing safeguards.</span></Link>
  <Link className="admin-tile" href="/admin/settings"><b>Platform Settings ↗</b><span>Manage configuration with an audit trail for every change.</span></Link>
  <Link className="admin-tile" href="/workspace"><b>SEO &amp; Backlink Audits ↗</b><span>Open single and bulk URL audits and export technical reports.</span></Link>
  <Link className="admin-tile" href="/integrations"><b>Integrations ↗</b><span>Review search and analytics integration workflows.</span></Link>
