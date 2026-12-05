@@ -23,6 +23,15 @@ export async function GET(request: NextRequest) {
       url.searchParams.set("authError", "callback_failed");
       return NextResponse.redirect(url);
     }
+    const { data: { user } } = await supabase.auth.getUser();
+    const allowlist = (process.env.INDEXINGO_ADMIN_EMAILS || "").split(",").map((email) => email.trim().toLowerCase()).filter(Boolean);
+    if (user?.email && allowlist.includes(user.email.trim().toLowerCase())) {
+      const { data: isAdmin } = await supabase.rpc("is_indexingo_owner_or_admin");
+      if (isAdmin === true) {
+        await supabase.auth.signOut({ scope: "local" });
+        return NextResponse.redirect(new URL("/account?adminLogin=1", request.nextUrl.origin));
+      }
+    }
     return NextResponse.redirect(new URL(next, request.nextUrl.origin));
   } catch {
     const url = new URL("/account", request.nextUrl.origin);
