@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
-export const dynamic = "force-dynamic";\ntype Props={params:Promise<{id:string}>};
+export const dynamic = "force-dynamic";
+type Props={params:Promise<{id:string}>};
 async function getListing(id:string){
   const supabase=await createServerSupabaseClient();
   const {data}=await supabase.from("public_backlink_submissions")
