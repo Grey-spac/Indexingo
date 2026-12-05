@@ -1,7 +1,10 @@
 import type { MetadataRoute } from "next";
 import { createClient } from "@supabase/supabase-js";
 
-export const dynamic = "force-dynamic";\nexport const revalidate = 0;\n\nconst base = (process.env.NEXT_PUBLIC_SITE_URL || "https://indexingo.vercel.app").replace(/\/$/, "");
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+const base = (process.env.NEXT_PUBLIC_SITE_URL || "https://indexingo.vercel.app").replace(/\/$/, "");
 const staticPages = [
   { path: "", priority: 1, changeFrequency: "weekly" as const },
   { path: "/about", priority: 0.6, changeFrequency: "monthly" as const },
@@ -32,7 +35,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       supabase.from("profiles").select("username,updated_at").eq("is_public",true).not("username","is",null).limit(50000),
       supabase.from("public_backlink_submissions").select("id,created_at,reviewed_at").in("status",["approved","published"]).limit(50000),
     ]);
-    if (profiles.error || backlinks.error) throw new Error("Could not load public sitemap records.");\n    for(const profile of profiles.data||[]) if(profile.username) pages.push({
+    if (profiles.error || backlinks.error) throw new Error("Could not load public sitemap records.");
+    for(const profile of profiles.data||[]) if(profile.username) pages.push({
       url:base+"/u/"+encodeURIComponent(profile.username),
       lastModified:profile.updated_at?new Date(profile.updated_at):undefined,
       changeFrequency:"monthly",priority:0.5,
