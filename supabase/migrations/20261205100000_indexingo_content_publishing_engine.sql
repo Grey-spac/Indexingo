@@ -201,8 +201,10 @@ drop policy if exists "Admins insert publishing audit logs" on public.publishing
 create policy "Admins insert publishing audit logs" on public.publishing_audit_logs for insert to authenticated with check ((select public.is_indexingo_admin()) and actor_id=(select auth.uid()));
 
 grant select on public.publishing_categories to anon, authenticated;
+grant insert, update, delete on public.publishing_categories to authenticated;
 grant select, insert, update on public.publishing_submissions to authenticated;
 grant select on public.published_pages, public.published_page_links to anon, authenticated;
+grant insert, update, delete on public.published_pages, public.published_page_links to authenticated;
 grant select, insert, update, delete on public.publishing_assets to authenticated;
 grant select, insert, update on public.published_page_indexing to authenticated;
 grant select, insert on public.publishing_audit_logs to authenticated;
