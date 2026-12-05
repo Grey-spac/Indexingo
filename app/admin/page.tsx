@@ -22,7 +22,7 @@ export default function AdminPage() {
  <Link className="admin-tile" href="/workspace"><b>SEO &amp; Backlink Audits ↗</b><span>Open single and bulk URL audits and export technical reports.</span></Link>
  <Link className="admin-tile" href="/integrations"><b>Integrations ↗</b><span>Review search and analytics integration workflows.</span></Link>
  <Link className="admin-tile" href="/admin/profile"><b>Admin Identity ↗</b><span>Manage your administrator session and profile shortcuts.</span></Link>
- <Link className="admin-tile" href="/sitemap"><b>Website Sitemap ↗</b><span>Browse the branded page directory and open the XML sitemap.</span></Link>
+ <Link className="admin-tile" href="/site-map"><b>Website Sitemap ↗</b><span>Browse the branded page directory and open the XML sitemap.</span></Link>
  <Link className="admin-tile" href="/backlink-listings"><b>Public Listings ↗</b><span>Review published public listings and content pages.</span></Link>
  <Link className="admin-tile" href="/faq"><b>Help &amp; FAQs ↗</b><span>Review product guidance and supported workflows.</span></Link>
  <Link className="admin-tile" href="/contact"><b>Support ↗</b><span>Open the contact page.</span></Link></div>
