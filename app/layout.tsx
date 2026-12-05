@@ -19,7 +19,6 @@ const ga4Id = process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  alternates: { canonical: "/" },
   title: { default: "Indexingo | SEO & Backlink Audit Workspace", template: "%s | Indexingo" },
   description: "Audit technical SEO signals and backlink page URLs in bulk, then inspect Google Search Console data for properties you manage with Indexingo.",
   applicationName: "Indexingo",
