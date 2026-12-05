@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Public Backlink Listings",
   description: "Browse backlink pages reviewed and approved by the Indexingo team.",
   alternates: { canonical: "/backlink-listings" },
+  robots: { index: false, follow: true, googleBot: { index: false, follow: true } },
 };
 
 type Listing = { id: string; source_url: string; target_url: string; anchor_text: string | null; created_at: string };
