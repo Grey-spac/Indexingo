@@ -14,18 +14,19 @@ async function getListing(id:string){
 }
 export async function generateMetadata({params}:Props):Promise<Metadata>{
   const {id}=await params;const item=await getListing(id);
-  if(!item)return {title:"Backlink listing not found"};
-  const host=new URL(item.source_url).hostname;
+  if(!item)return {title:"Backlink listing not found",robots:{index:false,follow:false}};
+  const host=safeHost(item.source_url);
   return {
     title:`Backlink listing from ${host}`,
     description:`Published community backlink listing for ${host}, reviewed by Indexingo.`,
     alternates:{canonical:`/backlink-listings/${item.id}`},
-    robots:{index:true,follow:true},
+    robots:{index:false,follow:true,googleBot:{index:false,follow:true}},
   };
 }
+function safeHost(value:string){try{return new URL(value).hostname;}catch{return "Submitted website";}}
 export default async function PublicBacklinkDetail({params}:Props){
   const {id}=await params;const item=await getListing(id);if(!item)notFound();
-  const host=new URL(item.source_url).hostname;
+  const host=safeHost(item.source_url);
   const publishedDate=item.reviewed_at||item.created_at;
   return <main className="public-listings-page"><div className="public-listings-wrap">
     <header className="public-listings-hero"><span className="listing-eyebrow">INDEXINGO · REVIEWED LISTING</span>
