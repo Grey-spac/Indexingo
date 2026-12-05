@@ -32,8 +32,8 @@ export default async function PublicMemberProfile({ params }: Props) {
         <div><span className="account-kicker">PUBLIC PROFILE</span><h2>{data.full_name || data.username}</h2><p>@{data.username}</p></div>
       </div>
       {data.bio && <p style={{whiteSpace:"pre-wrap",lineHeight:1.8}}>{data.bio}</p>}
-      {data.website && <p><a href={data.website} rel="nofollow noopener noreferrer" target="_blank">Website ↗</a></p>}
-      <div className="account-shortcuts">{Object.entries(socials).map(([network,url]) => <a key={network} href={url} rel="nofollow noopener noreferrer" target="_blank">{network} ↗</a>)}</div>
+      {data.website && <p><a href={data.website} rel="ugc nofollow noopener noreferrer" target="_blank">Website ↗</a></p>}
+      <div className="account-shortcuts">{Object.entries(socials).map(([network,url]) => <a key={network} href={url} rel="ugc nofollow noopener noreferrer" target="_blank">{network} ↗</a>)}</div>
       <p className="field-hint">Personal contact details are private and are not shown on this page.</p>
       <Link href="/">Back to Indexingo ↗</Link>
     </section>
