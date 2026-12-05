@@ -19,6 +19,7 @@ export default function BacklinkMonitorPage() {
   const [monitors, setMonitors] = useState<Monitor[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [importProgress, setImportProgress] = useState("");
   const [activeId, setActiveId] = useState("");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -63,22 +64,25 @@ export default function BacklinkMonitorPage() {
   async function addMonitors() {
     if (!token) { setError("Please sign in to save backlink monitors."); return; }
     if (!targetUrl.trim() || !urls.length || busy) return;
-    if (urls.length > 100) { setError("Add up to 100 source URLs per batch."); return; }
-    setBusy(true); setError(""); setNotice("");
-    let saved = 0; let skipped = 0;
-    for (const sourceUrl of urls) {
-      try {
-        await request("/api/backlinks/monitor", { method: "POST", body: JSON.stringify({ sourceUrl, targetUrl: targetUrl.trim() }) });
-        saved += 1;
-      } catch (caught) {
-        if (caught instanceof Error && /already being monitored/i.test(caught.message)) skipped += 1;
-        else { setError(caught instanceof Error ? caught.message : "Could not save a backlink."); break; }
+    if (urls.length > 2000) { setError("Import up to 2,000 source URLs at a time."); return; }
+    setBusy(true); setError(""); setNotice(""); setImportProgress("");
+    let saved = 0;
+    try {
+      const batchSize = 500;
+      const batches = Math.ceil(urls.length / batchSize);
+      for (let i = 0; i < urls.length; i += batchSize) {
+        const batch = urls.slice(i, i + batchSize).map((sourceUrl) => ({ sourceUrl, targetUrl: targetUrl.trim() }));
+        setImportProgress(`Importing batch ${Math.floor(i / batchSize) + 1} of ${batches}…`);
+        const result = await request("/api/backlinks/monitor/import", { method: "POST", body: JSON.stringify({ items: batch }) });
+        saved += Number(result.insertedCount || 0);
       }
-    }
-    setRaw("");
-    await loadMonitors();
-    setNotice(`Saved ${saved} backlink(s)${skipped ? `; ${skipped} duplicate(s) skipped` : ""}. Recheck any row to refresh its live technical status.`);
-    setBusy(false);
+      setRaw("");
+      await loadMonitors();
+      setNotice(`Import complete: ${saved} new backlink(s) added; ${urls.length - saved} duplicate(s) skipped. Daily checks are queued automatically.`);
+    } catch (caught) {
+      await loadMonitors();
+      setError(caught instanceof Error ? `${caught.message} Imported ${saved} so far; retrying the same list will skip duplicates.` : "Bulk import failed.");
+    } finally { setBusy(false); setImportProgress(""); }
   }
 
   async function recheck(id: string) {
@@ -129,8 +133,9 @@ export default function BacklinkMonitorPage() {
             <span className="bm-kicker">01 / ADD BACKLINKS</span><h2>Start monitoring</h2>
             <p>Paste the public pages where your backlink appears. Add the destination URL on your website so Indexingo can check whether the link is present.</p>
             <label>YOUR DESTINATION PAGE<input value={targetUrl} onChange={(e) => setTargetUrl(e.target.value)} placeholder="https://yourdomain.com/landing-page"/></label>
+            <label>IMPORT TXT / CSV FILE<input type="file" accept=".txt,.csv,text/plain,text/csv" onChange={async (e) => { const file = e.currentTarget.files?.[0]; if (file) setRaw(await file.text()); }} /></label>
             <label>BACKLINK SOURCE PAGES · ONE URL PER LINE<textarea rows={6} value={raw} onChange={(e) => setRaw(e.target.value)} placeholder={"https://publisher.example/article\nhttps://directory.example/profile\nhttps://blog.example/post"}/></label>
-            <div className="bm-actions"><span>{urls.length} unique URL(s) · up to 100 per batch</span><button className="bm-primary" onClick={addMonitors} disabled={busy || !targetUrl.trim() || !urls.length || urls.length > 100}>{busy ? "Saving…" : "Save to monitor →"}</button></div>
+            <div className="bm-actions"><span>{urls.length.toLocaleString()} unique URL(s) · up to 2,000 per import {importProgress ? `· ${importProgress}` : ""}</span><button className="bm-primary" onClick={addMonitors} disabled={busy || !targetUrl.trim() || !urls.length || urls.length > 2000}>{busy ? "Importing…" : "Import & monitor →"}</button></div>
           </section>
 
           <section className="bm-card">
