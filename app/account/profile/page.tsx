@@ -78,10 +78,12 @@ export default function AccountProfilePage() {
     if (!supabase || !userId) return;
     setSaving(true); setError(""); setMessage("");
     const username = profile.username.trim().toLowerCase();
+    if (profile.is_public && !username) { setError("Add a username before making your profile public."); setSaving(false); return; }
     if (username && !/^[a-z0-9_]{3,30}$/.test(username)) {
       setError("Username must be 3–30 characters and use only letters, numbers or underscores."); setSaving(false); return;
     }
     if (profile.bio.length > 1200) { setError("About section must be 1,200 characters or fewer."); setSaving(false); return; }
+    if (privateDetails.date_of_birth && privateDetails.date_of_birth > new Date().toISOString().slice(0, 10)) { setError("Date of birth cannot be in the future."); setSaving(false); return; }
     const urls = [profile.website, profile.avatar_url, ...networks.map((key) => profile.social_links[key] || "")];
     if (!urls.every(validOptionalUrl)) { setError("Please use valid http:// or https:// links for website, avatar and social profiles."); setSaving(false); return; }
     const { error: publicError } = await supabase.from("profiles").upsert({
