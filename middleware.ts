@@ -3,9 +3,15 @@ import { NextResponse, type NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
+  const pathname = request.nextUrl.pathname;
+  const adminPath = pathname === "/admin" || pathname.startsWith("/admin/");
+  const adminLoginPath = pathname === "/admin/login";
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) return response;
+  if (!url || !key) {
+    if (adminPath && !adminLoginPath) { const target = request.nextUrl.clone(); target.pathname = "/admin/login"; target.searchParams.set("configuration", "required"); return NextResponse.redirect(target); }
+    return response;
+  }
 
   const supabase = createServerClient(url, key, {
     cookies: {
@@ -19,10 +25,7 @@ export async function middleware(request: NextRequest) {
   });
 
   const { data: { user } } = await supabase.auth.getUser();
-  const pathname = request.nextUrl.pathname;
   const protectedPath = pathname === "/account/security";
-  const adminPath = pathname === "/admin" || pathname.startsWith("/admin/");
-  const adminLoginPath = pathname === "/admin/login";
 
   if (protectedPath && !user) {
     const target = request.nextUrl.clone();
