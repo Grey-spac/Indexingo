@@ -369,3 +369,10 @@ body.theme-dark .site-logout-button{background:rgba(255,255,255,.08);color:#e9ef
 body.theme-dark .site-account-dropdown{background:rgba(25,32,44,.98);border-color:rgba(255,255,255,.14)}
 body.theme-dark .site-account-dropdown a,body.theme-dark .site-account-dropdown button{color:#e9eff8}
 @media(max-width:700px){.site-account-dropdown{right:0;min-width:205px}}
+
+.site-header-host .site-login-link svg{width:21px!important;height:21px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.site-header-host .site-account-menu>summary{width:38px!important;height:38px!important;padding:0!important;border-radius:50%!important}
+.site-header-host .site-account-menu>summary svg{width:21px!important;height:21px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important}
+.site-header-host .site-account-menu>summary::-webkit-details-marker{display:none!important}
+html.theme-dark .site-header-host .site-login-link,html.theme-dark .site-header-host .site-account-menu>summary{color:#eef3fb!important}
+@media(max-width:900px){.site-header-host{top:4px!important}}
