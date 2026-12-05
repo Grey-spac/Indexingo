@@ -3,12 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
-type Props={params:Promise<{id:string}>};
+export const dynamic = "force-dynamic";\ntype Props={params:Promise<{id:string}>};
 async function getListing(id:string){
   const supabase=await createServerSupabaseClient();
   const {data}=await supabase.from("public_backlink_submissions")
     .select("id,source_url,target_url,anchor_text,created_at,reviewed_at")
-    .eq("id",id).eq("status","published").maybeSingle();
+    .eq("id",id).in("status",["approved","published"]).maybeSingle();
   return data;
 }
 export async function generateMetadata({params}:Props):Promise<Metadata>{
@@ -40,6 +40,6 @@ export default async function PublicBacklinkDetail({params}:Props){
       <p>Reviewed: {new Date(publishedDate).toLocaleDateString("en-IN")}</p>
     </div></article>
     <p className="listing-disclaimer">Publication does not guarantee that a search engine will crawl, index, or rank the source page. User-submitted links are marked as user-generated and nofollow.</p>
-    <Link href="/backlink-listings">← Back to public directory</Link>
+    <Link href="/backlink-listings">← Back to Indexingo directory</Link> <span> · </span><Link href="/">Return to website home</Link>
   </div></main>;
 }
