@@ -17,7 +17,7 @@ const groups = [
 export default function SiteMapPage() {
   return <main className="site-page sitemap-page"><div className="sitemap-wrap">
     <section className="sitemap-hero subpage-content"><span className="page-eyebrow">INDEXINGO DIRECTORY</span><h1>Everything in<br/><em>one clear map.</em></h1><p className="page-lead">Browse the main sections, SEO tools and helpful resources available across Indexingo.</p>
-      <div className="sitemap-actions"><a className="sitemap-primary" href="/sitemap.xml">Open XML sitemap ↗</a><a className="sitemap-secondary" href="/robots.txt">View robots.txt ↗</a></div>
+      <div className="sitemap-actions"><Link className="sitemap-primary" href="/">Back to website ↗</Link><a className="sitemap-secondary" href="/sitemap.xml">Open XML sitemap ↗</a><a className="sitemap-secondary" href="/robots.txt">View robots.txt ↗</a></div>
     </section>
     <section className="sitemap-grid" aria-label="Website sections">
       {groups.map(group => <article className="sitemap-card glass-panel" key={group.title}><span className="sitemap-card-kicker">INDEXINGO / DIRECTORY</span><h2>{group.title}</h2><p>{group.description}</p><ul>{group.links.map(link => <li key={link.href}><Link href={link.href}>{link.label}<span>↗</span></Link></li>)}</ul></article>)}
