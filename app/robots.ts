@@ -5,9 +5,18 @@ const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://indexingo.vercel.a
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      { userAgent: "*", allow: "/", disallow: ["/api/", "/account", "/account/"] },
+      {
+        userAgent: "*",
+        allow: ["/", "/sitemap.xml"],
+        disallow: [
+          "/api/",
+          "/admin/",
+          "/account",
+          "/account/",
+          "/workspace/",
+        ],
+      },
     ],
     sitemap: siteUrl + "/sitemap.xml",
-    host: siteUrl,
   };
 }
