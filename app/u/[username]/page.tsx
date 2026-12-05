@@ -1,15 +1,26 @@
-import Link from "next/link";
+import type { Metadata } from "next";\nimport Link from "next/link";
 import { notFound } from "next/navigation";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 type Props = { params: Promise<{ username: string }> };
 
+async function getPublicProfile(username:string) {
+  const supabase=await createServerSupabaseClient();
+  const {data}=await supabase.from("profiles")
+    .select("full_name,username,bio,website,avatar_url,location,social_links,is_public")
+    .ilike("username",username).eq("is_public",true).maybeSingle();
+  return data;
+}
+export async function generateMetadata({params}:Props):Promise<Metadata>{
+  const {username}=await params;const data=await getPublicProfile(username);
+  if(!data)return {title:"Profile not found",robots:{index:false,follow:false}};
+  const name=data.full_name||data.username;
+  const description=(data.bio||`Public member profile for ${name} on Indexingo.`).slice(0,160);
+  return {title:`${name} (@${data.username})`,description,alternates:{canonical:`/u/${data.username}`},robots:{index:true,follow:true},openGraph:{title:`${name} | Indexingo`,description,type:"profile",images:data.avatar_url?[data.avatar_url]:[]}};
+}
 export default async function PublicMemberProfile({ params }: Props) {
   const { username } = await params;
-  const supabase = await createServerSupabaseClient();
-  const { data } = await supabase.from("profiles")
-    .select("full_name,username,bio,website,avatar_url,location,social_links,is_public")
-    .ilike("username", username).eq("is_public", true).maybeSingle();
+  const data = await getPublicProfile(username);
   if (!data) notFound();
   const socials = (data.social_links || {}) as Record<string, string>;
   return <main className="account-page"><div className="account-wrap">
