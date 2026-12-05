@@ -21,8 +21,9 @@ export default function AdminPage() {
  <Link className="admin-tile" href="/admin/settings"><b>Platform Settings ↗</b><span>Manage configuration with an audit trail for every change.</span></Link>
  <Link className="admin-tile" href="/workspace"><b>SEO &amp; Backlink Audits ↗</b><span>Open single and bulk URL audits and export technical reports.</span></Link>
  <Link className="admin-tile" href="/integrations"><b>Integrations ↗</b><span>Review search and analytics integration workflows.</span></Link>
- <Link className="admin-tile" href="/account"><b>Account &amp; Profile ↗</b><span>Review account and profile settings.</span></Link>
- <Link className="admin-tile" href="/site-map"><b>Website Pages ↗</b><span>Inspect the published website directory.</span></Link>
+ <Link className="admin-tile" href="/admin/profile"><b>Admin Identity ↗</b><span>Manage your administrator session and profile shortcuts.</span></Link>
+ <Link className="admin-tile" href="/sitemap"><b>Website Sitemap ↗</b><span>Browse the branded page directory and open the XML sitemap.</span></Link>
+ <Link className="admin-tile" href="/backlink-listings"><b>Public Listings ↗</b><span>Review published public listings and content pages.</span></Link>
  <Link className="admin-tile" href="/faq"><b>Help &amp; FAQs ↗</b><span>Review product guidance and supported workflows.</span></Link>
  <Link className="admin-tile" href="/contact"><b>Support ↗</b><span>Open the contact page.</span></Link></div>
  <div className="admin-note">Administrative changes are permission-checked by Supabase and recorded in the platform audit log. Billing remains read-only until a payment provider is configured.</div></>}
