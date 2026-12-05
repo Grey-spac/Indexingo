@@ -1,7 +1,8 @@
 /* Indexingo shared header — single source of truth.
    Imported after all site styles so legacy page rules cannot override it. */
 .site-header-host {
-  position:sticky !important;\n  top:8px !important;
+  position:sticky !important;
+  top:8px !important;
   z-index:1000 !important;
   display:block !important;
   width:100% !important;
