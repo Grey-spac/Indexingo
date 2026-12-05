@@ -24,6 +24,27 @@ const emptyPrivate: PrivateDetails = {
 };
 const networks = ["linkedin", "instagram", "facebook", "x", "youtube", "github"] as const;
 
+async function compressProfileImage(file: File): Promise<Blob> {
+  const bitmap = await createImageBitmap(file);
+  try {
+    const canvas = document.createElement("canvas");
+    let scale = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
+    for (let attempt = 0; attempt < 14; attempt++) {
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Image processing is not available in this browser.");
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const quality = Math.max(0.34, 0.86 - attempt * 0.045);
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", quality));
+      if (blob && blob.size <= 50 * 1024) return blob;
+      scale *= 0.82;
+    }
+    throw new Error("This image could not be compressed below 50 KB. Please choose a simpler image.");
+  } finally { bitmap.close(); }
+}
+
 function validOptionalUrl(value: string) {
   if (!value.trim()) return true;
   try { const url = new URL(value); return url.protocol === "https:" || url.protocol === "http:"; }
@@ -37,7 +58,7 @@ export default function AccountProfilePage() {
   const [profile, setProfile] = useState<PublicProfile>(emptyPublic);
   const [privateDetails, setPrivateDetails] = useState<PrivateDetails>(emptyPrivate);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useState(false);\n  const [uploadingImage, setUploadingImage] = useState(false);\n  const [imageNote, setImageNote] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
@@ -72,6 +93,26 @@ export default function AccountProfilePage() {
     void load();
     return () => { active = false; };
   }, [supabase]);
+
+  async function uploadAvatar(file?: File) {
+    if (!file || !supabase || !userId) return;
+    setUploadingImage(true); setError(""); setImageNote("");
+    try {
+      if (!file.type.startsWith("image/")) throw new Error("Please select an image file.");
+      const compressed = await compressProfileImage(file);
+      if (compressed.size > 50 * 1024) throw new Error("Compressed image is larger than 50 KB.");
+      const path = userId + "/" + crypto.randomUUID() + ".webp";
+      const { error: uploadError } = await supabase.storage.from("indexingo-avatars").upload(path, compressed, {
+        contentType: "image/webp", cacheControl: "31536000", upsert: false,
+      });
+      if (uploadError) throw uploadError;
+      const { data } = supabase.storage.from("indexingo-avatars").getPublicUrl(path);
+      setProfile(current => ({ ...current, avatar_url: data.publicUrl }));
+      setImageNote("Image compressed to " + (compressed.size / 1024).toFixed(1) + " KB and uploaded successfully.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Image upload failed.");
+    } finally { setUploadingImage(false); }
+  }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -120,7 +161,10 @@ export default function AccountProfilePage() {
         <label>Display name<input maxLength={80} value={profile.full_name} onChange={e=>updatePublic("full_name",e.target.value)} required/></label>
         <label>Username <span className="field-hint">3–30 letters, numbers or underscores</span><input maxLength={30} value={profile.username} onChange={e=>updatePublic("username",e.target.value)} placeholder="your_username"/></label>
         <label>Website<input type="url" value={profile.website} onChange={e=>updatePublic("website",e.target.value)} placeholder="https://example.com"/></label>
-        <label>Profile image URL<input type="url" value={profile.avatar_url} onChange={e=>updatePublic("avatar_url",e.target.value)} placeholder="https://…"/></label>
+        <label>Profile image <span className="field-hint">Upload JPG, PNG or WebP · automatically compressed to 50 KB or less</span><input type="file" accept="image/*" disabled={uploadingImage} onChange={e=>{void uploadAvatar(e.currentTarget.files?.[0]);e.currentTarget.value="";}}/></label>
+        {profile.avatar_url && <div className="profile-avatar-preview"><img src={profile.avatar_url} alt="Your uploaded profile" width="88" height="88"/><button type="button" onClick={()=>updatePublic("avatar_url","")}>Remove image</button></div>}
+        {uploadingImage && <p className="field-hint">Compressing and uploading image…</p>}
+        {imageNote && <p className="field-hint" role="status">{imageNote}</p>}
         <label>Public location<input maxLength={120} value={profile.location} onChange={e=>updatePublic("location",e.target.value)} placeholder="City, Country (optional)"/></label>
         <label>About <span className="field-hint">{profile.bio.length}/1200 characters · concise, useful introduction</span><textarea rows={5} maxLength={1200} value={profile.bio} onChange={e=>updatePublic("bio",e.target.value)} placeholder="Tell visitors what you do and what you work on."/></label>
         <div className="profile-socials"><h2>Social links</h2>{networks.map((network)=><label key={network}>{network[0].toUpperCase()+network.slice(1)}<input type="url" value={profile.social_links[network] || ""} onChange={e=>setProfile(current=>({...current,social_links:{...current.social_links,[network]:e.target.value}}))} placeholder="https://…"/></label>)}</div>
