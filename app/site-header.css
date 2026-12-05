@@ -465,3 +465,18 @@ html.theme-dark .site-header-host .site-account-dropdown button:hover{background
 @media(prefers-reduced-motion:reduce){
  .site-header-host *{scroll-behavior:auto!important;transition-duration:0s!important;animation-duration:0s!important;animation-iteration-count:1!important}
 }
+
+
+/* Verified administrator identity treatment */
+.site-header-host .site-account-menu.is-admin > summary.site-login-link {
+  border:1px solid rgba(215,166,57,.95)!important;
+  background:linear-gradient(145deg,rgba(255,248,220,.98),rgba(222,174,70,.2))!important;
+  color:#8b6418!important;
+  box-shadow:0 0 0 2px rgba(220,174,72,.18),0 0 18px rgba(214,164,54,.32),inset 0 1px 0 rgba(255,255,255,.95)!important;
+}
+.site-header-host .site-account-menu.is-admin > summary.site-login-link svg {stroke:#a97919!important;filter:drop-shadow(0 1px 2px rgba(177,128,29,.25))}
+.site-header-host .admin-dashboard-menu-link {margin:2px 0 7px!important;padding:10px 12px!important;border:1px solid rgba(208,160,57,.38)!important;border-radius:10px!important;background:linear-gradient(110deg,rgba(255,245,210,.95),rgba(236,205,130,.38))!important;color:#815b12!important;font-weight:850!important}
+html.theme-dark .site-header-host .site-account-menu.is-admin > summary.site-login-link {background:linear-gradient(145deg,rgba(110,81,24,.5),rgba(65,48,17,.4))!important;color:#f4d58b!important;border-color:#c99a3e!important;box-shadow:0 0 0 2px rgba(220,174,72,.16),0 0 18px rgba(214,164,54,.2)!important}
+html.theme-dark .site-header-host .site-account-menu.is-admin > summary.site-login-link svg {stroke:#f4d58b!important}
+html.theme-dark .site-header-host .admin-dashboard-menu-link {background:linear-gradient(110deg,rgba(102,76,26,.5),rgba(70,55,25,.45))!important;color:#f4d58b!important;border-color:rgba(220,174,72,.4)!important}
+@media(prefers-reduced-motion:reduce){.site-header-host *{scroll-behavior:auto!important;transition:none!important}}
