@@ -96,3 +96,5 @@ body.theme-dark .account-message.error{background:rgba(191,75,75,.15)!important;
 .account-google-button:hover{background:#fff;box-shadow:0 8px 22px rgba(50,70,130,.1)}
 .account-google-button:disabled{opacity:.6;cursor:wait}
 body.theme-dark .account-google-button{background:#222b39;color:#eaf0fb;border-color:#3a475b}
+
+.avatar-mark{overflow:hidden}.avatar-mark img{width:100%;height:100%;object-fit:cover;border-radius:inherit}.profile-form input[type=file]{padding:9px;font-size:10px}.profile-form input[type=file]::file-selector-button{margin-right:10px;padding:7px 10px;border:0;border-radius:8px;background:#e7ecff;color:#4656c4;font-size:10px;font-weight:750;cursor:pointer}
