@@ -20,6 +20,7 @@ const staticPages = [
   { path: "/privacy", priority: 0.3, changeFrequency: "yearly" as const },
   { path: "/terms", priority: 0.3, changeFrequency: "yearly" as const },
   { path: "/site-map", priority: 0.5, changeFrequency: "monthly" as const },
+  { path: "/robots", priority: 0.4, changeFrequency: "monthly" as const },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
