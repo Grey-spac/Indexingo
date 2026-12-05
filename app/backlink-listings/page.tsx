@@ -31,7 +31,7 @@ export default async function PublicBacklinkListingsPage() {
     <section className="listing-results" aria-label="Approved backlink pages">
       {listings.length ? listings.map((item,index)=><article className="listing-card" key={item.id}>
         <div className="listing-number">{String(index+1).padStart(2,"0")}</div>
-        <div className="listing-content"><span className="listing-status">✓ PUBLISHED</span><h2><a href={item.source_url} target="_blank" rel="nofollow noopener noreferrer">{new URL(item.source_url).hostname}</a></h2>
+        <div className="listing-content"><span className="listing-status">✓ PUBLISHED</span><h2><a href={item.source_url} target="_blank" rel="ugc nofollow noopener noreferrer">{new URL(item.source_url).hostname}</a></h2>
           <p className="listing-url">{item.source_url}</p>{item.anchor_text && <p>Anchor text: <strong>{item.anchor_text}</strong></p>}
           <p className="listing-target">Destination: <a href={item.target_url} target="_blank" rel="nofollow noopener noreferrer">{item.target_url}</a></p>
         </div>
