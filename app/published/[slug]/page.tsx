@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import "./published.css";
 import { notFound } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 
 type PageData = {
   id: string; title: string; slug: string; summary: string; body_markdown: string;
   category_slug: string; destination_url: string | null; anchor_text: string; outbound_rel: string;
-  seo_title: string; meta_description: string; canonical_url: string | null; robots_index: boolean;
+  seo_title: string; meta_description: string; canonical_url: string | null; robots_index: boolean; published_at: string;
 };
 
 function client() {
