@@ -28,6 +28,7 @@ export default function AccountPage() {
   const [error, setError] = useState("");
   const [verificationPending, setVerificationPending] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
 
   useEffect(() => {
     if (!supabase) return;
@@ -157,6 +158,40 @@ export default function AccountPage() {
     setBusy(false);
   }
 
+  async function uploadAvatar(file?: File) {
+    if (!supabase || !user || !file) return;
+    if (!file.type.startsWith("image/")) { setError("Please choose an image file."); return; }
+    setUploadingAvatar(true); setError(""); setNotice("");
+    try {
+      const objectUrl = URL.createObjectURL(file);
+      const image = new Image();
+      image.src = objectUrl;
+      await new Promise<void>((resolve, reject) => { image.onload = () => resolve(); image.onerror = () => reject(new Error("Could not read this image.")); });
+      const canvas = document.createElement("canvas");
+      const scale = Math.min(1, 512 / Math.max(image.naturalWidth, image.naturalHeight));
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Image compression is unavailable in this browser.");
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(objectUrl);
+      let blob: Blob | null = null;
+      for (let quality = 0.86; quality >= 0.3; quality -= 0.08) {
+        blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/webp", quality));
+        if (blob && blob.size <= 50 * 1024) break;
+      }
+      if (!blob || blob.size > 50 * 1024) throw new Error("This image could not be compressed below 50 KB. Please choose a simpler or smaller image.");
+      const path = user.id + "/" + Date.now() + ".webp";
+      const { error: uploadError } = await supabase.storage.from("indexingo-avatars").upload(path, blob, { contentType: "image/webp", upsert: true });
+      if (uploadError) throw uploadError;
+      const { data } = supabase.storage.from("indexingo-avatars").getPublicUrl(path);
+      setProfile(current => ({ ...current, avatar_url: data.publicUrl }));
+      setNotice("Image compressed to " + Math.ceil(blob!.size / 1024) + " KB. Save profile changes to publish it.");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Image upload failed.");
+    } finally { setUploadingAvatar(false); }
+  }
+
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!supabase || !user) return;
@@ -214,7 +249,7 @@ export default function AccountPage() {
               <label>Full name<input value={profile.full_name} onChange={e=>setProfile({...profile,full_name:e.target.value})} placeholder="Your name" required maxLength={80}/></label>
               <label>Email address<input value={user.email || ""} readOnly aria-readonly="true"/></label>
               <label>Website<input type="url" value={profile.website || ""} onChange={e=>setProfile({...profile,website:e.target.value})} placeholder="https://yourwebsite.com"/></label>
-              <label>Avatar image URL <span className="field-hint">Optional · use a public image URL</span><input type="url" value={profile.avatar_url || ""} onChange={e=>setProfile({...profile,avatar_url:e.target.value})} placeholder="https://…"/></label>
+              <label>Avatar image URL <span className="field-hint">Optional · upload is automatically compressed to under 50 KB</span><input type="url" value={profile.avatar_url || ""} onChange={e=>setProfile({...profile,avatar_url:e.target.value})} placeholder="https://…"/><input type="file" accept="image/png,image/jpeg,image/webp" disabled={uploadingAvatar} onChange={e=>void uploadAvatar(e.target.files?.[0])}/>{uploadingAvatar && <span className="field-hint">Compressing and uploading image…</span>}</label>
               <button className="account-primary" disabled={saving}>{saving ? "Saving profile…" : "Save profile changes"}</button>
             </form>
             <div className="account-shortcuts"><Link href="/account/profile">Complete profile & privacy settings ↗</Link><Link href="/workspace">Open URL audit workspace ↗</Link><Link href="/account/security">Security & password ↗</Link><Link href="/indexing-guide">Read indexing guide ↗</Link>{isAdmin && <Link href="/admin">Open Admin Dashboard ↗</Link>}</div>
