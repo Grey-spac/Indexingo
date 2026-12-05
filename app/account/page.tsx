@@ -244,7 +244,7 @@ export default function AccountPage() {
             <button className="account-primary" disabled={busy}>{busy ? "Updating…" : "Update password"}</button>
           </form> :
           user ? <div className="profile-view">
-            <div className="profile-heading"><div className="avatar-mark">{(profile.full_name || user.email || "I").slice(0,1).toUpperCase()}</div><div><span className="account-kicker">ACCOUNT ACTIVE</span><h2>Your profile</h2><p>{user.email}</p></div><button className="account-logout" onClick={logout} disabled={busy}>Sign out ↗</button></div>
+            <div className="profile-heading"><div className="avatar-mark">{profile.avatar_url ? <img src={profile.avatar_url} alt="Profile avatar"/> : (profile.full_name || user.email || "I").slice(0,1).toUpperCase()}</div><div><span className="account-kicker">ACCOUNT ACTIVE</span><h2>Your profile</h2><p>{user.email}</p></div><button className="account-logout" onClick={logout} disabled={busy}>Sign out ↗</button></div>
             <form className="account-form profile-form" onSubmit={saveProfile}>
               <label>Full name<input value={profile.full_name} onChange={e=>setProfile({...profile,full_name:e.target.value})} placeholder="Your name" required maxLength={80}/></label>
               <label>Email address<input value={user.email || ""} readOnly aria-readonly="true"/></label>
