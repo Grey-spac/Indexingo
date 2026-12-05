@@ -58,7 +58,9 @@ export default function AccountProfilePage() {
   const [profile, setProfile] = useState<PublicProfile>(emptyPublic);
   const [privateDetails, setPrivateDetails] = useState<PrivateDetails>(emptyPrivate);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);\n  const [uploadingImage, setUploadingImage] = useState(false);\n  const [imageNote, setImageNote] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [imageNote, setImageNote] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
