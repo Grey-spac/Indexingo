@@ -1,7 +1,7 @@
 /* Indexingo shared header — single source of truth.
    Imported after all site styles so legacy page rules cannot override it. */
 .site-header-host {
-  position:relative !important;
+  position:sticky !important;\n  top:8px !important;
   z-index:1000 !important;
   display:block !important;
   width:100% !important;
@@ -374,5 +374,11 @@ body.theme-dark .site-account-dropdown a,body.theme-dark .site-account-dropdown 
 .site-header-host .site-account-menu>summary{width:38px!important;height:38px!important;padding:0!important;border-radius:50%!important}
 .site-header-host .site-account-menu>summary svg{width:21px!important;height:21px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important}
 .site-header-host .site-account-menu>summary::-webkit-details-marker{display:none!important}
+html.theme-dark .site-header-host .site-login-link,html.theme-dark .site-header-host .site-account-menu>summary{color:#eef3fb!important}
+@media(max-width:900px){.site-header-host{top:4px!important}}
+
+.site-header-host .site-login-link svg{width:21px!important;height:21px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.site-header-host .site-account-menu>summary{width:38px!important;height:38px!important;padding:0!important;border-radius:50%!important}
+.site-header-host .site-account-menu>summary svg{width:21px!important;height:21px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important}
 html.theme-dark .site-header-host .site-login-link,html.theme-dark .site-header-host .site-account-menu>summary{color:#eef3fb!important}
 @media(max-width:900px){.site-header-host{top:4px!important}}
