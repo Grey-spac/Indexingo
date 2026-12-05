@@ -28,6 +28,7 @@ export default function AccountPage() {
   const [error, setError] = useState("");
   const [verificationPending, setVerificationPending] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
+  const [avatarBusy, setAvatarBusy] = useState(false);
 
   useEffect(() => {
     if (!supabase) return;
@@ -116,6 +117,15 @@ export default function AccountPage() {
         const { data, error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (authError) throw authError;
         if (data.user) {
+          const adminCheck = await fetch("/api/admin/access", { headers: { Authorization: "Bearer " + data.session.access_token }, cache: "no-store" });
+          const adminResult = await adminCheck.json().catch(() => ({}));
+          if (adminCheck.ok && adminResult.isAdmin) {
+            await supabase.auth.signOut({ scope: "global" });
+            setUser(null);
+            setError("This is an administrator account. Please use the separate Admin Login instead.");
+            setMode("signin");
+            return;
+          }
           await ensureProfile(data.user.id, String(data.user.user_metadata?.full_name || ""));
           setUser({ id: data.user.id, email: data.user.email });
           setNotice("You are signed in.");
@@ -155,6 +165,41 @@ export default function AccountPage() {
     if (resendError) setError(resendError.message);
     else setNotice("A new verification email has been sent. Check your inbox and spam folder.");
     setBusy(false);
+  }
+
+  async function uploadAvatar(file: File | undefined) {
+    if (!supabase || !user || !file) return;
+    if (!file.type.startsWith("image/")) { setError("Please choose an image file."); return; }
+    setAvatarBusy(true); setError(""); setNotice("");
+    try {
+      const bitmap = await createImageBitmap(file);
+      let width = bitmap.width, height = bitmap.height;
+      const maxDimension = 512;
+      if (Math.max(width, height) > maxDimension) {
+        const scale = maxDimension / Math.max(width, height);
+        width = Math.round(width * scale); height = Math.round(height * scale);
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = width; canvas.height = height;
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Image processing is not supported in this browser.");
+      context.drawImage(bitmap, 0, 0, width, height);
+      bitmap.close();
+      let blob: Blob | null = null;
+      for (let quality = 0.9; quality >= 0.35; quality -= 0.1) {
+        blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/webp", quality));
+        if (blob && blob.size <= 102400) break;
+      }
+      if (!blob || blob.size > 102400) throw new Error("Image could not be compressed below 100 KB. Please choose a smaller image.");
+      const path = user.id + "/" + Date.now() + ".webp";
+      const { error: uploadError } = await supabase.storage.from("user-avatars").upload(path, blob, { contentType: "image/webp", cacheControl: "31536000", upsert: false });
+      if (uploadError) throw uploadError;
+      const { data } = supabase.storage.from("user-avatars").getPublicUrl(path);
+      setProfile(current => ({ ...current, avatar_url: data.publicUrl }));
+      setNotice("Profile image uploaded (" + Math.ceil(blob.size / 1024) + " KB). Save profile changes to keep it.");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not upload profile image.");
+    } finally { setAvatarBusy(false); }
   }
 
   async function saveProfile(event: FormEvent<HTMLFormElement>) {
@@ -209,12 +254,12 @@ export default function AccountPage() {
             <button className="account-primary" disabled={busy}>{busy ? "Updating…" : "Update password"}</button>
           </form> :
           user ? <div className="profile-view">
-            <div className="profile-heading"><div className="avatar-mark">{(profile.full_name || user.email || "I").slice(0,1).toUpperCase()}</div><div><span className="account-kicker">ACCOUNT ACTIVE</span><h2>Your profile</h2><p>{user.email}</p></div><button className="account-logout" onClick={logout} disabled={busy}>Sign out ↗</button></div>
+            <div className="profile-heading"><div className="avatar-mark">{profile.avatar_url ? <img src={profile.avatar_url} alt="Profile avatar" /> : (profile.full_name || user.email || "I").slice(0,1).toUpperCase()}</div><div><span className="account-kicker">ACCOUNT ACTIVE</span><h2>Your profile</h2><p>{user.email}</p></div><button className="account-logout" onClick={logout} disabled={busy}>Sign out ↗</button></div>
             <form className="account-form profile-form" onSubmit={saveProfile}>
               <label>Full name<input value={profile.full_name} onChange={e=>setProfile({...profile,full_name:e.target.value})} placeholder="Your name" required maxLength={80}/></label>
               <label>Email address<input value={user.email || ""} readOnly aria-readonly="true"/></label>
               <label>Website<input type="url" value={profile.website || ""} onChange={e=>setProfile({...profile,website:e.target.value})} placeholder="https://yourwebsite.com"/></label>
-              <label>Avatar image URL <span className="field-hint">Optional · use a public image URL</span><input type="url" value={profile.avatar_url || ""} onChange={e=>setProfile({...profile,avatar_url:e.target.value})} placeholder="https://…"/></label>
+              <label>Profile image <span className="field-hint">Upload JPG, PNG or WebP · automatically compressed to 100 KB or less</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>void uploadAvatar(e.target.files?.[0])} disabled={avatarBusy}/>{avatarBusy && <span className="field-hint">Compressing and uploading…</span>}</label>
               <button className="account-primary" disabled={saving}>{saving ? "Saving profile…" : "Save profile changes"}</button>
             </form>
             <div className="account-shortcuts"><Link href="/workspace">Open URL audit workspace ↗</Link><Link href="/account/security">Security & password ↗</Link><Link href="/indexing-guide">Read indexing guide ↗</Link>{isAdmin && <Link href="/admin">Open Admin Dashboard ↗</Link>}</div>
