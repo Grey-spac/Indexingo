@@ -63,6 +63,7 @@ export default function AccountPage() {
     const params = new URLSearchParams(window.location.search);
     if (params.get("recovery") === "1") setRecovery(true);
     if (params.get("verified") === "1") setNotice("Email verified. You can now sign in.");
+    if (params.get("adminLogin") === "1") setError("Administrator accounts cannot use member sign-in. Please continue through Admin Login.");
     if (params.has("authError")) setError("The sign-in link could not be completed. Please try again.");
     return () => { alive = false; listener.subscription.unsubscribe(); };
   }, [supabase]);
