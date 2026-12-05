@@ -96,3 +96,19 @@ body.theme-dark .account-message.error{background:rgba(191,75,75,.15)!important;
 .account-google-button:hover{background:#fff;box-shadow:0 8px 22px rgba(50,70,130,.1)}
 .account-google-button:disabled{opacity:.6;cursor:wait}
 body.theme-dark .account-google-button{background:#222b39;color:#eaf0fb;border-color:#3a475b}
+
+/* Extended profile editor */
+.account-form textarea{width:100%;min-height:120px;padding:12px 13px;border:1px solid rgba(102,121,177,.2);border-radius:11px;background:rgba(255,255,255,.86);color:#202b50;font:14px/1.6 ui-sans-serif,system-ui;resize:vertical;outline:none}
+.account-form textarea:focus{border-color:#6877ee;box-shadow:0 0 0 4px rgba(92,108,230,.12)}
+.profile-socials{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.profile-socials h2{grid-column:1/-1}
+.profile-privacy{grid-column:1/-1;padding:16px;border:1px solid rgba(80,110,180,.2);border-radius:14px;background:rgba(232,239,255,.48)}
+.privacy-toggle{display:flex!important;grid-template-columns:auto 1fr!important;align-items:flex-start;gap:12px!important}
+.privacy-toggle input{width:18px;height:18px;min-height:18px;margin-top:2px;accent-color:#5868dc}
+.privacy-toggle span{display:grid;gap:5px}
+.privacy-toggle strong{font-size:12px;color:#35415f}
+.privacy-toggle small{font-size:10px;line-height:1.6;font-weight:500;color:#77829b}
+body.theme-dark .account-form textarea{background:rgba(9,13,19,.76);border-color:rgba(210,220,235,.18);color:#eef2f8}
+body.theme-dark .profile-privacy{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
+body.theme-dark .privacy-toggle strong,body.theme-dark .privacy-toggle small{color:#c3cddd}
+@media(max-width:760px){.profile-socials{grid-template-columns:1fr}}
