@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import "./published.css";
+import "../published.css";
 import { notFound } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 
