@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import "../admin.css";
+import "./profile.css";
 
 type ViewState = "checking" | "ready" | "denied" | "signed-out" | "error";
 
@@ -62,8 +63,7 @@ export default function AdminProfilePage() {
       {state === "denied" && <div className="admin-state admin-error"><h2>Access denied</h2><p>{message}</p><Link href="/account">Open member account ↗</Link></div>}
       {state === "error" && <div className="admin-state admin-error"><h2>Unable to verify</h2><p>{message}</p></div>}
       {state === "ready" && <>
-        <span className="admin-eyebrow">AUTHORIZED ADMINISTRATOR</span>
-        <h2>{name}</h2><p>{email}</p>
+        <div className="admin-identity-frame"><span className="admin-frame-seal">✓</span><div><span className="admin-eyebrow">AUTHORIZED ADMINISTRATOR</span><h2>{name}</h2><p>{email}</p></div><span className="admin-role-frame">ADMIN</span></div>
         <div className="admin-grid">
           <Link className="admin-tile" href="/admin"><b>Admin Dashboard ↗</b><span>Return to the administrator control center.</span></Link>
           <Link className="admin-tile" href="/account"><b>Member Profile ↗</b><span>Manage your shared name, website and profile image.</span></Link>
@@ -71,6 +71,7 @@ export default function AdminProfilePage() {
         <div style={{display:"flex",gap:12,flexWrap:"wrap",marginTop:22}}>
           <button className="admin-profile-button" onClick={signOut}>Sign out of Indexingo ↗</button>
           <Link className="admin-profile-button" href="/admin">Back to dashboard</Link>
+          <Link className="admin-profile-button admin-login-outline" href="/admin/login">Admin login ↗</Link>
         </div>
       </>}
     </section>
