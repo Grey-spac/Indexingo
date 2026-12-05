@@ -33,3 +33,10 @@ create table if not exists public.backlink_moderation_audit (
 alter table public.backlink_moderation_audit enable row level security;
 revoke all on public.backlink_moderation_audit from anon,authenticated,public;
 create index if not exists backlink_moderation_audit_created on public.backlink_moderation_audit(created_at desc);
+
+grant update,delete on public.public_backlink_submissions to authenticated;
+drop policy if exists "Admins can manage backlink submissions" on public.public_backlink_submissions;
+create policy "Admins can manage backlink submissions" on public.public_backlink_submissions for all to authenticated using ((select public.is_indexingo_admin())) with check ((select public.is_indexingo_admin()));
+grant insert on public.backlink_moderation_audit to authenticated;
+drop policy if exists "Admins can insert backlink moderation audit" on public.backlink_moderation_audit;
+create policy "Admins can insert backlink moderation audit" on public.backlink_moderation_audit for insert to authenticated with check ((select public.is_indexingo_admin()));
