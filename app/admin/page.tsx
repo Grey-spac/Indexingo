@@ -13,7 +13,7 @@ export default function AdminPage() {
  {state==="denied"&&<div className="admin-state admin-error"><h2>Access not authorized</h2><p>{message}</p><p>Signed in as: {email}</p><Link href="/account">Switch account ↗</Link></div>}
  {state==="error"&&<div className="admin-state admin-error"><h2>Unable to verify access</h2><p>{message}</p></div>}
  {state==="allowed"&&<><span className="admin-eyebrow">AUTHENTICATED ADMIN</span><h2>Welcome to the control center</h2><p>Signed in as <span className="admin-email">{email}</span></p><div className="admin-grid">
- <Link className="admin-tile" href="/admin/backlinks"><b>Backlink Moderation ↗</b><span>Review member submissions and approve or reject public listings.</span></Link>
+ <Link className="admin-tile" href="/admin/publishing"><b>Publishing Moderation ↗</b><span>Review articles, profiles, business listings, media and all member publishing submissions.</span></Link>
  <Link className="admin-tile" href="/admin/users"><b>User Management ↗</b><span>Review accounts, roles and access status with audited role changes.</span></Link>
  <Link className="admin-tile" href="/admin/billing"><b>Billing & Invoices ↗</b><span>Review customer records, subscriptions and invoice history.</span></Link>
  <Link className="admin-tile" href="/admin/audits"><b>Audit History ↗</b><span>Inspect real saved audit runs and their processing status.</span></Link>
