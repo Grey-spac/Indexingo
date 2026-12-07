@@ -110,7 +110,8 @@ export async function POST(request: NextRequest) {
     const anchor_text = typeof body.anchorText === "string" ? body.anchorText.trim().slice(0, 300) || null : null;
     const backlinkType = getBacklinkType(body.backlinkType);
     if (!backlinkType) return NextResponse.json({ error: "Choose one of the 60 supported backlink types." }, { status: 400 });
-    if (body.privacyConsent !== true) return NextResponse.json({ error: "Please accept the submission privacy notice." }, { status: 400 });\n    const submission_content = cleanRichHtml(body.content).trim();
+    if (body.privacyConsent !== true) return NextResponse.json({ error: "Please accept the submission privacy notice." }, { status: 400 });
+    const submission_content = cleanRichHtml(body.content).trim();
     const words = countWords(submission_content.replace(/<[^>]*>/g, " "));
     if (words > backlinkType.maxWords) return NextResponse.json({ error: backlinkType.label + " allows up to " + backlinkType.maxWords + " words." }, { status: 400 });
     if (backlinkType.contentRequired && !submission_content) return NextResponse.json({ error: backlinkType.contentLabel + " is required for this backlink type." }, { status: 400 });
