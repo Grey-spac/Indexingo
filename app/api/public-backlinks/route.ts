@@ -28,12 +28,20 @@ async function adminContext(request: NextRequest) {
 function cleanRichHtml(value: unknown) {
   if (typeof value !== "string") return "";
   if (value.length > 70000) throw new Error("Rich content is too large. Please shorten it.");
-  return value
+  const withoutActiveContent = value
     .replace(/<\s*(script|style|iframe|object|embed|form|input|button|meta|link)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
-    .replace(/<\s*(script|style|iframe|object|embed|form|input|button|meta|link)\b[^>]*\/?\s*>/gi, "")
-    .replace(/\s+on[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
-    .replace(/\s+(href|src)\s*=\s*(["'])\s*javascript:[\s\S]*?\2/gi, "")
-    .replace(/\s+style\s*=\s*(["'])[^"']*\1/gi, "");
+    .replace(/<\s*(script|style|iframe|object|embed|form|input|button|meta|link)\b[^>]*\/?\s*>/gi, "");
+  const allowed = new Set(["p","br","strong","b","em","i","u","h1","h2","h3","h4","h5","h6","ul","ol","li","blockquote","pre","code","a","hr","div","span"]);
+  return withoutActiveContent.replace(/<\/?([a-z0-9-]+)\b([^>]*)>/gi, (whole, rawTag: string, rawAttrs: string) => {
+    const tag = String(rawTag).toLowerCase();
+    if (!allowed.has(tag)) return "";
+    if (whole.startsWith("</")) return "</" + tag + ">";
+    if (tag !== "a") return "<" + tag + ">";
+    const hrefMatch = String(rawAttrs).match(/\bhref\s*=\s*(["'])(.*?)\1/i);
+    const href = hrefMatch?.[2]?.trim() || "";
+    if (!/^https?:\/\//i.test(href)) return "<a>";
+    return '<a href="' + href.replace(/&/g,"&amp;").replace(/"/g,"&quot;") + '" target="_blank" rel="nofollow noopener noreferrer">';
+  });
 }
 
 function validUrl(value: unknown) {
