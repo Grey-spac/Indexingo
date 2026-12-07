@@ -110,7 +110,7 @@ export async function POST(request: NextRequest) {
     const anchor_text = typeof body.anchorText === "string" ? body.anchorText.trim().slice(0, 300) || null : null;
     const backlinkType = getBacklinkType(body.backlinkType);
     if (!backlinkType) return NextResponse.json({ error: "Choose one of the 60 supported backlink types." }, { status: 400 });
-    const submission_content = cleanRichHtml(body.content).trim();
+    if (body.privacyConsent !== true) return NextResponse.json({ error: "Please accept the submission privacy notice." }, { status: 400 });\n    const submission_content = cleanRichHtml(body.content).trim();
     const words = countWords(submission_content.replace(/<[^>]*>/g, " "));
     if (words > backlinkType.maxWords) return NextResponse.json({ error: backlinkType.label + " allows up to " + backlinkType.maxWords + " words." }, { status: 400 });
     if (backlinkType.contentRequired && !submission_content) return NextResponse.json({ error: backlinkType.contentLabel + " is required for this backlink type." }, { status: 400 });
@@ -132,7 +132,7 @@ export async function POST(request: NextRequest) {
     const { data, error } = await client.from("public_backlink_submissions").insert({
       user_id: user.id, source_url, target_url, anchor_text,
       backlink_category: backlinkType.category, backlink_type: backlinkType.id,
-      submission_content: submission_content || null, attachment_path, attachment_name, attachment_size_bytes, attachment_mime, external_media_url,
+      submission_content: submission_content || null, attachment_path, attachment_name, attachment_size_bytes, attachment_mime, external_media_url, privacy_consent: true, privacy_consent_at: new Date().toISOString(), privacy_notice_version: "2026-12-07-v1",
     }).select("id,status").single();
     if (error) {
       if (error.code === "23505") return NextResponse.json({ error: "This backlink was already submitted." }, { status: 409 });
