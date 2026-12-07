@@ -15,7 +15,7 @@ export default function BacklinkSubmitPage() {
   const visibleGroups=BACKLINK_GROUPS.map(group=>({...group,types:BACKLINK_TYPES.filter(x=>x.group===group.id&&x.label.toLowerCase().includes(typeSearch.toLowerCase()))})).filter(x=>x.types.length);
   const plainText=content.replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ");
   const words=countWords(plainText);
-  const needsFile=/PDF|PPT|DOC|Image Submission|Infographic Submission|Video Submission|Audio Submission/i.test(selectedType.label);
+  const needsFile=/PDF|PPT|DOC|Image|Infographic|Video|Audio|Document Sharing/i.test(selectedType.label);
   const accept=/PDF/i.test(selectedType.label)?".pdf,application/pdf":/PPT/i.test(selectedType.label)?".ppt,.pptx,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation":/DOC/i.test(selectedType.label)?".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document":/Image|Infographic/i.test(selectedType.label)?"image/png,image/jpeg,image/webp":/Video/i.test(selectedType.label)?"video/*":/Audio/i.test(selectedType.label)?"audio/*":".pdf,.ppt,.pptx,.doc,.docx,image/png,image/jpeg,image/webp";
 
   useEffect(()=>{const client=getSupabaseBrowserClient();if(!client)return;void client.auth.getSession().then(({data})=>setToken(data.session?.access_token||""));const {data}=client.auth.onAuthStateChange((_e,s)=>setToken(s?.access_token||""));return()=>data.subscription.unsubscribe();},[]);
