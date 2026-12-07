@@ -162,6 +162,19 @@ export function getBacklinkFormConfig(type: BacklinkType): BacklinkFormConfig {
       { key: "profileWebsite", label: "Website field on profile", placeholder: "https://example.com", type: "url" },
       { key: "profileBio", label: "Short profile bio", placeholder: "A short public bio", type: "textarea" },
     ];
+  } else if (/image|infographic/.test(name)) {
+    fields = [
+      { key: "mediaTitle", label: "Image / infographic title", placeholder: "Short descriptive title", required: true },
+      { key: "altText", label: "Alternative text (alt text)", placeholder: "Describe the image for accessibility and search", required: true },
+      { key: "imageCaption", label: "Image caption", placeholder: "Optional caption" },
+      { key: "imageCredit", label: "Image credit / source", placeholder: "Creator or licence attribution, if required" },
+    ];
+  } else if (/video|audio|document sharing|pdf submission|ppt submission|doc submission/.test(name)) {
+    fields = [
+      { key: "mediaTitle", label: "File / media title", placeholder: "Descriptive title", required: true },
+      { key: "mediaDescription", label: "File / media description", placeholder: "Short description of the uploaded item", type: "textarea" },
+      { key: "mediaTags", label: "Topics / tags", placeholder: "Relevant tags" },
+    ];
   } else if (/article|guest post|blog submission|web 2.0|press release|content syndication/.test(name)) {
     fields = [
       { key: "contentTitle", label: "Article / post title", placeholder: "Enter the published content title", required: true },
