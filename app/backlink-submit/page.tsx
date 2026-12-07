@@ -12,6 +12,8 @@ export default function BacklinkSubmitPage() {
   const [anchor, setAnchor] = useState("");
   const [typeId, setTypeId] = useState(BACKLINK_TYPES[0].id);
   const [content, setContent] = useState("");
+  const [typeSearch, setTypeSearch] = useState("");
+  const visibleGroups = BACKLINK_GROUPS.map(group => ({ ...group, types: BACKLINK_TYPES.filter(item => item.group === group.id && item.label.toLowerCase().includes(typeSearch.toLowerCase())) })).filter(group => group.types.length);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -57,15 +59,23 @@ export default function BacklinkSubmitPage() {
           <section className="submit-card"><h2>Sign in required</h2><p>You need an Indexingo account to submit a backlink.</p><Link href="/account?next=%2Fbacklink-submit">Sign in or create account ↗</Link></section>
         ) : (
           <form className="submit-card" onSubmit={submit}>
-            <label>BACKLINK TYPE
-              <select required value={typeId} onChange={event => { setTypeId(event.target.value); setContent(""); }}>
-                {BACKLINK_GROUPS.map(group => (
-                  <optgroup key={group.id} label={group.label}>
-                    {BACKLINK_TYPES.filter(item => item.group === group.id).map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
-                  </optgroup>
-                ))}
-              </select>
-            </label>
+            <section className="backlink-type-picker" aria-label="Choose backlink type">
+              <label htmlFor="backlink-type-search">FIND YOUR BACKLINK TYPE</label>
+              <input id="backlink-type-search" type="search" value={typeSearch} onChange={event => setTypeSearch(event.target.value)} placeholder="Search 60 backlink types…" />
+              <p className="submit-type-guidance">Choose one of the 60 individual submission types below.</p>
+              {visibleGroups.map(group => (
+                <details className="backlink-type-group" key={group.id} open={Boolean(typeSearch) || group.id === selectedType.group}>
+                  <summary>{group.label}<span>{group.types.length} types</span></summary>
+                  <div className="backlink-type-options">
+                    {group.types.map(item => (
+                      <button type="button" key={item.id} className={typeId === item.id ? "selected" : ""} aria-pressed={typeId === item.id} onClick={() => { setTypeId(item.id); setContent(""); }}>
+                        <span>{item.label}</span><small>Up to {item.maxWords.toLocaleString()} words</small>
+                      </button>
+                    ))}
+                  </div>
+                </details>
+              ))}
+            </section>
             <p className="submit-type-guidance">{selectedType.contentLabel}: {selectedType.contentRequired ? "required" : "optional"} · Maximum {selectedType.maxWords.toLocaleString()} words</p>
             <label>BACKLINK SOURCE PAGE<input type="url" required maxLength={2048} value={source} onChange={event => setSource(event.target.value)} placeholder="https://publisher.example/page" /></label>
             <label>YOUR DESTINATION PAGE<input type="url" required maxLength={2048} value={target} onChange={event => setTarget(event.target.value)} placeholder="https://yourwebsite.com/page" /></label>
