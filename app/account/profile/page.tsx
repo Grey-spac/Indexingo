@@ -22,7 +22,7 @@ const emptyPrivate: PrivateDetails = {
   phone: "", address_line: "", city: "", state: "",
   postal_code: "", country: "",
 };
-const networks = ["linkedin", "instagram", "facebook", "x", "youtube", "github"] as const;
+const networks = ["linkedin", "instagram", "facebook", "x", "youtube", "github", "tiktok", "pinterest", "threads", "telegram", "whatsapp", "medium", "behance", "dribbble"] as const;
 
 async function compressProfileImage(file: File): Promise<Blob> {
   const bitmap = await createImageBitmap(file);
@@ -55,6 +55,8 @@ export default function AccountProfilePage() {
   const supabase = getSupabaseBrowserClient();
   const [userId, setUserId] = useState("");
   const [email, setEmail] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [profile, setProfile] = useState<PublicProfile>(emptyPublic);
   const [privateDetails, setPrivateDetails] = useState<PrivateDetails>(emptyPrivate);
   const [loading, setLoading] = useState(true);
@@ -90,7 +92,9 @@ export default function AccountProfilePage() {
         state: privateResult.data.state || "", postal_code: privateResult.data.postal_code || "",
         country: privateResult.data.country || "",
       });
-      setUserId(id); setEmail(auth.user.email || ""); setLoading(false);
+      setUserId(id); setEmail(auth.user.email || "");
+      const parts = (publicResult.data?.full_name || "").trim().split(/\\s+/).filter(Boolean);
+      setFirstName(parts.shift() || ""); setLastName(parts.join(" ")); setLoading(false);
     }
     void load();
     return () => { active = false; };
@@ -109,7 +113,7 @@ export default function AccountProfilePage() {
       });
       if (uploadError) throw uploadError;
       const { data } = supabase.storage.from("indexingo-avatars").getPublicUrl(path);
-      setProfile(current => ({ ...current, avatar_url: data.publicUrl }));
+      setProfile(current => ({ ...current, avatar_url: data.publicUrl + (data.publicUrl.includes("?") ? "&" : "?") + "v=" + Date.now() }));
       setImageNote("Image compressed to " + (compressed.size / 1024).toFixed(1) + " KB and uploaded successfully.");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Image upload failed.");
@@ -126,10 +130,10 @@ export default function AccountProfilePage() {
       setError("Username must be 3–30 characters and use only letters, numbers or underscores."); setSaving(false); return;
     }
     if (profile.bio.length > 1200) { setError("About section must be 1,200 characters or fewer."); setSaving(false); return; }
-    const urls = [profile.website, profile.avatar_url, ...networks.map((key) => profile.social_links[key] || "")];
-    if (!urls.every(validOptionalUrl)) { setError("Please use valid http:// or https:// links for website, avatar and social profiles."); setSaving(false); return; }
+    const urls = [profile.website, ...networks.map((key) => profile.social_links[key] || "")];
+    if (!urls.every(validOptionalUrl)) { setError("Please use valid http:// or https:// links for website and social profiles."); setSaving(false); return; }
     const { error: publicError } = await supabase.from("profiles").upsert({
-      id: userId, full_name: profile.full_name.trim(), username: username || null,
+      id: userId, full_name: [firstName.trim(), lastName.trim()].filter(Boolean).join(" ") || profile.full_name.trim(), username: username || null,
       bio: profile.bio.trim(), website: profile.website.trim() || null,
       avatar_url: profile.avatar_url.trim() || null, location: profile.location.trim() || null,
       is_public: profile.is_public,
@@ -156,10 +160,10 @@ export default function AccountProfilePage() {
   return <main className="account-page"><div className="account-wrap">
     <section className="account-intro"><span className="account-kicker">INDEXINGO · PROFILE SETTINGS</span><h1>Your profile.<br/><em>Your privacy.</em></h1><p>Choose what appears publicly. Sensitive personal information stays private and is only available to your signed-in account.</p></section>
     <section className="account-panel">
-      <div className="profile-heading"><div className="avatar-mark">{profile.avatar_url ? <img src={profile.avatar_url} alt="Profile photo" width="64" height="64" style={{width:"100%",height:"100%",objectFit:"cover",borderRadius:"inherit"}}/> : (profile.full_name || email || "I").slice(0,1).toUpperCase()}</div><div><span className="account-kicker">SIGNED-IN ACCOUNT</span><h2>Profile details</h2><p>{email}</p></div><Link className="account-logout" href="/account">Back to account</Link></div>
+      <div className="profile-heading"><div className="avatar-mark">{profile.avatar_url ? <img key={profile.avatar_url} src={profile.avatar_url} alt="Profile photo" width="64" height="64" style={{width:"100%",height:"100%",objectFit:"cover",borderRadius:"inherit"}} onError={e=>{e.currentTarget.style.display="none";}}/> : (firstName || profile.full_name || email || "I").slice(0,1).toUpperCase()}</div><div><span className="account-kicker">SIGNED-IN ACCOUNT</span><h2>Profile details</h2><p>{email}</p></div><Link className="account-logout" href="/account">Back to account</Link></div>
       <form className="account-form profile-form" onSubmit={save}>
         <h2>Public profile details</h2>
-        <label>Display name<input maxLength={80} value={profile.full_name} onChange={e=>updatePublic("full_name",e.target.value)} required/></label>
+        <label>First name<input maxLength={60} value={firstName} onChange={e=>setFirstName(e.target.value)} autoComplete="given-name" required/></label>\n        <label>Last name<input maxLength={60} value={lastName} onChange={e=>setLastName(e.target.value)} autoComplete="family-name"/></label>\n        <label>Email address<input type="email" value={email} readOnly aria-readonly="true"/></label>
         <label>Username <span className="field-hint">3–30 letters, numbers or underscores</span><input maxLength={30} value={profile.username} onChange={e=>updatePublic("username",e.target.value)} placeholder="your_username"/></label>
         <label>Website<input type="url" value={profile.website} onChange={e=>updatePublic("website",e.target.value)} placeholder="https://example.com"/></label>
         <label>Profile image <span className="field-hint">Upload JPG, PNG or WebP · automatically compressed to 50 KB or less</span><input type="file" accept="image/*" disabled={uploadingImage} onChange={e=>{void uploadAvatar(e.currentTarget.files?.[0]);e.currentTarget.value="";}}/></label>
