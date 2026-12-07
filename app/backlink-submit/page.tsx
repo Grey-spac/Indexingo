@@ -64,7 +64,7 @@ export default function BacklinkSubmitPage() {
               <input id="backlink-type-search" type="search" value={typeSearch} onChange={event => setTypeSearch(event.target.value)} placeholder="Search 60 backlink types…" />
               <p className="submit-type-guidance">Choose one of the 60 individual submission types below.</p>
               {visibleGroups.map(group => (
-                <details className="backlink-type-group" key={group.id} open={Boolean(typeSearch) || group.id === selectedType.group}>
+                <details className="backlink-type-group" key={group.id} open>
                   <summary>{group.label}<span>{group.types.length} types</span></summary>
                   <div className="backlink-type-options">
                     {group.types.map(item => (
