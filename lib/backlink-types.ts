@@ -94,7 +94,7 @@ export const BACKLINK_TYPES: BacklinkType[] = entries.map(([label, group, maxWor
     : group === "social_media" || group === "media_document" ? "media_brand_relationships"
     : "placement_risk_based",
   maxWords, contentLabel, contentRequired,
-})));
+}));
 
 export function countWords(value: string): number {
   return value.trim() ? value.trim().split(/\s+/).length : 0;
