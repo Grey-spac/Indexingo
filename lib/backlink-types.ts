@@ -131,7 +131,7 @@ export function getBacklinkFormConfig(type: BacklinkType): BacklinkFormConfig {
   let fileLabel = "Supporting file";
   let fileAccept = ".pdf,.ppt,.pptx,.doc,.docx,image/jpeg,image/png,image/webp";
   let fileRequired = false;
-  let maxFileBytes = 300 * 1024;
+  let maxFileBytes = 200 * 1024;
 
   if (/pdf/.test(name)) {
     fileKind = "pdf"; fileRequired = true; fileLabel = "PDF document"; fileAccept = ".pdf,application/pdf";
@@ -140,9 +140,9 @@ export function getBacklinkFormConfig(type: BacklinkType): BacklinkFormConfig {
   } else if (/doc submission/.test(name)) {
     fileKind = "document"; fileRequired = true; fileLabel = "Word document"; fileAccept = ".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
   } else if (/image|infographic/.test(name)) {
-    fileKind = "image"; fileRequired = true; fileLabel = "Image"; fileAccept = "image/jpeg,image/png,image/webp"; maxFileBytes = 120 * 1024;
+    fileKind = "image"; fileRequired = true; fileLabel = "Image"; fileAccept = "image/jpeg,image/png,image/webp"; maxFileBytes = 100 * 1024;
   } else if (/video sharing|video submission/.test(name)) {
-    fileKind = "video"; fileRequired = false; fileLabel = "Video (small preview file)"; fileAccept = "video/mp4,video/webm"; maxFileBytes = 300 * 1024;
+    fileKind = "video"; fileRequired = false; fileLabel = "Video (small preview file)"; fileAccept = "video/mp4,video/webm"; maxFileBytes = 200 * 1024;
   } else if (/audio submission/.test(name)) {
     fileKind = "audio"; fileRequired = false; fileLabel = "Audio (small preview file)"; fileAccept = "audio/mpeg,audio/mp4,audio/ogg,audio/wav"; maxFileBytes = 300 * 1024;
   }
