@@ -157,7 +157,7 @@ export default function AccountProfilePage() {
   return <main className="account-page"><div className="account-wrap">
     <section className="account-intro"><span className="account-kicker">INDEXINGO · PROFILE SETTINGS</span><h1>Your profile.<br/><em>Your privacy.</em></h1><p>Choose what appears publicly. Sensitive personal information stays private and is only available to your signed-in account.</p></section>
     <section className="account-panel">
-      <div className="profile-heading"><div className="avatar-mark">{(profile.full_name || email || "I").slice(0,1).toUpperCase()}</div><div><span className="account-kicker">SIGNED-IN ACCOUNT</span><h2>Profile details</h2><p>{email}</p></div><Link className="account-logout" href="/account">Back to account</Link></div>
+      <div className="profile-heading"><div className="avatar-mark">{profile.avatar_url ? <img src={profile.avatar_url} alt="Profile photo" width="64" height="64" style={{width:"100%",height:"100%",objectFit:"cover",borderRadius:"inherit"}}/> : (profile.full_name || email || "I").slice(0,1).toUpperCase()}</div><div><span className="account-kicker">SIGNED-IN ACCOUNT</span><h2>Profile details</h2><p>{email}</p></div><Link className="account-logout" href="/account">Back to account</Link></div>
       <form className="account-form profile-form" onSubmit={save}>
         <h2>Public profile details</h2>
         <label>Display name<input maxLength={80} value={profile.full_name} onChange={e=>updatePublic("full_name",e.target.value)} required/></label>
