@@ -47,7 +47,7 @@ export async function GET(request: NextRequest) {
       try {
         const { admin } = await adminContext(request);
         const { data, error } = await admin.from("public_backlink_submissions")
-          .select("id,source_url,target_url,anchor_text,created_at,status,user_id")
+          .select("id,source_url,target_url,anchor_text,backlink_category,created_at,status,user_id")
           .order("created_at", { ascending: false }).limit(1000);
         if (error) throw error;
         return NextResponse.json({ listings: data || [], admin: true }, { headers: { "Cache-Control": "no-store" } });
@@ -56,7 +56,7 @@ export async function GET(request: NextRequest) {
       }
     }
     const { data, error } = await publicClient().from("public_backlink_submissions")
-      .select("id,source_url,target_url,anchor_text,created_at")
+      .select("id,source_url,target_url,anchor_text,backlink_category,created_at")
       .in("status", ["approved", "published"]).order("created_at", { ascending: false }).limit(500);
     if (error) throw error;
     return NextResponse.json({ listings: data || [] }, {
@@ -78,8 +78,11 @@ export async function POST(request: NextRequest) {
     const source_url = validUrl(body.sourceUrl);
     const target_url = validUrl(body.targetUrl);
     const anchor_text = typeof body.anchorText === "string" ? body.anchorText.trim().slice(0, 300) || null : null;
+    const categories = ["editorial_outreach", "directories_profiles_communities", "media_brand_relationships", "placement_risk_based"];
+    const backlink_category = typeof body.category === "string" && categories.includes(body.category) ? body.category : null;
+    if (!backlink_category) return NextResponse.json({ error: "Choose a valid backlink category." }, { status: 400 });
     const { data, error } = await client.from("public_backlink_submissions")
-      .insert({ user_id: user.id, source_url, target_url, anchor_text }).select("id,status").single();
+      .insert({ user_id: user.id, source_url, target_url, anchor_text, backlink_category }).select("id,status").single();
     if (error) {
       if (error.code === "23505") return NextResponse.json({ error: "This backlink was already submitted." }, { status: 409 });
       throw error;
