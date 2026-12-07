@@ -25,6 +25,17 @@ async function adminContext(request: NextRequest) {
   return { admin: createClient(url, anon, { auth: { persistSession: false, autoRefreshToken: false }, global: { headers: { Authorization: "Bearer " + token } } }), email: user.email };
 }
 
+function cleanRichHtml(value: unknown) {
+  if (typeof value !== "string") return "";
+  if (value.length > 70000) throw new Error("Rich content is too large. Please shorten it.");
+  return value
+    .replace(/<\s*(script|style|iframe|object|embed|form|input|button|meta|link)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
+    .replace(/<\s*(script|style|iframe|object|embed|form|input|button|meta|link)\b[^>]*\/?\s*>/gi, "")
+    .replace(/\s+on[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(/\s+(href|src)\s*=\s*(["'])\s*javascript:[\s\S]*?\2/gi, "")
+    .replace(/\s+style\s*=\s*(["'])[^"']*\1/gi, "");
+}
+
 function validUrl(value: unknown) {
   if (typeof value !== "string" || value.length > 2048) throw new Error("Enter a valid public URL.");
   const parsed = new URL(value.trim());
@@ -71,15 +82,29 @@ export async function POST(request: NextRequest) {
     const anchor_text = typeof body.anchorText === "string" ? body.anchorText.trim().slice(0, 300) || null : null;
     const backlinkType = getBacklinkType(body.backlinkType);
     if (!backlinkType) return NextResponse.json({ error: "Choose one of the 60 supported backlink types." }, { status: 400 });
-    const submission_content = typeof body.content === "string" ? body.content.trim() : "";
+    const submission_content = cleanRichHtml(body.content).trim();
     const words = countWords(submission_content);
     if (words > backlinkType.maxWords) return NextResponse.json({ error: backlinkType.label + " allows up to " + backlinkType.maxWords + " words." }, { status: 400 });
     if (backlinkType.contentRequired && !submission_content) return NextResponse.json({ error: backlinkType.contentLabel + " is required for this backlink type." }, { status: 400 });
     if (submission_content.length > Math.max(2000, backlinkType.maxWords * 30)) return NextResponse.json({ error: "Submission content is too long." }, { status: 400 });
+    const attachment = body.attachment && typeof body.attachment === "object" ? body.attachment as Record<string, unknown> : null;
+    let attachment_path: string | null = null;
+    let attachment_name: string | null = null;
+    let attachment_size_bytes: number | null = null;
+    let attachment_mime: string | null = null;
+    if (attachment) {
+      const path = typeof attachment.path === "string" ? attachment.path : "";
+      const size = Number(attachment.size);
+      const name = typeof attachment.name === "string" ? attachment.name.slice(0, 120) : "";
+      const mime = typeof attachment.mime === "string" ? attachment.mime.slice(0, 120) : "";
+      if (!path.startsWith(user.id + "/") || !name || !Number.isFinite(size) || size < 1 || size > 307200) return NextResponse.json({ error: "Attachment must belong to your account and be no larger than 300 KB." }, { status: 400 });
+      attachment_path = path; attachment_name = name; attachment_size_bytes = size; attachment_mime = mime;
+    }
+    const external_media_url = typeof body.externalMediaUrl === "string" && body.externalMediaUrl.trim() ? validUrl(body.externalMediaUrl) : null;
     const { data, error } = await client.from("public_backlink_submissions").insert({
       user_id: user.id, source_url, target_url, anchor_text,
       backlink_category: backlinkType.category, backlink_type: backlinkType.id,
-      submission_content: submission_content || null,
+      submission_content: submission_content || null, attachment_path, attachment_name, attachment_size_bytes, attachment_mime, external_media_url,
     }).select("id,status").single();
     if (error) {
       if (error.code === "23505") return NextResponse.json({ error: "This backlink was already submitted." }, { status: 409 });
