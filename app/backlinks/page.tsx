@@ -24,7 +24,8 @@ const KINDS: Kind[] = [
  {id:"html",label:"HTML / Code Submission",group:"Developer content",hint:"Add a small HTML fragment. Scripts and unsafe markup are removed from the preview.",fields:["title","destination","source","anchor","description","editor"],editor:true,maxWords:500},
  {id:"web2",label:"Web 2.0 Publishing",group:"Editorial publishing",hint:"Create original content on a platform where you have publishing permission.",fields:["title","destination","source","anchor","category","editor"],editor:true,maxWords:900},
 ];
-const MAX_FILE = 200 * 1024;\nconst MAX_IMAGE = 100 * 1024;
+const MAX_FILE = 200 * 1024;
+const MAX_IMAGE = 100 * 1024;
 const CONSENT_VERSION = "2026-12-07-v1";
 const WORD_REGEX = /\b[\p{L}\p{N}’'-]+\b/gu;
 
@@ -52,7 +53,11 @@ export default function BacklinkStudio() {
  const [anchor,setAnchor]=useState("");
  const [category,setCategory]=useState("");
  const [description,setDescription]=useState("");
- const [content,setContent]=useState("");\n const [css,setCss]=useState("");\n const [cssMode,setCssMode]=useState(false);\n const [question,setQuestion]=useState("");\n const [altText,setAltText]=useState("");
+ const [content,setContent]=useState("");
+ const [css,setCss]=useState("");
+ const [cssMode,setCssMode]=useState(false);
+ const [question,setQuestion]=useState("");
+ const [altText,setAltText]=useState("");
  const [htmlMode,setHtmlMode]=useState(false);
  const [preview,setPreview]=useState(false);
  const [file,setFile]=useState<File|null>(null);
@@ -81,7 +86,10 @@ export default function BacklinkStudio() {
     if(!mimeOk){setError("This file format is not allowed for the selected submission type.");return;}
     if(file.size>(kind.file==="image"?MAX_IMAGE:MAX_FILE)){setError(kind.file==="image"?"Image exceeds 100 KB. Please compress it.":"Document exceeds 200 KB. Please compress it.");return;}
   }
-  if(kind.id==="faq"&&!question.trim()){setError("Please enter the FAQ question.");return;}\n  if(kind.id==="image"&&!altText.trim()){setError("Please enter descriptive image alt text.");return;}\n  if(css.length>10000 || /@import|url\\s*\\(|expression\\s*\\(|javascript\\s*:/i.test(css)){setError("Remove external CSS imports, url() and unsafe CSS rules.");return;}\n  if(!consent){setError("Please confirm the privacy notice and submission consent.");return;}
+  if(kind.id==="faq"&&!question.trim()){setError("Please enter the FAQ question.");return;}
+  if(kind.id==="image"&&!altText.trim()){setError("Please enter descriptive image alt text.");return;}
+  if(css.length>10000 || /@import|url\\s*\\(|expression\\s*\\(|javascript\\s*:/i.test(css)){setError("Remove external CSS imports, url() and unsafe CSS rules.");return;}
+  if(!consent){setError("Please confirm the privacy notice and submission consent.");return;}
   const supabase=getSupabaseBrowserClient(); if(!supabase){setError("Account service is unavailable. Please try again later.");return;}
   setBusy(true);
   try{
@@ -120,7 +128,9 @@ export default function BacklinkStudio() {
      {true&&<label className="field">Anchor text <span>Optional</span><input maxLength={100} value={anchor} onChange={e=>setAnchor(e.target.value)} placeholder="Natural words describing the destination"/></label>}
      {kind.fields.includes("category")&&<label className="field">Category <span>Optional</span><input maxLength={60} value={category} onChange={e=>setCategory(e.target.value)} placeholder="e.g. Technology, Education, Local business"/></label>}
      {kind.fields.includes("description")&&<label className="field">Description / contribution <em>*</em><textarea required maxLength={4000} value={description} onChange={e=>setDescription(e.target.value)} placeholder="Write original, relevant information for the publisher…"/><small>{wordCount(description)} / {kind.maxWords} words</small></label>}
-     {kind.id==="faq"&&<label className="field">FAQ question <em>*</em><input required maxLength={300} value={question} onChange={e=>setQuestion(e.target.value)} placeholder="What question should this answer solve?"/></label>}\n     {kind.id==="image"&&<label className="field">Image alt text <em>*</em><input required maxLength={250} value={altText} onChange={e=>setAltText(e.target.value)} placeholder="Describe the image clearly for accessibility"/></label>}\n     {kind.editor&&<div className="field"><div className="editor-label">Content editor <em>*</em><span>{words} / {kind.maxWords} words</span></div><div className="editor-shell">
+     {kind.id==="faq"&&<label className="field">FAQ question <em>*</em><input required maxLength={300} value={question} onChange={e=>setQuestion(e.target.value)} placeholder="What question should this answer solve?"/></label>}
+     {kind.id==="image"&&<label className="field">Image alt text <em>*</em><input required maxLength={250} value={altText} onChange={e=>setAltText(e.target.value)} placeholder="Describe the image clearly for accessibility"/></label>}
+     {kind.editor&&<div className="field"><div className="editor-label">Content editor <em>*</em><span>{words} / {kind.maxWords} words</span></div><div className="editor-shell">
        <div className="editor-tabs"><button type="button" className={!htmlMode?"selected":""} onClick={()=>{if(editorRef.current)setContent(editorRef.current.innerHTML);setHtmlMode(false);}}>Visual editor</button><button type="button" className={htmlMode?"selected":""} onClick={()=>{if(editorRef.current)setContent(editorRef.current.innerHTML);setHtmlMode(true);setCssMode(false);}}>HTML source</button><button type="button" className={cssMode?"selected":""} onClick={()=>{if(editorRef.current)setContent(editorRef.current.innerHTML);setCssMode(true);setHtmlMode(false);setPreview(false);}}>CSS styles</button><button type="button" onClick={()=>setPreview(!preview)}>{preview?"Edit content":"Preview"}</button></div>
        {!htmlMode&&!preview&&<div className="editor-toolbar"><button type="button" onClick={()=>insertFormat("bold")}><b>B</b></button><button type="button" onClick={()=>insertFormat("italic")}><i>I</i></button><button type="button" onClick={()=>insertFormat("underline")}><u>U</u></button><button type="button" onClick={()=>insertFormat("formatBlock","h2")}>H2</button><button type="button" onClick={()=>insertFormat("insertUnorderedList")}>• List</button><button type="button" onClick={()=>{const url=window.prompt("Enter an https:// link");if(url&&safeUrl(url))insertFormat("createLink",safeUrl(url));}}>↗ Link</button><button type="button" onClick={()=>insertFormat("formatBlock","blockquote")}>Quote</button></div>}
        {preview?<div className="editor-preview" dangerouslySetInnerHTML={{__html:contentPreview}}/>:htmlMode?<textarea className="html-source" value={content} onChange={e=>setContent(e.target.value)} spellCheck={false} placeholder="<h2>Your article heading</h2><p>Write useful original content…</p>"/>:cssMode?<textarea className="html-source css-source" value={css} onChange={e=>setCss(e.target.value)} spellCheck={false} placeholder="h2 { color: #334155; }&#10;p { line-height: 1.8; }"/>:<div ref={editorRef} className="rich-editor" contentEditable suppressContentEditableWarning dangerouslySetInnerHTML={{__html:contentPreview}} onInput={e=>setContent(e.currentTarget.innerHTML)} data-placeholder="Start writing your content here…" />}
