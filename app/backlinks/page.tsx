@@ -88,7 +88,7 @@ export default function BacklinkStudio() {
   }
   if(kind.id==="faq"&&!question.trim()){setError("Please enter the FAQ question.");return;}
   if(kind.id==="image"&&!altText.trim()){setError("Please enter descriptive image alt text.");return;}
-  if(css.length>10000 || /@import|url\\s*\\(|expression\\s*\\(|javascript\\s*:/i.test(css)){setError("Remove external CSS imports, url() and unsafe CSS rules.");return;}
+  if(css.length>10000 || /@import|url\s*\(|expression\s*\(|javascript\s*:/i.test(css)){setError("Remove external CSS imports, url() and unsafe CSS rules.");return;}
   if(!consent){setError("Please confirm the privacy notice and submission consent.");return;}
   const supabase=getSupabaseBrowserClient(); if(!supabase){setError("Account service is unavailable. Please try again later.");return;}
   setBusy(true);
