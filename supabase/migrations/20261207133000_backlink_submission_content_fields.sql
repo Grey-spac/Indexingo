@@ -4,5 +4,7 @@ alter table public.public_backlink_submissions
   add column if not exists content_css text;
 
 alter table public.public_backlink_submissions
+  drop constraint if exists public_backlink_submissions_submission_data_object_check;
+alter table public.public_backlink_submissions
   add constraint public_backlink_submissions_submission_data_object_check
   check (jsonb_typeof(submission_data) = 'object');
