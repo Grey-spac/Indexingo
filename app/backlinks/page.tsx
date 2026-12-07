@@ -105,7 +105,7 @@ export default function BacklinkStudio() {
     const {error:insertError}=await supabase.from("backlink_submissions").insert({
       user_id:user.id,submission_type:kind.id,title:title.trim(),destination_url:target,
       source_page_url:source.trim()?safeUrl(source.trim()):null,anchor_text:anchor.trim()||null,
-      description:description.trim()||null,content_html:cleanHtml(content).slice(0,50000)||null,
+      description:description.trim()||null,content_html:cleanHtml(content).slice(0,50000)||null,\n      content_css:css.slice(0,10000)||null,\n      submission_data:{question:question.trim().slice(0,300)||null,alt_text:altText.trim().slice(0,250)||null},
       content_text:content.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,20000)||null,
       category:category.trim()||null,storage_path:storagePath,storage_mime:file?.type||null,storage_size_bytes:file?.size||null,
       consent_version:CONSENT_VERSION,status:"pending"
