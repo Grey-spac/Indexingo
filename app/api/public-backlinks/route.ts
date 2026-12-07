@@ -36,11 +36,31 @@ function cleanRichHtml(value: unknown) {
     const tag = String(rawTag).toLowerCase();
     if (!allowed.has(tag)) return "";
     if (whole.startsWith("</")) return "</" + tag + ">";
-    if (tag !== "a") return "<" + tag + ">";
+    let style = "";
+    const styleMatch = String(rawAttrs).match(/\bstyle\s*=\s*(["'])(.*?)\1/i);
+    if (styleMatch) {
+      const safe: string[] = [];
+      for (const declaration of styleMatch[2].split(";")) {
+        const [rawName, ...rest] = declaration.split(":");
+        const name = rawName?.trim().toLowerCase();
+        const val = rest.join(":").trim();
+        if (!name || !val || /url\s*\(|expression|javascript|@import|[<>]/i.test(val)) continue;
+        const allowedValue =
+          (name === "color" || name === "background-color") && /^(#[0-9a-f]{3,8}|[a-z]{3,20}|rgba?\([0-9.,% ]+\))$/i.test(val) ||
+          name === "font-size" && /^\d{1,3}(\.\d+)?(px|rem|em|%)$/i.test(val) ||
+          name === "font-weight" && /^(normal|bold|[1-9]00)$/i.test(val) ||
+          name === "text-align" && /^(left|right|center|justify)$/i.test(val) ||
+          name === "font-style" && /^(normal|italic|oblique)$/i.test(val) ||
+          name === "text-decoration" && /^(none|underline|line-through)$/i.test(val);
+        if (allowedValue) safe.push(name + ":" + val);
+      }
+      if (safe.length) style = ' style="' + safe.join(";") + '"';
+    }
+    if (tag !== "a") return "<" + tag + style + ">";
     const hrefMatch = String(rawAttrs).match(/\bhref\s*=\s*(["'])(.*?)\1/i);
     const href = hrefMatch?.[2]?.trim() || "";
-    if (!/^https?:\/\//i.test(href)) return "<a>";
-    return '<a href="' + href.replace(/&/g,"&amp;").replace(/"/g,"&quot;") + '" target="_blank" rel="nofollow noopener noreferrer">';
+    if (!/^https?:\/\//i.test(href)) return "<a" + style + ">";
+    return '<a href="' + href.replace(/&/g,"&amp;").replace(/"/g,"&quot;") + '" target="_blank" rel="nofollow noopener noreferrer"' + style + '>';
   });
 }
 
@@ -91,7 +111,7 @@ export async function POST(request: NextRequest) {
     const backlinkType = getBacklinkType(body.backlinkType);
     if (!backlinkType) return NextResponse.json({ error: "Choose one of the 60 supported backlink types." }, { status: 400 });
     const submission_content = cleanRichHtml(body.content).trim();
-    const words = countWords(submission_content);
+    const words = countWords(submission_content.replace(/<[^>]*>/g, " "));
     if (words > backlinkType.maxWords) return NextResponse.json({ error: backlinkType.label + " allows up to " + backlinkType.maxWords + " words." }, { status: 400 });
     if (backlinkType.contentRequired && !submission_content) return NextResponse.json({ error: backlinkType.contentLabel + " is required for this backlink type." }, { status: 400 });
     if (submission_content.length > Math.max(2000, backlinkType.maxWords * 30)) return NextResponse.json({ error: "Submission content is too long." }, { status: 400 });
