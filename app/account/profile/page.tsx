@@ -93,7 +93,7 @@ export default function AccountProfilePage() {
         country: privateResult.data.country || "",
       });
       setUserId(id); setEmail(auth.user.email || "");
-      const parts = (publicResult.data?.full_name || "").trim().split(/\\s+/).filter(Boolean);
+      const parts = (publicResult.data?.full_name || "").trim().split(/\s+/).filter(Boolean);
       setFirstName(parts.shift() || ""); setLastName(parts.join(" ")); setLoading(false);
     }
     void load();
