@@ -44,7 +44,7 @@ export default function BacklinkSubmitPage() {
         const {error:uploadError}=await client.storage.from("publishing-submissions").upload(path,file,{contentType:file.type||"application/octet-stream",upsert:false});
         if(uploadError)throw uploadError;uploaded={path,name,size:file.size,mime:file.type};
       }
-      const response=await fetch("/api/public-backlinks",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({sourceUrl:source,targetUrl:target,anchorText:anchor,backlinkType:typeId,content,attachment:uploaded,externalMediaUrl})});
+      const response=await fetch("/api/public-backlinks",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({sourceUrl:source,targetUrl:target,anchorText:anchor,backlinkType:typeId,content,attachment:uploaded,externalMediaUrl,privacyConsent:true})});
       const result=await response.json();if(!response.ok)throw new Error(result.error||"Submission failed.");
       setMessage("Submission sent for administrator review.");setSource("");setTarget("");setAnchor("");setContent("");setAttachment(null);setExternalMediaUrl("");setPrivacyConsent(false);if(editorRef.current)editorRef.current.innerHTML="";
     }catch(e){setError(e instanceof Error?e.message:"Submission failed.");}finally{setBusy(false);}
