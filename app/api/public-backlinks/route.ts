@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { countWords, getBacklinkType } from "@/lib/backlink-types";
+import { countWords, getBacklinkType, getBacklinkFormConfig } from "@/lib/backlink-types";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -64,6 +64,40 @@ function cleanRichHtml(value: unknown) {
   });
 }
 
+function cleanCss(value: unknown) {
+  if (typeof value !== "string" || !value.trim()) return "";
+  if (value.length > 20000) throw new Error("Custom CSS is too large. Please keep it under 20 KB.");
+  if (/<\\/style|@import|@font-face|url\\s*\\(|expression\\s*\\(|javascript:|behavior\\s*:|-moz-binding/i.test(value)) {
+    throw new Error("Custom CSS contains a blocked rule or external resource.");
+  }
+  const allowedProperties = new Set([
+    "color","background-color","font-size","font-weight","font-style","text-align","text-decoration",
+    "font-family","line-height","letter-spacing","margin","margin-top","margin-right","margin-bottom","margin-left",
+    "padding","padding-top","padding-right","padding-bottom","padding-left","border","border-color","border-width",
+    "border-style","border-radius","max-width","width","display","list-style-type","white-space"
+  ]);
+  const rules = value.replace(/\\/\\*[\\s\\S]*?\\*\\//g, "").match(/([^{}]+)\\{([^{}]*)\\}/g) || [];
+  if (value.replace(/\\/\\*[\\s\\S]*?\\*\\//g, "").replace(/([^{}]+)\\{([^{}]*)\\}/g, "").trim()) {
+    throw new Error("Please use simple CSS selector blocks only.");
+  }
+  return rules.map(rule => {
+    const match = rule.match(/^([^{}]+)\\{([^{}]*)\\}$/);
+    if (!match) return "";
+    const selector = match[1].trim();
+    if (!/^[a-zA-Z0-9_ .#,:>+*\\[\\]="'-]+$/.test(selector) || selector.length > 160) return "";
+    const declarations = match[2].split(";").map(part => {
+      const separator = part.indexOf(":");
+      if (separator < 1) return "";
+      const property = part.slice(0, separator).trim().toLowerCase();
+      const declaration = part.slice(separator + 1).trim();
+      if (!allowedProperties.has(property) || !declaration || declaration.length > 120) return "";
+      if (!/^[a-zA-Z0-9#.,%()\\s\\-_'"]+$/.test(declaration) || /[<>\\\\]/.test(declaration)) return "";
+      return property + ":" + declaration;
+    }).filter(Boolean);
+    return declarations.length ? selector + "{" + declarations.join(";") + "}" : "";
+  }).filter(Boolean).join("\\n");
+}
+
 function validUrl(value: unknown) {
   if (typeof value !== "string" || value.length > 2048) throw new Error("Enter a valid public URL.");
   const parsed = new URL(value.trim());
@@ -81,7 +115,7 @@ export async function GET(request: NextRequest) {
       try {
         const { admin } = await adminContext(request);
         const { data, error } = await admin.from("public_backlink_submissions")
-          .select("id,source_url,target_url,anchor_text,backlink_category,backlink_type,submission_content,attachment_name,attachment_size_bytes,attachment_path,attachment_mime,external_media_url,created_at,status,user_id")
+          .select("id,source_url,target_url,anchor_text,backlink_category,backlink_type,submission_content,attachment_name,attachment_size_bytes,attachment_path,attachment_mime,external_media_url,content_css,submission_data,created_at,status,user_id")
           .order("created_at", { ascending: false }).limit(1000);
         if (error) throw error;
         return NextResponse.json({ listings: data || [], admin: true }, { headers: { "Cache-Control": "no-store" } });
@@ -111,7 +145,27 @@ export async function POST(request: NextRequest) {
     const backlinkType = getBacklinkType(body.backlinkType);
     if (!backlinkType) return NextResponse.json({ error: "Choose one of the 60 supported backlink types." }, { status: 400 });
     if (body.privacyConsent !== true) return NextResponse.json({ error: "Please accept the submission privacy notice." }, { status: 400 });
+    const formConfig = getBacklinkFormConfig(backlinkType);
+    const rawFields = body.submissionData && typeof body.submissionData === "object" && !Array.isArray(body.submissionData) ? body.submissionData as Record<string, unknown> : {};
+    const submission_data: Record<string, string> = {};
+    for (const field of formConfig.fields) {
+      const raw = rawFields[field.key];
+      const value = typeof raw === "string" ? raw.trim().slice(0, field.type === "textarea" ? 2000 : 500) : "";
+      if (field.required && !value) return NextResponse.json({ error: field.label + " is required." }, { status: 400 });
+      if (field.type === "url" && value) {
+        try {
+          const parsed = new URL(value);
+          if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password) throw new Error();
+          submission_data[field.key] = parsed.toString();
+        } catch {
+          return NextResponse.json({ error: "Enter a valid public URL for " + field.label + "." }, { status: 400 });
+        }
+      } else if (value) {
+        submission_data[field.key] = value;
+      }
+    }
     const submission_content = cleanRichHtml(body.content).trim();
+    const content_css = cleanCss(body.contentCss);
     const words = countWords(submission_content.replace(/<[^>]*>/g, " "));
     if (words > backlinkType.maxWords) return NextResponse.json({ error: backlinkType.label + " allows up to " + backlinkType.maxWords + " words." }, { status: 400 });
     if (backlinkType.contentRequired && !submission_content) return NextResponse.json({ error: backlinkType.contentLabel + " is required for this backlink type." }, { status: 400 });
@@ -126,14 +180,31 @@ export async function POST(request: NextRequest) {
       const size = Number(attachment.size);
       const name = typeof attachment.name === "string" ? attachment.name.slice(0, 120) : "";
       const mime = typeof attachment.mime === "string" ? attachment.mime.slice(0, 120) : "";
-      if (!path.startsWith(user.id + "/") || !name || !Number.isFinite(size) || size < 1 || size > 307200) return NextResponse.json({ error: "Attachment must belong to your account and be no larger than 300 KB." }, { status: 400 });
+      const allowedMime: Record<string, string[]> = {
+        pdf: ["application/pdf"],
+        presentation: ["application/vnd.ms-powerpoint", "application/vnd.openxmlformats-officedocument.presentationml.presentation"],
+        document: ["application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"],
+        image: ["image/jpeg", "image/png", "image/webp"],
+        video: ["video/mp4", "video/webm"],
+        audio: ["audio/mpeg", "audio/mp4", "audio/ogg", "audio/wav"],
+      };
+      const maximum = formConfig.maxFileBytes;
+      if (!path.startsWith(user.id + "/") || !name || !Number.isFinite(size) || size < 1 || size > maximum) {
+        return NextResponse.json({ error: "Attachment must belong to your account and be no larger than " + Math.round(maximum / 1024) + " KB." }, { status: 400 });
+      }
+      if (!formConfig.fileKind || !allowedMime[formConfig.fileKind]?.includes(mime)) {
+        return NextResponse.json({ error: "This file type is not accepted for the selected backlink submission." }, { status: 400 });
+      }
       attachment_path = path; attachment_name = name; attachment_size_bytes = size; attachment_mime = mime;
     }
     const external_media_url = typeof body.externalMediaUrl === "string" && body.externalMediaUrl.trim() ? validUrl(body.externalMediaUrl) : null;
+    if (formConfig.fileRequired && !attachment_path && !external_media_url) {
+      return NextResponse.json({ error: "Upload the required " + formConfig.fileLabel.toLowerCase() + " or provide its public URL." }, { status: 400 });
+    }
     const { data, error } = await client.from("public_backlink_submissions").insert({
       user_id: user.id, source_url, target_url, anchor_text,
       backlink_category: backlinkType.category, backlink_type: backlinkType.id,
-      submission_content: submission_content || null, attachment_path, attachment_name, attachment_size_bytes, attachment_mime, external_media_url, privacy_consent: true, privacy_consent_at: new Date().toISOString(), privacy_notice_version: "2026-12-07-v1",
+      submission_content: submission_content || null, content_css: content_css || null, submission_data, attachment_path, attachment_name, attachment_size_bytes, attachment_mime, external_media_url, privacy_consent: true, privacy_consent_at: new Date().toISOString(), privacy_notice_version: "2026-12-07-v1",
     }).select("id,status").single();
     if (error) {
       if (error.code === "23505") return NextResponse.json({ error: "This backlink was already submitted." }, { status: 409 });
