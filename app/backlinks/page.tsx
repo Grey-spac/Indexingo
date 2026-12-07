@@ -24,7 +24,7 @@ const KINDS: Kind[] = [
  {id:"html",label:"HTML / Code Submission",group:"Developer content",hint:"Add a small HTML fragment. Scripts and unsafe markup are removed from the preview.",fields:["title","destination","source","anchor","description","editor"],editor:true,maxWords:500},
  {id:"web2",label:"Web 2.0 Publishing",group:"Editorial publishing",hint:"Create original content on a platform where you have publishing permission.",fields:["title","destination","source","anchor","category","editor"],editor:true,maxWords:900},
 ];
-const MAX_FILE = 300 * 1024;
+const MAX_FILE = 200 * 1024;\nconst MAX_IMAGE = 100 * 1024;
 const CONSENT_VERSION = "2026-12-07-v1";
 const WORD_REGEX = /\b[\p{L}\p{N}’'-]+\b/gu;
 
@@ -62,8 +62,8 @@ export default function BacklinkStudio() {
  const [error,setError]=useState("");
  const fileRef=useRef<HTMLInputElement>(null);
  const editorRef=useRef<HTMLDivElement>(null);
- const kind=KINDS.find(k=>k.id===kindId)!;
- const words=wordCount(kind.editor ? content : description);
+ const kind={...KINDS.find(k=>k.id===kindId)!,editor:true};
+ const words=wordCount(content || description);
  const contentPreview=useMemo(()=>cleanHtml(content),[content]);
  const groups=Array.from(new Set(KINDS.map(k=>k.group)));
  function insertFormat(command:string,value?:string){ editorRef.current?.focus(); document.execCommand(command,false,value); setContent(editorRef.current?.innerHTML||""); }
@@ -73,13 +73,13 @@ export default function BacklinkStudio() {
   if(!title.trim()||title.trim().length<3){setError("Please enter a title with at least 3 characters.");return;}
   const target=safeUrl(destination.trim());if(!target){setError("Enter a valid http or https destination URL.");return;}
   if(source.trim()&&!safeUrl(source.trim())){setError("The source page URL must begin with http:// or https://.");return;}
-  if((kind.editor ? !content.replace(/<[^>]*>/g," ").trim() : !description.trim())){setError("Please add useful content before submitting.");return;}
+  if(!content.replace(/<[^>]*>/g," ").trim() && !description.trim()){setError("Please add useful content before submitting.");return;}
   if(words>kind.maxWords){setError("Please reduce your content to "+kind.maxWords+" words.");return;}
   if(kind.file&&!file){setError("Upload the required file for this submission type.");return;}
   if(file){
     const mimeOk=kind.file==="pdf"?file.type==="application/pdf":kind.file==="image"?["image/jpeg","image/png","image/webp"].includes(file.type):["application/vnd.ms-powerpoint","application/vnd.openxmlformats-officedocument.presentationml.presentation"].includes(file.type);
     if(!mimeOk){setError("This file format is not allowed for the selected submission type.");return;}
-    if(file.size>MAX_FILE){setError("File exceeds 300 KB. Please compress it before uploading.");return;}
+    if(file.size>(kind.file==="image"?MAX_IMAGE:MAX_FILE)){setError(kind.file==="image"?"Image exceeds 100 KB. Please compress it.":"Document exceeds 200 KB. Please compress it.");return;}
   }
   if(!consent){setError("Please confirm the privacy notice and submission consent.");return;}
   const supabase=getSupabaseBrowserClient(); if(!supabase){setError("Account service is unavailable. Please try again later.");return;}
@@ -97,8 +97,8 @@ export default function BacklinkStudio() {
     const {error:insertError}=await supabase.from("backlink_submissions").insert({
       user_id:user.id,submission_type:kind.id,title:title.trim(),destination_url:target,
       source_page_url:source.trim()?safeUrl(source.trim()):null,anchor_text:anchor.trim()||null,
-      description:description.trim()||null,content_html:kind.editor?cleanHtml(content).slice(0,50000):null,
-      content_text:kind.editor?content.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,20000):null,
+      description:description.trim()||null,content_html:cleanHtml(content).slice(0,50000)||null,
+      content_text:content.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim().slice(0,20000)||null,
       category:category.trim()||null,storage_path:storagePath,storage_mime:file?.type||null,storage_size_bytes:file?.size||null,
       consent_version:CONSENT_VERSION,status:"pending"
     });
@@ -109,7 +109,7 @@ export default function BacklinkStudio() {
   finally{setBusy(false);}
  }
  return <main className="backlink-page"><div className="backlink-wrap"><SiteHeader/>
-  <header className="backlink-hero"><span className="backlink-eyebrow">INDEXINGO · PUBLISHING WORKSPACE</span><h1>Create a backlink<br/><span>submission, properly.</span></h1><p>Choose a submission type, add only the details that publisher format requires, and send it for review. Drafts and uploads stay private until approval.</p><div className="backlink-meta"><span>15 submission formats</span><span>300 KB upload cap</span><span>Manual approval</span></div></header>
+  <header className="backlink-hero"><span className="backlink-eyebrow">INDEXINGO · PUBLISHING WORKSPACE</span><h1>Create a backlink<br/><span>submission, properly.</span></h1><p>Choose a submission type, add only the details that publisher format requires, and send it for review. Drafts and uploads stay private until approval.</p><div className="backlink-meta"><span>15 submission formats</span><span>100 KB images · 200 KB documents</span><span>Manual approval</span></div></header>
   <div className="backlink-layout">
    <aside className="backlink-sidebar"><div className="sidebar-heading"><b>Submission types</b><small>{KINDS.length} formats</small></div>{groups.map(group=><div className="kind-group" key={group}><span>{group}</span>{KINDS.filter(k=>k.group===group).map(k=><button key={k.id} className={kindId===k.id?"kind-option active":"kind-option"} onClick={()=>chooseKind(k.id)} type="button"><i>{k.file==="pdf"?"▤":k.file==="image"?"▧":k.file==="ppt"?"▥":k.editor?"✎":"↗"}</i>{k.label}<b>›</b></button>)}</div>)}<Link className="backlink-audit-link" href="/workspace">Open backlink URL audit ↗</Link></aside>
    <section className="backlink-form-card"><div className="form-top"><div><span className="backlink-eyebrow">NEW SUBMISSION</span><h2>{kind.label}</h2><p>{kind.hint}</p></div><span className="pending-pill">Admin review</span></div>
@@ -125,7 +125,7 @@ export default function BacklinkStudio() {
        {!htmlMode&&!preview&&<div className="editor-toolbar"><button type="button" onClick={()=>insertFormat("bold")}><b>B</b></button><button type="button" onClick={()=>insertFormat("italic")}><i>I</i></button><button type="button" onClick={()=>insertFormat("underline")}><u>U</u></button><button type="button" onClick={()=>insertFormat("formatBlock","h2")}>H2</button><button type="button" onClick={()=>insertFormat("insertUnorderedList")}>• List</button><button type="button" onClick={()=>{const url=window.prompt("Enter an https:// link");if(url&&safeUrl(url))insertFormat("createLink",safeUrl(url));}}>↗ Link</button><button type="button" onClick={()=>insertFormat("formatBlock","blockquote")}>Quote</button></div>}
        {preview?<div className="editor-preview" dangerouslySetInnerHTML={{__html:contentPreview}}/>:htmlMode?<textarea className="html-source" value={content} onChange={e=>setContent(e.target.value)} spellCheck={false} placeholder="<h2>Your article heading</h2><p>Write useful original content…</p>"/>:<div ref={editorRef} className="rich-editor" contentEditable suppressContentEditableWarning dangerouslySetInnerHTML={{__html:contentPreview}} onInput={e=>setContent(e.currentTarget.innerHTML)} data-placeholder="Start writing your content here…" />}
       </div><small className="field-help">Basic HTML is supported. Scripts, iframes and unsafe attributes are stripped before saving. CSS is not executed in the preview.</small></div>}
-     {kind.file&&<div className="field"><span className="file-heading">{kind.file==="pdf"?"PDF document":kind.file==="image"?"Image file":"PowerPoint presentation"} <em>*</em></span><button type="button" className="upload-zone" onClick={()=>fileRef.current?.click()}><span className="upload-symbol">{kind.file==="pdf"?"▤":kind.file==="image"?"▧":"▥"}</span><b>{file?file.name:"Choose a file to upload"}</b><small>{file?(file.size/1024).toFixed(1)+" KB · selected":"Maximum 300 KB · "+(kind.file==="pdf"?"PDF":kind.file==="image"?"JPG, PNG, WebP":"PPT, PPTX")}</small></button><input ref={fileRef} hidden type="file" accept={kind.file==="pdf"?".pdf,application/pdf":kind.file==="image"?"image/jpeg,image/png,image/webp":".ppt,.pptx,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation"} onChange={e=>setFile(e.target.files?.[0]||null)}/>{file&&<button type="button" className="remove-file" onClick={()=>{setFile(null);if(fileRef.current)fileRef.current.value="";}}>Remove file</button>}<small className="field-help">Keep files small. The private upload bucket rejects files above 300 KB.</small></div>}
+     {kind.file&&<div className="field"><span className="file-heading">{kind.file==="pdf"?"PDF document":kind.file==="image"?"Image file":"PowerPoint presentation"} <em>*</em></span><button type="button" className="upload-zone" onClick={()=>fileRef.current?.click()}><span className="upload-symbol">{kind.file==="pdf"?"▤":kind.file==="image"?"▧":"▥"}</span><b>{file?file.name:"Choose a file to upload"}</b><small>{file?(file.size/1024).toFixed(1)+" KB · selected":"Maximum 200 KB · "+(kind.file==="pdf"?"PDF":kind.file==="image"?"JPG, PNG, WebP":"PPT, PPTX")}</small></button><input ref={fileRef} hidden type="file" accept={kind.file==="pdf"?".pdf,application/pdf":kind.file==="image"?"image/jpeg,image/png,image/webp":".ppt,.pptx,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation"} onChange={e=>setFile(e.target.files?.[0]||null)}/>{file&&<button type="button" className="remove-file" onClick={()=>{setFile(null);if(fileRef.current)fileRef.current.value="";}}>Remove file</button>}<small className="field-help">Keep files small. Private upload bucket has a hard 200 KB limit; images are limited to 100 KB in the form.</small></div>}
      <label className="privacy-check"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>I have read the <Link href="/privacy" target="_blank">Privacy Notice</Link> and consent to processing the information and file I submit for review. I confirm I have permission to share this content.</span></label>
      {error&&<p className="form-error" role="alert">{error}</p>}{message&&<p className="form-success" role="status">{message}</p>}
      <div className="submit-row"><p>Submission remains private and pending until a moderator approves it.</p><button className="submit-backlink" type="submit" disabled={busy}>{busy?"Submitting…":"Submit for review →"}</button></div>
