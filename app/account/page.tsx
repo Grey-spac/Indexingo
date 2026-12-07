@@ -204,7 +204,7 @@ export default function AccountPage() {
       updated_at: new Date().toISOString(),
     }, { onConflict: "id" });
     if (saveError) setError(saveError.message);
-    else setNotice("Your profile has been updated.");
+    else { setNotice("Your profile has been updated."); window.dispatchEvent(new Event("indexingo-profile-updated")); }
     setSaving(false);
   }
 
