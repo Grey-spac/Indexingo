@@ -204,7 +204,7 @@ export async function POST(request: NextRequest) {
     const { data, error } = await client.from("public_backlink_submissions").insert({
       user_id: user.id, source_url, target_url, anchor_text,
       backlink_category: backlinkType.category, backlink_type: backlinkType.id,
-      submission_content: submission_content || null, content_css: content_css || null, submission_data, attachment_path, attachment_name, attachment_size_bytes, attachment_mime, external_media_url, privacy_consent: true, privacy_consent_at: new Date().toISOString(), privacy_notice_version: "2026-12-07-v1",
+      submission_content: submission_content || null, content_css: content_css || null, submission_data, attachment_path, attachment_name, attachment_size_bytes, attachment_mime, external_media_url, privacy_consent: true, privacy_consent_at: new Date().toISOString(), privacy_notice_version: "2026-12-07-v2",
     }).select("id,status").single();
     if (error) {
       if (error.code === "23505") return NextResponse.json({ error: "This backlink was already submitted." }, { status: 409 });
