@@ -323,6 +323,12 @@ export default function BacklinkSubmitPage() {
               <p className="submit-type-guidance">HTML and CSS are stored as content only. Scripts, forms, embeds, external resources and unsafe CSS are blocked from the preview and removed or rejected by the server.</p>
             </section>
 
+            <details className="submit-privacy-details">
+              <summary>Review the submission privacy notice</summary>
+              <p>We process your account identifier, source and destination URLs, anchor text, selected backlink type, the public details you enter, your content and any optional attachment to review and administer this submission.</p>
+              <p>If approved, the source URL, destination URL, anchor text and approved public-facing content may appear in Indexingo's public backlink directory. Your account identifier and private storage path are not published.</p>
+              <p>Do not include passwords, private contact details or another person's personal information. You can request access, correction, erasure or withdrawal by contacting <a href="mailto:rishabhgoko@gmail.com">our privacy contact</a>. Read the full <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.</p>
+            </details>
             <label className="submit-privacy-consent">
               <input type="checkbox" checked={privacyConsent} onChange={event => setPrivacyConsent(event.target.checked)} />
               <span>I confirm I have permission to submit this content and file. I understand that source URL, destination URL, anchor text and approved submission details may be displayed publicly. My account contact details and uploaded file remain restricted to authorized reviewers. I have read the <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.</span>
