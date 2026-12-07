@@ -32,7 +32,7 @@ function wordCount(value: string) { return (value.replace(/<[^>]*>/g," ").match(
 function cleanHtml(value: string) {
  if (typeof window === "undefined") return value.replace(/<script[\s\S]*?<\/script>/gi,"");
  const doc = new DOMParser().parseFromString(value, "text/html");
- doc.querySelectorAll("script,iframe,object,embed,form,input,button,link,meta,base").forEach(n=>n.remove());
+ doc.querySelectorAll("script,style,iframe,object,embed,form,input,button,link,meta,base").forEach(n=>n.remove());
  doc.querySelectorAll("*").forEach(el=>{
    [...el.attributes].forEach(a=>{
      if (/^on/i.test(a.name) || a.name === "srcdoc") el.removeAttribute(a.name);
@@ -66,7 +66,6 @@ export default function BacklinkStudio() {
  const words=wordCount(kind.editor ? content : description);
  const contentPreview=useMemo(()=>cleanHtml(content),[content]);
  const groups=Array.from(new Set(KINDS.map(k=>k.group)));
- const required=(field:string)=>["title","destination"].includes(field);
  function insertFormat(command:string,value?:string){ editorRef.current?.focus(); document.execCommand(command,false,value); setContent(editorRef.current?.innerHTML||""); }
  function chooseKind(id:string){setKindId(id);setFile(null);setMessage("");setError("");setPreview(false);}
  async function submit(e:FormEvent<HTMLFormElement>){
@@ -74,6 +73,7 @@ export default function BacklinkStudio() {
   if(!title.trim()||title.trim().length<3){setError("Please enter a title with at least 3 characters.");return;}
   const target=safeUrl(destination.trim());if(!target){setError("Enter a valid http or https destination URL.");return;}
   if(source.trim()&&!safeUrl(source.trim())){setError("The source page URL must begin with http:// or https://.");return;}
+  if((kind.editor ? !content.replace(/<[^>]*>/g," ").trim() : !description.trim())){setError("Please add useful content before submitting.");return;}
   if(words>kind.maxWords){setError("Please reduce your content to "+kind.maxWords+" words.");return;}
   if(kind.file&&!file){setError("Upload the required file for this submission type.");return;}
   if(file){
@@ -123,7 +123,7 @@ export default function BacklinkStudio() {
      {kind.editor&&<div className="field"><div className="editor-label">Content editor <em>*</em><span>{words} / {kind.maxWords} words</span></div><div className="editor-shell">
        <div className="editor-tabs"><button type="button" className={!htmlMode?"selected":""} onClick={()=>{if(editorRef.current)setContent(editorRef.current.innerHTML);setHtmlMode(false);}}>Visual editor</button><button type="button" className={htmlMode?"selected":""} onClick={()=>{if(editorRef.current)setContent(editorRef.current.innerHTML);setHtmlMode(true);}}>HTML source</button><button type="button" onClick={()=>setPreview(!preview)}>{preview?"Edit content":"Preview"}</button></div>
        {!htmlMode&&!preview&&<div className="editor-toolbar"><button type="button" onClick={()=>insertFormat("bold")}><b>B</b></button><button type="button" onClick={()=>insertFormat("italic")}><i>I</i></button><button type="button" onClick={()=>insertFormat("underline")}><u>U</u></button><button type="button" onClick={()=>insertFormat("formatBlock","h2")}>H2</button><button type="button" onClick={()=>insertFormat("insertUnorderedList")}>• List</button><button type="button" onClick={()=>{const url=window.prompt("Enter an https:// link");if(url&&safeUrl(url))insertFormat("createLink",safeUrl(url));}}>↗ Link</button><button type="button" onClick={()=>insertFormat("formatBlock","blockquote")}>Quote</button></div>}
-       {preview?<div className="editor-preview" dangerouslySetInnerHTML={{__html:contentPreview}}/>:htmlMode?<textarea className="html-source" value={content} onChange={e=>setContent(e.target.value)} spellCheck={false} placeholder="<h2>Your article heading</h2><p>Write useful original content…</p>"/>:<div ref={editorRef} className="rich-editor" contentEditable suppressContentEditableWarning onInput={e=>setContent(e.currentTarget.innerHTML)} data-placeholder="Start writing your content here…" />}
+       {preview?<div className="editor-preview" dangerouslySetInnerHTML={{__html:contentPreview}}/>:htmlMode?<textarea className="html-source" value={content} onChange={e=>setContent(e.target.value)} spellCheck={false} placeholder="<h2>Your article heading</h2><p>Write useful original content…</p>"/>:<div ref={editorRef} className="rich-editor" contentEditable suppressContentEditableWarning dangerouslySetInnerHTML={{__html:contentPreview}} onInput={e=>setContent(e.currentTarget.innerHTML)} data-placeholder="Start writing your content here…" />}
       </div><small className="field-help">Basic HTML is supported. Scripts, iframes and unsafe attributes are stripped before saving. CSS is not executed in the preview.</small></div>}
      {kind.file&&<div className="field"><span className="file-heading">{kind.file==="pdf"?"PDF document":kind.file==="image"?"Image file":"PowerPoint presentation"} <em>*</em></span><button type="button" className="upload-zone" onClick={()=>fileRef.current?.click()}><span className="upload-symbol">{kind.file==="pdf"?"▤":kind.file==="image"?"▧":"▥"}</span><b>{file?file.name:"Choose a file to upload"}</b><small>{file?(file.size/1024).toFixed(1)+" KB · selected":"Maximum 300 KB · "+(kind.file==="pdf"?"PDF":kind.file==="image"?"JPG, PNG, WebP":"PPT, PPTX")}</small></button><input ref={fileRef} hidden type="file" accept={kind.file==="pdf"?".pdf,application/pdf":kind.file==="image"?"image/jpeg,image/png,image/webp":".ppt,.pptx,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation"} onChange={e=>setFile(e.target.files?.[0]||null)}/>{file&&<button type="button" className="remove-file" onClick={()=>{setFile(null);if(fileRef.current)fileRef.current.value="";}}>Remove file</button>}<small className="field-help">Keep files small. The private upload bucket rejects files above 300 KB.</small></div>}
      <label className="privacy-check"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>I have read the <Link href="/privacy" target="_blank">Privacy Notice</Link> and consent to processing the information and file I submit for review. I confirm I have permission to share this content.</span></label>
