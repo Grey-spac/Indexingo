@@ -90,7 +90,7 @@ export default function BacklinkSubmitPage() {
         if (blob && blob.size <= formConfig.maxFileBytes) break;
       }
       if (!blob || blob.size > formConfig.maxFileBytes) {
-        throw new Error("This image could not be compressed below 120 KB. Please choose a smaller image.");
+        throw new Error("This image could not be compressed below 100 KB. Please choose a smaller image.");
       }
       return new File([blob], file.name.replace(/\.[^.]+$/, "") + ".webp", { type: "image/webp" });
     } finally {
