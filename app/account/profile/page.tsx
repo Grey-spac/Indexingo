@@ -11,7 +11,7 @@ type PublicProfile = {
   social_links: Record<string, string>;
 };
 type PrivateDetails = {
-  date_of_birth: string; phone: string; address_line: string;
+  phone: string; address_line: string;
   city: string; state: string; postal_code: string; country: string;
 };
 const emptyPublic: PublicProfile = {
@@ -19,7 +19,7 @@ const emptyPublic: PublicProfile = {
   location: "", is_public: false, social_links: {},
 };
 const emptyPrivate: PrivateDetails = {
-  date_of_birth: "", phone: "", address_line: "", city: "", state: "",
+  phone: "", address_line: "", city: "", state: "",
   postal_code: "", country: "",
 };
 const networks = ["linkedin", "instagram", "facebook", "x", "youtube", "github"] as const;
@@ -73,7 +73,7 @@ export default function AccountProfilePage() {
       const id = auth.user.id;
       const [publicResult, privateResult] = await Promise.all([
         supabase.from("profiles").select("full_name,username,bio,website,avatar_url,location,is_public,social_links").eq("id", id).maybeSingle(),
-        supabase.from("profile_private_details").select("date_of_birth,phone,address_line,city,state,postal_code,country").eq("user_id", id).maybeSingle(),
+        supabase.from("profile_private_details").select("phone,address_line,city,state,postal_code,country").eq("user_id", id).maybeSingle(),
       ]);
       if (!active) return;
       if (publicResult.error) setError(publicResult.error.message);
@@ -85,7 +85,7 @@ export default function AccountProfilePage() {
       });
       if (privateResult.error) setError(privateResult.error.message);
       else if (privateResult.data) setPrivateDetails({
-        date_of_birth: privateResult.data.date_of_birth || "", phone: privateResult.data.phone || "",
+        phone: privateResult.data.phone || "",
         address_line: privateResult.data.address_line || "", city: privateResult.data.city || "",
         state: privateResult.data.state || "", postal_code: privateResult.data.postal_code || "",
         country: privateResult.data.country || "",
@@ -126,7 +126,6 @@ export default function AccountProfilePage() {
       setError("Username must be 3–30 characters and use only letters, numbers or underscores."); setSaving(false); return;
     }
     if (profile.bio.length > 1200) { setError("About section must be 1,200 characters or fewer."); setSaving(false); return; }
-    if (privateDetails.date_of_birth && privateDetails.date_of_birth > new Date().toISOString().slice(0, 10)) { setError("Date of birth cannot be in the future."); setSaving(false); return; }
     const urls = [profile.website, profile.avatar_url, ...networks.map((key) => profile.social_links[key] || "")];
     if (!urls.every(validOptionalUrl)) { setError("Please use valid http:// or https:// links for website, avatar and social profiles."); setSaving(false); return; }
     const { error: publicError } = await supabase.from("profiles").upsert({
@@ -139,7 +138,7 @@ export default function AccountProfilePage() {
     }, { onConflict: "id" });
     if (publicError) { setError(publicError.message); setSaving(false); return; }
     const { error: privateError } = await supabase.from("profile_private_details").upsert({
-      user_id: userId, ...privateDetails, date_of_birth: privateDetails.date_of_birth || null,
+      user_id: userId, ...privateDetails,
       updated_at: new Date().toISOString(),
     }, { onConflict: "user_id" });
     if (privateError) setError(privateError.message);
@@ -175,7 +174,6 @@ export default function AccountProfilePage() {
         </div>
         <h2>Private personal details</h2>
         <p className="field-hint">These fields are private. They are not included in the public profile, even when public visibility is enabled.</p>
-        <label>Date of birth<input type="date" value={privateDetails.date_of_birth} onChange={e=>updatePrivate("date_of_birth",e.target.value)}/></label>
         <label>Phone number<input type="tel" maxLength={25} value={privateDetails.phone} onChange={e=>updatePrivate("phone",e.target.value)} autoComplete="tel"/></label>
         <label>Address<input maxLength={180} value={privateDetails.address_line} onChange={e=>updatePrivate("address_line",e.target.value)} autoComplete="street-address"/></label>
         <label>City<input maxLength={80} value={privateDetails.city} onChange={e=>updatePrivate("city",e.target.value)} autoComplete="address-level2"/></label>
