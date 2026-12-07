@@ -146,7 +146,7 @@ export default function AccountProfilePage() {
       updated_at: new Date().toISOString(),
     }, { onConflict: "user_id" });
     if (privateError) setError(privateError.message);
-    else setMessage("Profile saved. Private personal details are not displayed on your public profile.");
+    else { setMessage("Profile saved. Private personal details are not displayed on your public profile."); window.dispatchEvent(new Event("indexingo-profile-updated")); }
     setSaving(false);
   }
 
