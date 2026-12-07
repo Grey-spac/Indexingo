@@ -67,7 +67,10 @@ function cleanRichHtml(value: unknown) {
 function cleanCss(value: unknown) {
   if (typeof value !== "string" || !value.trim()) return "";
   if (value.length > 20000) throw new Error("Custom CSS is too large. Please keep it under 20 KB.");
-  if (/<\\/style|@import|@font-face|url\\s*\\(|expression\\s*\\(|javascript:|behavior\\s*:|-moz-binding/i.test(value)) {
+  const lower = value.toLowerCase();
+  if (lower.includes("</style") || lower.includes("@import") || lower.includes("@font-face") ||
+      lower.includes("url(") || lower.includes("expression(") || lower.includes("javascript:") ||
+      lower.includes("behavior:") || lower.includes("-moz-binding") || lower.includes("/*")) {
     throw new Error("Custom CSS contains a blocked rule or external resource.");
   }
   const allowedProperties = new Set([
@@ -76,26 +79,30 @@ function cleanCss(value: unknown) {
     "padding","padding-top","padding-right","padding-bottom","padding-left","border","border-color","border-width",
     "border-style","border-radius","max-width","width","display","list-style-type","white-space"
   ]);
-  const rules = value.replace(/\\/\\*[\\s\\S]*?\\*\\//g, "").match(/([^{}]+)\\{([^{}]*)\\}/g) || [];
-  if (value.replace(/\\/\\*[\\s\\S]*?\\*\\//g, "").replace(/([^{}]+)\\{([^{}]*)\\}/g, "").trim()) {
-    throw new Error("Please use simple CSS selector blocks only.");
+  const selectorChars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_ .#,:>+*[]=\"'-";
+  const valueChars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#.,%() -_'\"";
+  const cleanRules: string[] = [];
+  for (const chunk of value.split("}")) {
+    const part = chunk.trim();
+    if (!part) continue;
+    const open = part.indexOf("{");
+    if (open < 1 || part.indexOf("{", open + 1) !== -1) throw new Error("Please use simple CSS selector blocks only.");
+    const selector = part.slice(0, open).trim();
+    const body = part.slice(open + 1).trim();
+    if (!selector || selector.length > 160 || Array.from(selector).some(char => !selectorChars.includes(char))) continue;
+    const declarations: string[] = [];
+    for (const declaration of body.split(";")) {
+      const colon = declaration.indexOf(":");
+      if (colon < 1) continue;
+      const property = declaration.slice(0, colon).trim().toLowerCase();
+      const setting = declaration.slice(colon + 1).trim();
+      if (!allowedProperties.has(property) || !setting || setting.length > 120) continue;
+      if (Array.from(setting).some(char => !valueChars.includes(char))) continue;
+      declarations.push(property + ":" + setting);
+    }
+    if (declarations.length) cleanRules.push(selector + "{" + declarations.join(";") + "}");
   }
-  return rules.map(rule => {
-    const match = rule.match(/^([^{}]+)\\{([^{}]*)\\}$/);
-    if (!match) return "";
-    const selector = match[1].trim();
-    if (!/^[a-zA-Z0-9_ .#,:>+*\\[\\]="'-]+$/.test(selector) || selector.length > 160) return "";
-    const declarations = match[2].split(";").map(part => {
-      const separator = part.indexOf(":");
-      if (separator < 1) return "";
-      const property = part.slice(0, separator).trim().toLowerCase();
-      const declaration = part.slice(separator + 1).trim();
-      if (!allowedProperties.has(property) || !declaration || declaration.length > 120) return "";
-      if (!/^[a-zA-Z0-9#.,%()\\s\\-_'"]+$/.test(declaration) || /[<>\\\\]/.test(declaration)) return "";
-      return property + ":" + declaration;
-    }).filter(Boolean);
-    return declarations.length ? selector + "{" + declarations.join(";") + "}" : "";
-  }).filter(Boolean).join("\\n");
+  return cleanRules.join("\n");
 }
 
 function validUrl(value: unknown) {
