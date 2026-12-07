@@ -12,12 +12,12 @@ create table if not exists public.backlink_submissions (
   anchor_text text,
   description text,
   content_html text,
-  content_text text,
+  content_text text,\n  content_css text,\n  submission_data jsonb not null default '{}'::jsonb,
   category text,
   tags text[] not null default '{}',
   storage_path text,
   storage_mime text,
-  storage_size_bytes integer check (storage_size_bytes is null or storage_size_bytes between 1 and 307200),
+  storage_size_bytes integer check (storage_size_bytes is null or storage_size_bytes between 1 and 204800),
   status text not null default 'pending' check (status in ('pending','approved','rejected','published')),
   consent_version text not null,
   consented_at timestamptz not null default now(),
@@ -51,13 +51,13 @@ create policy "Users update own pending backlink submissions"
 
 -- Storage bucket is private. The client may only upload into its own UUID folder.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('backlink-submissions', 'backlink-submissions', false, 307200,
+values ('backlink-submissions', 'backlink-submissions', false, 204800,
   array['application/pdf','image/jpeg','image/png','image/webp',
         'application/vnd.openxmlformats-officedocument.presentationml.presentation',
         'application/vnd.ms-powerpoint'])
 on conflict (id) do update set
   public = false,
-  file_size_limit = 307200,
+  file_size_limit = 204800,
   allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "Users upload own backlink files" on storage.objects;
