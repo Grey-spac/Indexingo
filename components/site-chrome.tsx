@@ -28,10 +28,35 @@ export function SiteHeader() {
   useEffect(() => {
     const client = getSupabaseBrowserClient();
     if (!client) return;
-    const verifyAdmin = async (token?: string) => { if (!token) { setIsAdmin(false); return; } try { const response = await fetch("/api/admin/access", { headers: { Authorization: "Bearer " + token }, cache: "no-store" }); const result = await response.json().catch(() => ({})); setIsAdmin(Boolean(response.ok && result.isAdmin)); } catch { setIsAdmin(false); } };
-    void client.auth.getSession().then(({ data }) => { setAccountEmail(data.session?.user.email || null); void verifyAdmin(data.session?.access_token); });
-    const { data: listener } = client.auth.onAuthStateChange((_event, session) => { setAccountEmail(session?.user.email || null); void verifyAdmin(session?.access_token); });
-    return () => listener.subscription.unsubscribe();
+    const verifyAdmin = async (token?: string) => {
+      if (!token) { setIsAdmin(false); return; }
+      try {
+        const response = await fetch("/api/admin/access", { headers: { Authorization: "Bearer " + token }, cache: "no-store" });
+        const result = await response.json().catch(() => ({}));
+        setIsAdmin(Boolean(response.ok && result.isAdmin));
+      } catch { setIsAdmin(false); }
+    };
+    const loadAvatar = async (userId?: string) => {
+      if (!userId) { setAvatarUrl(null); return; }
+      const { data } = await client.from("profiles").select("avatar_url").eq("id", userId).maybeSingle();
+      setAvatarUrl(data?.avatar_url || null);
+    };
+    void client.auth.getSession().then(({ data }) => {
+      setAccountEmail(data.session?.user.email || null);
+      void verifyAdmin(data.session?.access_token);
+      void loadAvatar(data.session?.user.id);
+    });
+    const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
+      setAccountEmail(session?.user.email || null);
+      void verifyAdmin(session?.access_token);
+      void loadAvatar(session?.user.id);
+    });
+    const refreshProfile = () => { void client.auth.getUser().then(({ data }) => loadAvatar(data.user?.id)); };
+    window.addEventListener("indexingo-profile-updated", refreshProfile);
+    return () => {
+      listener.subscription.unsubscribe();
+      window.removeEventListener("indexingo-profile-updated", refreshProfile);
+    };
   }, []);
 
   useEffect(() => {
