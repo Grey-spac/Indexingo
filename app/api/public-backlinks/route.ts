@@ -53,7 +53,7 @@ export async function GET(request: NextRequest) {
       try {
         const { admin } = await adminContext(request);
         const { data, error } = await admin.from("public_backlink_submissions")
-          .select("id,source_url,target_url,anchor_text,backlink_category,backlink_type,submission_content,attachment_name,attachment_size_bytes,created_at,status,user_id")
+          .select("id,source_url,target_url,anchor_text,backlink_category,backlink_type,submission_content,attachment_name,attachment_size_bytes,attachment_path,attachment_mime,external_media_url,created_at,status,user_id")
           .order("created_at", { ascending: false }).limit(1000);
         if (error) throw error;
         return NextResponse.json({ listings: data || [], admin: true }, { headers: { "Cache-Control": "no-store" } });
