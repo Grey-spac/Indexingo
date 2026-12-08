@@ -3,17 +3,19 @@ import { createClient } from "@supabase/supabase-js";
 import { blogPosts } from "@/lib/blog-posts";
 
 export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
 export const revalidate = 300;
 
 const configuredBase = (process.env.NEXT_PUBLIC_SITE_URL || "https://indexingo.vercel.app").replace(/\/$/, "");
 const paths = ["","/about","/services","/workspace","/backlinks","/directory","/public-links","/indexnow","/indexing-guide","/integrations","/faq","/contact","/blog","/privacy","/terms","/site-map","/robots"];
 const esc = (value: string) => value.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");
-const iso = (value?: string | null) => value ? new Date(value).toISOString() : new Date().toISOString();
+const iso = (value?: string | null) => {
+  if (!value) return new Date().toISOString();
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? new Date().toISOString() : parsed.toISOString();
+};
 
-export async function GET(request: Request) {
-  const requestUrl = new URL(request.url);
-  const base = requestUrl.hostname.endsWith(".vercel.app") ? requestUrl.origin : configuredBase;
+export async function GET() {
+  const base = configuredBase;
   const entries = new Map<string,{lastmod?:string;freq:string;priority:string}>();
 
   for (const path of paths) entries.set(base + path,{freq:path === "" ? "weekly" : "monthly",priority:path === "" ? "1.0" : "0.6"});
@@ -24,7 +26,7 @@ export async function GET(request: Request) {
   if (url && key) {
     const db = createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
     const [profiles,listings] = await Promise.all([
-      db.from("profiles").select("username,updated_at").eq("is_public",true).not("username","is",null).limit(50000),
+      db.from("profiles").select("username,updated_at").eq("is_public",true).not("username","is",null).limit(5000),
       db.from("public_backlink_submissions").select("id,created_at").eq("status","published").order("created_at",{ascending:false}).limit(50000)
     ]);
     for (const row of profiles.data || []) {
