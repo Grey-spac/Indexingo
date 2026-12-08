@@ -4,11 +4,11 @@ import { blogPosts } from "@/lib/blog-posts";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 300;
-const base = (process.env.NEXT_PUBLIC_SITE_URL || "https://indexingo.vercel.app").replace(/\/$/, "");
+const configuredBase = (process.env.NEXT_PUBLIC_SITE_URL || "https://indexingo.vercel.app").replace(/\/$/, "");
 const paths = ["","/about","/services","/workspace","/backlinks","/directory","/public-links","/indexnow","/indexing-guide","/integrations","/faq","/contact","/blog","/privacy","/terms","/site-map","/robots"];
 const esc = (s:string) => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");
 const iso = (s?:string|null) => s ? new Date(s).toISOString() : new Date().toISOString();
-export async function GET(){
+export async function GET(request: Request){\n const requestOrigin = new URL(request.url).origin;\n const base = new URL(request.url).hostname.endsWith(".vercel.app") ? requestOrigin : configuredBase;
  const entries=new Map<string,{lastmod?:string;freq:string;priority:string}>();
  for(const path of paths)entries.set(base+path,{freq:path===""?"weekly":"monthly",priority:path===""?"1.0":"0.6"});
  for(const post of blogPosts)entries.set(base+"/blog/"+encodeURIComponent(post.slug),{lastmod:iso(post.publishedAt),freq:"monthly",priority:"0.7"});
@@ -23,6 +23,6 @@ export async function GET(){
   if(listings.data?.[0]?.created_at)entries.set(base+"/directory",{lastmod:iso(listings.data[0].created_at),freq:"weekly",priority:"0.7"});
  }
  const body=Array.from(entries.entries()).map(([loc,v])=>"<url><loc>"+esc(loc)+"</loc>"+(v.lastmod?"<lastmod>"+esc(v.lastmod)+"</lastmod>":"")+"<changefreq>"+v.freq+"</changefreq><priority>"+v.priority+"</priority></url>").join("\n");
- const output="<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<?xml-stylesheet type=\"text/xsl\" href=\"/sitemap.xsl\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n"+body+"\n</urlset>";
+ const output="<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<?xml-stylesheet type=\"text/xsl\" href=\"/sitemap.xsl?v=20261208\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n"+body+"\n</urlset>";
  return new NextResponse(output,{headers:{"Content-Type":"application/xml; charset=utf-8","Cache-Control":"public, max-age=0, s-maxage=300, stale-while-revalidate=600"}});
 }
