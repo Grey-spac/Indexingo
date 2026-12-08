@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@supabase/supabase-js";
 import "./directory.css";
+import { BACKLINK_GROUPS, BACKLINK_SUBMISSION_TYPES } from "@/lib/backlink-types";
 
 export const revalidate = 60;
 
@@ -45,6 +46,7 @@ async function getPublishedListings(): Promise<SafeListing[]> {
 
 export default async function DirectoryPage() {
   const listings = await getPublishedListings();
+  const submissionGroups = BACKLINK_GROUPS.map(group => ({ ...group, types: BACKLINK_SUBMISSION_TYPES.filter(type => type.group === group.id) }));
   return <main className="directory-page"><div className="directory-wrap">
     <header className="directory-hero">
       <span className="directory-eyebrow">INDEXINGO · BACKLINK DIRECTORY</span>
@@ -65,6 +67,7 @@ export default async function DirectoryPage() {
         </div>
       </article>) : <div className="directory-empty"><span className="directory-empty-mark">✦</span><h2>No public backlinks yet</h2><p>Reviewed and published backlink submissions will appear here.</p><Link href="/backlink-submit">Submit the first backlink ↗</Link></div>}
     </section>
+    <section className="directory-types" aria-labelledby="directory-types-title"><div><span className="directory-eyebrow">CREATE YOUR LISTING</span><h2 id="directory-types-title">Choose a backlink <em>submission type</em></h2><p>Select a relevant placement type to open its dedicated submission form.</p></div><div className="directory-type-groups">{submissionGroups.map(group => <details className="directory-type-group" key={group.id}><summary>{group.label}<span>{group.types.length} types</span></summary><div className="directory-type-links">{group.types.map(type => <Link key={type.id} href={"/backlink-submit?type="+type.id}>{type.label}<span>↗</span></Link>)}</div></details>)}</div></section>
     <p className="directory-disclaimer">Directory inclusion does not guarantee crawling, indexing, rankings or SEO improvements. External links are user-generated and carry appropriate link attributes.</p>
   </div></main>;
 }
