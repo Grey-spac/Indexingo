@@ -12,6 +12,7 @@ const navigation = [
   { href: "/", label: "Home" },
   { href: "/backlink-listings", label: "Backlink Listings" },
   { href: "/about", label: "About" },
+  { href: "/blog", label: "Blog" },
   { href: "/services", label: "Services" },
 ];
 
@@ -153,11 +154,11 @@ export function SiteFooter() {
         </div>
         <div className="footer-col">
           <h3>Website &amp; Tools</h3>
-          <Link href="/">Home</Link><Link href="/workspace">Bulk URL Audit &amp; GSC</Link><Link href="/indexnow">IndexNow URL Submission</Link><Link href="/backlinks">Backlink Monitor</Link><Link href="/backlink-listings">Public Backlink Listings</Link><Link href="/#workspace">Single URL Audit</Link><Link href="/integrations">Integrations</Link><Link href="/indexing-guide">Indexing Guide</Link><Link href="/site-map">Complete Website Directory</Link><Link href="/account">My Account / Sign in</Link>
+          <Link href="/">Home</Link><Link href="/workspace">Bulk URL Audit &amp; GSC</Link><Link href="/indexnow">IndexNow URL Submission</Link><Link href="/backlinks">Backlink Monitor</Link><Link href="/backlink-listings">Public Backlink Listings</Link><Link href="/#workspace">Single URL Audit</Link><Link href="/integrations">Integrations</Link><Link href="/indexing-guide">Indexing Guide</Link><Link href="/site-map">Complete Website Directory</Link><Link href="/blog">Blog &amp; SEO Resources</Link><Link href="/account">My Account / Sign in</Link>
         </div>
         <div className="footer-col">
           <h3>Pages &amp; Information</h3>
-          <Link href="/about">About</Link><Link href="/services">Services</Link><Link href="/faq">Frequently Asked Questions</Link><Link href="/contact">Contact</Link><Link href="/privacy">Privacy Policy</Link><Link href="/terms">Terms of Use</Link><button className="footer-privacy-settings" type="button" onClick={() => window.dispatchEvent(new Event("indexingo-open-privacy-settings"))}>Privacy Settings</button><a href="/sitemap.xml">XML Sitemap ↗</a><a href="/robots.txt">Robots.txt ↗</a>
+          <Link href="/about">About</Link><Link href="/blog">Blog &amp; SEO Resources</Link><Link href="/services">Services</Link><Link href="/faq">Frequently Asked Questions</Link><Link href="/contact">Contact</Link><Link href="/privacy">Privacy Policy</Link><Link href="/terms">Terms of Use</Link><button className="footer-privacy-settings" type="button" onClick={() => window.dispatchEvent(new Event("indexingo-open-privacy-settings"))}>Privacy Settings</button><a href="/sitemap.xml">XML Sitemap ↗</a><a href="/robots.txt">Robots.txt ↗</a>
         </div>
         <div className="footer-col footer-contact">
           <h3>Contact &amp; Support</h3>
