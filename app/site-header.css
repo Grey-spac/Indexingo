@@ -638,3 +638,13 @@ html.theme-dark .site-header-host .site-account-menu.is-admin>summary{
 .site-header-host .admin-dashboard-menu-link img{display:block;width:35px;height:39px;object-fit:contain;flex:0 0 35px;filter:drop-shadow(0 2px 3px rgba(126,83,14,.2));}
 .site-header-host .admin-dashboard-menu-link span{font-weight:900;letter-spacing:.01em;}
 html.theme-dark .site-header-host .admin-dashboard-menu-link img{filter:drop-shadow(0 2px 4px rgba(0,0,0,.35)) saturate(1.08);}
+
+/* Hall of Fame frame belongs to the signed-in profile control, not the admin link. */
+.site-header-host .site-account-menu>summary.site-login-link{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:54px!important;height:56px!important;min-width:54px!important;min-height:56px!important;padding:0!important;border:0!important;background:transparent!important;overflow:visible!important;}
+.site-header-host .site-profile-crest{position:relative;display:block;width:52px;height:56px;flex:0 0 52px;}
+.site-header-host .site-profile-crest-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;}
+.site-header-host .site-profile-crest-center{position:absolute;left:50%;top:51%;transform:translate(-50%,-50%);display:grid;place-items:center;width:22px;height:22px;border-radius:50%;overflow:hidden;background:linear-gradient(145deg,#fff,#edf3fa);color:#536f8d;}
+.site-header-host .site-profile-crest-center>svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}
+.site-header-host .site-profile-avatar{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.site-header-host .admin-dashboard-menu-link{display:flex!important;align-items:center!important;min-height:42px!important;font-weight:850!important;}
+@media(max-width:680px){.site-header-host .site-account-menu>summary.site-login-link{width:48px!important;height:52px!important;min-width:48px!important;min-height:52px!important}.site-header-host .site-profile-crest{width:48px;height:52px;flex-basis:48px}.site-header-host .site-profile-crest-center{width:20px;height:20px}}
