@@ -633,3 +633,8 @@ html.theme-dark .site-header-host .site-account-menu.is-admin>summary{
   background:linear-gradient(#202733,#202733) padding-box,linear-gradient(135deg,#fff0ad,#bd8c28,#fff0a8,#8c601b) border-box!important;
 }
 .site-header-host .site-account-dropdown{z-index:12000!important;max-width:calc(100vw - 24px)!important;box-sizing:border-box!important}
+
+.site-header-host .admin-dashboard-menu-link{display:flex!important;align-items:center!important;gap:10px!important;min-height:52px!important;}
+.site-header-host .admin-dashboard-menu-link img{display:block;width:35px;height:39px;object-fit:contain;flex:0 0 35px;filter:drop-shadow(0 2px 3px rgba(126,83,14,.2));}
+.site-header-host .admin-dashboard-menu-link span{font-weight:900;letter-spacing:.01em;}
+html.theme-dark .site-header-host .admin-dashboard-menu-link img{filter:drop-shadow(0 2px 4px rgba(0,0,0,.35)) saturate(1.08);}
