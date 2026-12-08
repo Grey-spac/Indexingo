@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import "./about.css";
 export const metadata: Metadata = { title: "About Indexingo", description: "Discover Indexingo's practical toolkit for technical SEO checks, backlink monitoring, URL indexing workflows and Search Console insights.", alternates: { canonical: "/about" }, openGraph: { title: "About Indexingo", description: "A clearer workspace for technical SEO and search visibility.", url: "/about", type: "website" } };
 const principles = [
 { number: "01", title: "Clarity before complexity", text: "SEO tools should explain what they checked, what they found and what a user can do next. We aim to make technical signals easier to understand." },
