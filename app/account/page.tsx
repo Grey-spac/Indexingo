@@ -193,12 +193,20 @@ export default function AccountPage() {
         if (blob && blob.size <= 50 * 1024) break;
       }
       if (!blob || blob.size > 50 * 1024) throw new Error("This image could not be compressed below 50 KB. Please choose a simpler or smaller image.");
-      const path = user.id + "/" + Date.now() + ".webp";
-      const { error: uploadError } = await supabase.storage.from("indexingo-avatars").upload(path, blob, { contentType: "image/webp", upsert: true });
+      const path = user.id + "/" + crypto.randomUUID() + ".webp";
+      const { error: uploadError } = await supabase.storage.from("indexingo-avatars").upload(path, blob, { contentType: "image/webp", cacheControl: "31536000", upsert: false });
       if (uploadError) throw uploadError;
       const { data } = supabase.storage.from("indexingo-avatars").getPublicUrl(path);
-      setProfile(current => ({ ...current, avatar_url: data.publicUrl }));
-      setNotice("Image compressed to " + Math.ceil(blob!.size / 1024) + " KB. Save profile changes to publish it.");
+      const { data: savedProfile, error: profileUpdateError } = await supabase.from("profiles")
+        .update({ avatar_url: data.publicUrl, updated_at: new Date().toISOString() })
+        .eq("id", user.id).select("id").maybeSingle();
+      if (profileUpdateError || !savedProfile) {
+        await supabase.storage.from("indexingo-avatars").remove([path]);
+        throw profileUpdateError || new Error("Profile record could not be updated.");
+      }
+      setProfile(current => ({ ...current, avatar_url: data.publicUrl + "?v=" + Date.now() }));
+      window.dispatchEvent(new Event("indexingo-profile-updated"));
+      setNotice("Image compressed, saved to your profile and displayed in the account menu.");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Image upload failed.");
     } finally { setUploadingAvatar(false); }
