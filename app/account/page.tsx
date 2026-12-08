@@ -36,6 +36,7 @@ export default function AccountPage() {
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
+  const [profileLinkCopied, setProfileLinkCopied] = useState(false);
   const [error, setError] = useState("");
   const [verificationPending, setVerificationPending] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
@@ -287,6 +288,7 @@ export default function AccountPage() {
           </form> :
           user ? <div className="profile-view">
             <div className="profile-heading"><div className="avatar-mark">{profile.avatar_url ? <img src={profile.avatar_url} alt="Profile avatar" onError={()=>setProfile(current=>({...current,avatar_url:null}))}/> : (profile.full_name || user.email || "I").slice(0,1).toUpperCase()}</div><div><span className="account-kicker">ACCOUNT ACTIVE</span><h2>{profile.full_name || "Your profile"}</h2><p>{user.email}</p>{profile.username && <p className="account-username-handle">@{profile.username} · {profile.is_public ? <Link href={"/" + profile.username}>View public profile ↗</Link> : "Profile is private"}</p>}</div><button className="account-logout" onClick={logout} disabled={busy}>Sign out ↗</button></div>
+            {profile.username && <div className="profile-link-row"><div><span className="field-hint">Your Indexingo profile URL</span><Link href={"/" + profile.username}>/{profile.username} ↗</Link><small>{profile.is_public ? "Public profile is enabled." : "Your profile is private until you enable public visibility."}</small></div><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(window.location.origin + "/" + profile.username);setProfileLinkCopied(true);window.setTimeout(()=>setProfileLinkCopied(false),1800);}catch{setError("Could not copy the profile URL. Please copy it manually.");}}}>{profileLinkCopied ? "Copied ✓" : "Copy profile link"}</button></div>}
             <form className="account-form profile-form" onSubmit={saveProfile}>
               <label>Full name<input value={profile.full_name} onChange={e=>setProfile({...profile,full_name:e.target.value})} placeholder="Your name" required maxLength={80}/></label>
               <label>Email address<input value={user.email || ""} readOnly aria-readonly="true"/></label>
