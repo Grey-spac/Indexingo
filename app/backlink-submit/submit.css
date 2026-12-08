@@ -22,3 +22,15 @@ html.theme-dark .submit-privacy-details{background:#111c29;border-color:#35485f;
 .submit-link-actions button[type=submit]{border-color:#456c94;background:#456c94;color:white}
 html.theme-dark .submit-link-modal{background:#192330;color:#edf3fb;border-color:#3b4d65}
 html.theme-dark .submit-link-modal input{border-color:#43566e}
+
+.submit-toolbar-color{display:inline-flex;align-items:center;gap:4px;position:relative;min-width:30px;padding:4px 6px;border:1px solid #d7e0eb;border-radius:7px;font-size:12px;font-weight:850;cursor:pointer}
+.submit-toolbar-color input{width:18px;height:18px;padding:0;border:0;background:transparent;cursor:pointer}
+.submit-editor-toolbar select{min-height:30px;max-width:145px;padding:3px 7px;border:1px solid #d7e0eb;border-radius:7px;background:transparent;color:inherit;font-size:11px}
+.submit-draft-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:16px 0 10px;padding:12px 14px;border:1px solid #dce6f1;border-radius:12px;background:rgba(240,246,252,.72)}
+.submit-draft-controls span{flex:1;min-width:180px;color:#6d7d91;font-size:11px}
+.submit-draft-controls button{padding:8px 11px;border:1px solid #cbd9e8;border-radius:8px;background:#fff;color:#365f91;font-size:11px;font-weight:800;cursor:pointer}
+html.theme-dark .submit-toolbar-color,html.theme-dark .submit-editor-toolbar select{border-color:#43566e;color:#e5edf7}
+html.theme-dark .submit-draft-controls{background:#1b2938;border-color:#3b4d65}
+html.theme-dark .submit-draft-controls span{color:#aab8ca}
+html.theme-dark .submit-draft-controls button{background:#253448;border-color:#43566e;color:#c4def8}
+@media(max-width:600px){.submit-draft-controls{align-items:stretch}.submit-draft-controls button{flex:1}}

@@ -38,6 +38,7 @@ export default function BacklinkSubmitPage() {
   const [error, setError] = useState("");
   const editorRef = useRef<HTMLDivElement>(null);
   const selectionRangeRef = useRef<Range | null>(null);
+  const skipAutosaveRef = useRef(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const selectedType = useMemo(() => BACKLINK_TYPES.find(item => item.id === typeId) || BACKLINK_TYPES[0], [typeId]);
@@ -96,6 +97,7 @@ export default function BacklinkSubmitPage() {
 
   useEffect(() => {
     if (!userId) return;
+    if (skipAutosaveRef.current) { skipAutosaveRef.current = false; return; }
     const timer = window.setTimeout(() => {
       try {
         localStorage.setItem("indexingo:backlink-draft:" + userId, JSON.stringify({
@@ -159,9 +161,14 @@ export default function BacklinkSubmitPage() {
 
   function clearDraftNow() {
     if (!userId) return;
+    skipAutosaveRef.current = true;
     try {
       localStorage.removeItem("indexingo:backlink-draft:" + userId);
-      setDraftStatus("Saved draft cleared from this device.");
+      setSource(""); setTarget(""); setAnchor(""); setContent(""); setCustomCss(""); setFields({});
+      setExternalMediaUrl(""); setAttachment(null); setPrivacyConsent(false);
+      if (editorRef.current) editorRef.current.innerHTML = "";
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      setDraftStatus("Saved draft and current editor content cleared from this device.");
     } catch {
       setDraftStatus("Could not clear the saved local draft.");
     }
@@ -311,6 +318,7 @@ export default function BacklinkSubmitPage() {
       if (!response.ok) throw new Error(result.error || "Submission failed.");
 
       setMessage("Your submission has been sent for administrator review.");
+      skipAutosaveRef.current = true;
       if (userId) { try { localStorage.removeItem("indexingo:backlink-draft:" + userId); } catch {} }
       setDraftStatus("Submitted for administrator review.");
       setSource("");
