@@ -28,10 +28,14 @@ export default function BacklinkSubmitPage() {
   const [externalMediaUrl, setExternalMediaUrl] = useState("");
   const [privacyConsent, setPrivacyConsent] = useState(false);
   const [typeSearch, setTypeSearch] = useState("");
+  const [linkDialogOpen, setLinkDialogOpen] = useState(false);
+  const [linkUrl, setLinkUrl] = useState("");
+  const [linkError, setLinkError] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const editorRef = useRef<HTMLDivElement>(null);
+  const selectionRangeRef = useRef<Range | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const selectedType = useMemo(() => BACKLINK_TYPES.find(item => item.id === typeId) || BACKLINK_TYPES[0], [typeId]);
@@ -43,6 +47,11 @@ export default function BacklinkSubmitPage() {
   const words = countWords(content.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " "));
   const previewHtml = editorMode === "html" ? content : content;
   const previewDocument = useMemo(() => makePreviewDocument(previewHtml, customCss), [previewHtml, customCss]);
+
+  useEffect(() => {
+    const requestedType = new URLSearchParams(window.location.search).get("type");
+    if (requestedType && BACKLINK_TYPES.some(item => item.id === requestedType)) setTypeId(requestedType);
+  }, []);
 
   useEffect(() => {
     const client = getSupabaseBrowserClient();
@@ -72,6 +81,39 @@ export default function BacklinkSubmitPage() {
     editorRef.current?.focus();
     document.execCommand(command, false, value);
     setContent(editorRef.current?.innerHTML || "");
+  }
+
+  function openLinkDialog() {
+    const selection = window.getSelection();
+    selectionRangeRef.current = selection && selection.rangeCount > 0 ? selection.getRangeAt(0).cloneRange() : null;
+    setLinkUrl("");
+    setLinkError("");
+    setLinkDialogOpen(true);
+  }
+
+  function insertEditorLink(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    let parsed: URL;
+    try {
+      parsed = new URL(linkUrl.trim());
+      if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password) throw new Error();
+    } catch {
+      setLinkError("Enter a valid public HTTP or HTTPS URL.");
+      return;
+    }
+    const range = selectionRangeRef.current;
+    if (!range || !editorRef.current?.contains(range.commonAncestorContainer)) {
+      setLinkError("Select the text you want to link in the Visual Editor, then open Insert Link again.");
+      return;
+    }
+    editorRef.current.focus();
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+    document.execCommand("createLink", false, parsed.toString());
+    setContent(editorRef.current.innerHTML);
+    selectionRangeRef.current = null;
+    setLinkDialogOpen(false);
   }
 
   async function compressImage(file: File): Promise<File> {
@@ -299,9 +341,21 @@ export default function BacklinkSubmitPage() {
                 <button type="button" onClick={() => runFormat("formatBlock", "h3")}>H3</button>
                 <button type="button" onClick={() => runFormat("insertUnorderedList")}>• List</button>
                 <button type="button" onClick={() => runFormat("insertOrderedList")}>1. List</button>
-                <button type="button" onClick={() => { const url = window.prompt("Paste the link URL"); if (url) runFormat("createLink", url); }}>Link</button>
+                <button type="button" onClick={openLinkDialog} title="Insert a hyperlink">Link</button>
                 <button type="button" onClick={() => runFormat("formatBlock", "blockquote")}>Quote</button>
               </div>
+              {linkDialogOpen && <div className="submit-link-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setLinkDialogOpen(false); }}>
+                <section className="submit-link-modal" role="dialog" aria-modal="true" aria-labelledby="submit-link-title">
+                  <form onSubmit={insertEditorLink}>
+                    <span className="submit-link-kicker">CONTENT STUDIO</span>
+                    <h3 id="submit-link-title">Insert hyperlink</h3>
+                    <label htmlFor="submit-link-url">Destination URL</label>
+                    <input id="submit-link-url" type="url" value={linkUrl} onChange={event => setLinkUrl(event.target.value)} placeholder="https://example.com/page" autoFocus required />
+                    {linkError && <p role="alert">{linkError}</p>}
+                    <div className="submit-link-actions"><button type="button" onClick={() => setLinkDialogOpen(false)}>Cancel</button><button type="submit">Insert link</button></div>
+                  </form>
+                </section>
+              </div>}
               <div className="submit-editor-tabs" role="tablist" aria-label="Content editor modes">
                 <button type="button" className={editorMode === "visual" ? "active" : ""} onClick={() => { if (editorRef.current) editorRef.current.innerHTML = content; setEditorMode("visual"); }}>Visual editor</button>
                 <button type="button" className={editorMode === "html" ? "active" : ""} onClick={() => { if (editorRef.current) setContent(editorRef.current.innerHTML); setEditorMode("html"); }}>HTML source</button>

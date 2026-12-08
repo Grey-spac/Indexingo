@@ -23,6 +23,7 @@ const emptyPrivate: PrivateDetails = {
   postal_code: "", country: "",
 };
 const networks = ["linkedin", "instagram", "facebook", "x", "youtube", "github", "tiktok", "pinterest", "threads", "telegram", "whatsapp", "medium", "behance", "dribbble"] as const;
+const reservedUsernames = new Set(["api","account","admin","about","backlinks","backlink-listings","backlink-submit","contact","faq","indexing-guide","indexnow","integrations","privacy","robots","services","site-map","terms","u","workspace","login","signup","settings","help","support","search","create","dashboard","profile","root","administrator","favicon.ico","sitemap.xml","robots.txt"]);
 
 async function compressProfileImage(file: File): Promise<Blob> {
   const bitmap = await createImageBitmap(file);
@@ -129,6 +130,7 @@ export default function AccountProfilePage() {
     if (username && !/^[a-z0-9_]{3,30}$/.test(username)) {
       setError("Username must be 3–30 characters and use only letters, numbers or underscores."); setSaving(false); return;
     }
+    if (username && reservedUsernames.has(username)) { setError("This username is reserved. Please choose another username."); setSaving(false); return; }
     if (profile.bio.length > 1200) { setError("About section must be 1,200 characters or fewer."); setSaving(false); return; }
     const urls = [profile.website, ...networks.map((key) => profile.social_links[key] || "")];
     if (!urls.every(validOptionalUrl)) { setError("Please use valid http:// or https:// links for website and social profiles."); setSaving(false); return; }
@@ -140,7 +142,7 @@ export default function AccountProfilePage() {
       social_links: Object.fromEntries(Object.entries(profile.social_links).filter(([, value]) => value.trim()).map(([key, value]) => [key, value.trim()])),
       updated_at: new Date().toISOString(),
     }, { onConflict: "id" });
-    if (publicError) { setError(publicError.message); setSaving(false); return; }
+    if (publicError) { setError(publicError.code === "23505" ? "Username already exists. Please choose another username." : publicError.message); setSaving(false); return; }
     const { error: privateError } = await supabase.from("profile_private_details").upsert({
       user_id: userId, ...privateDetails,
       updated_at: new Date().toISOString(),

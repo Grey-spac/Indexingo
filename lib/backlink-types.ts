@@ -83,6 +83,8 @@ const entries: [string, BacklinkGroup, number, string, boolean][] = [
   ["Interview Backlinks","other",700,"Interview content or summary",false],
   ["Tool Listing Backlinks","other",500,"Tool description",true],
   ["Template & Resource Backlinks","other",500,"Template or resource description",true],
+  ["Link Insertion Backlinks","other",500,"Link placement context",true],
+  ["Other Backlink Types","other",500,"Submission description",false],
 ];
 
 export const BACKLINK_GROUPS = groups;
@@ -230,6 +232,12 @@ export function getBacklinkFormConfig(type: BacklinkType): BacklinkFormConfig {
       { key: "episodeTitle", label: "Episode / interview title", placeholder: "Public episode title", required: true },
       { key: "guestName", label: "Guest / host name", placeholder: "Public name" },
       { key: "showNotes", label: "Show notes / summary", placeholder: "Brief episode summary", type: "textarea" },
+    ];
+  } else if (/link insertion/.test(name)) {
+    fields = [
+      { key: "targetPageUrl", label: "Target page URL", placeholder: "https://publisher.com/relevant-page", type: "url", required: true },
+      { key: "placementContext", label: "Proposed placement context", placeholder: "Explain where the link belongs and why it is relevant", type: "textarea", required: true },
+      { key: "anchorText", label: "Suggested anchor text", placeholder: "Natural, descriptive anchor text" },
     ];
   } else if (/resource|link roundup|broken link|unlinked brand|partner|sponsor|tool listing|template/.test(name)) {
     fields = [

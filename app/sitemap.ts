@@ -34,7 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const profiles = await supabase.from("profiles").select("username,updated_at").eq("is_public",true).not("username","is",null).limit(50000);
     if (profiles.error) throw new Error("Could not load public sitemap records.");
     for(const profile of profiles.data||[]) if(profile.username) pages.push({
-      url:base+"/u/"+encodeURIComponent(profile.username),
+      url:base+"/"+encodeURIComponent(profile.username),
       lastModified:profile.updated_at?new Date(profile.updated_at):undefined,
       changeFrequency:"monthly",priority:0.5,
     });
