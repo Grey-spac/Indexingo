@@ -26,6 +26,8 @@ const networks = ["linkedin", "instagram", "facebook", "x", "youtube", "github",
 const reservedUsernames = new Set(["api","account","admin","about","backlinks","backlink-listings","backlink-submit","contact","faq","indexing-guide","indexnow","integrations","privacy","robots","services","site-map","terms","u","workspace","login","signup","settings","help","support","search","create","dashboard","profile","root","administrator","favicon.ico","sitemap.xml","robots.txt"]);
 
 async function compressProfileImage(file: File): Promise<Blob> {
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Use a JPG, PNG or WebP image.");
+  if (file.size > 10 * 1024 * 1024) throw new Error("Please choose an image smaller than 10 MB before compression.");
   const bitmap = await createImageBitmap(file);
   try {
     const canvas = document.createElement("canvas");
@@ -121,6 +123,25 @@ export default function AccountProfilePage() {
     } finally { setUploadingImage(false); }
   }
 
+  async function removeAvatar() {
+    if (!supabase || !profile.avatar_url) return;
+    setUploadingImage(true); setError(""); setImageNote("");
+    try {
+      const parsed = new URL(profile.avatar_url);
+      const marker = "/storage/v1/object/public/indexingo-avatars/";
+      const position = parsed.pathname.indexOf(marker);
+      if (position >= 0) {
+        const path = decodeURIComponent(parsed.pathname.slice(position + marker.length));
+        const { error: removeError } = await supabase.storage.from("indexingo-avatars").remove([path]);
+        if (removeError) throw removeError;
+      }
+      setProfile(current => ({ ...current, avatar_url: "" }));
+      setImageNote("Profile image removed. Save your profile to confirm the change.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not remove the profile image.");
+    } finally { setUploadingImage(false); }
+  }
+
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!supabase || !userId) return;
@@ -167,9 +188,10 @@ export default function AccountProfilePage() {
         <h2>Public profile details</h2>
         <label>First name<input maxLength={60} value={firstName} onChange={e=>setFirstName(e.target.value)} autoComplete="given-name" required/></label>\n        <label>Last name<input maxLength={60} value={lastName} onChange={e=>setLastName(e.target.value)} autoComplete="family-name"/></label>\n        <label>Email address<input type="email" value={email} readOnly aria-readonly="true"/></label>
         <label>Username <span className="field-hint">3–30 letters, numbers or underscores</span><input maxLength={30} value={profile.username} onChange={e=>updatePublic("username",e.target.value)} placeholder="your_username"/></label>
+        {profile.username && <p className="field-hint">{profile.is_public ? <>Public profile URL: <Link href={"/" + profile.username}>/{profile.username} ↗</Link></> : "Your username is saved, but the public profile remains hidden until you enable public visibility."}</p>}
         <label>Website<input type="url" value={profile.website} onChange={e=>updatePublic("website",e.target.value)} placeholder="https://example.com"/></label>
         <label>Profile image <span className="field-hint">Upload JPG, PNG or WebP · automatically compressed to 50 KB or less</span><input type="file" accept="image/*" disabled={uploadingImage} onChange={e=>{void uploadAvatar(e.currentTarget.files?.[0]);e.currentTarget.value="";}}/></label>
-        {profile.avatar_url && <div className="profile-avatar-preview"><img src={profile.avatar_url} alt="Your uploaded profile" width="88" height="88"/><button type="button" onClick={()=>updatePublic("avatar_url","")}>Remove image</button></div>}
+        {profile.avatar_url && <div className="profile-avatar-preview"><img src={profile.avatar_url} alt="Your uploaded profile" width="88" height="88"/><button type="button" onClick={removeAvatar} disabled={uploadingImage}>Remove image</button></div>}
         {uploadingImage && <p className="field-hint">Compressing and uploading image…</p>}
         {imageNote && <p className="field-hint" role="status">{imageNote}</p>}
         <label>Public location<input maxLength={120} value={profile.location} onChange={e=>updatePublic("location",e.target.value)} placeholder="City, Country (optional)"/></label>
