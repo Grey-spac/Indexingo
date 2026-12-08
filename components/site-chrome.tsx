@@ -31,7 +31,6 @@ export function SiteHeader() {
     if (!client) return;
 
     let activeUserId: string | null = null;
-    let verifiedAdminForUser: string | null = null;
     let avatarRequest = 0;
     let disposed = false;
 
@@ -64,14 +63,12 @@ export function SiteHeader() {
 
       if (userId !== activeUserId) {
         activeUserId = userId;
-        verifiedAdminForUser = null;
         avatarRequest += 1;
         setAvatarUrl(null);
         setIsAdmin(false);
         if (userId) {
           const token = session?.access_token;
           if (token) {
-            verifiedAdminForUser = userId;
             window.setTimeout(() => { if (!disposed) void verifyAdmin(token, userId); }, 0);
           }
           window.setTimeout(() => { if (!disposed) void loadAvatar(userId); }, 0);
