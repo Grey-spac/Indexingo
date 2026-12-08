@@ -371,7 +371,7 @@ export function BacklinkSubmitForm({ embedded = false }: { embedded?: boolean })
           <section className="submit-card">
             <h2>Sign in required</h2>
             <p>You need an Indexingo account to submit a backlink.</p>
-            <Link href="/account?next=%2Fbacklink-submit">Sign in or create account ↗</Link>
+            <Link href={embedded ? "/account?next=%2Fdirectory%23submit-backlink" : "/account?next=%2Fbacklink-submit"}>Sign in or create account ↗</Link>
           </section>
         ) : (
           <form className="submit-card" onSubmit={submit}>
