@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { createClient } from "@supabase/supabase-js";
 import "./directory.css";
-import { BACKLINK_GROUPS, BACKLINK_SUBMISSION_TYPES } from "@/lib/backlink-types";
+import { BacklinkSubmitForm } from "../backlink-submit/submit-form";
 
 export const revalidate = 60;
 
@@ -46,15 +46,15 @@ async function getPublishedListings(): Promise<SafeListing[]> {
 
 export default async function DirectoryPage() {
   const listings = await getPublishedListings();
-  const submissionGroups = BACKLINK_GROUPS.map(group => ({ ...group, types: BACKLINK_SUBMISSION_TYPES.filter(type => type.group === group.id) }));
   return <main className="directory-page"><div className="directory-wrap">
     <header className="directory-hero">
       <span className="directory-eyebrow">INDEXINGO · BACKLINK DIRECTORY</span>
       <h1>Backlink <em>Directory</em></h1>
       <p>Explore community backlink placements reviewed by the Indexingo team. Each listing is checked before it appears in this directory.</p>
-      <Link className="directory-submit" href="/backlink-submit">Submit a backlink ↗</Link>
+      <a className="directory-submit" href="#submit-backlink">Submit a backlink ↗</a>
       <div className="directory-count"><strong>{listings.length}</strong><span>Reviewed public backlinks</span></div>
     </header>
+    <section id="submit-backlink" className="directory-submit-section" aria-label="Submit a backlink for review"><BacklinkSubmitForm embedded /></section>
     <section className="directory-results" aria-label="Published backlink listings">
       {listings.length ? listings.map((item,index) => <article className="directory-card" key={item.id}>
         <span className="directory-number">{String(index+1).padStart(2,"0")}</span>
@@ -65,9 +65,8 @@ export default async function DirectoryPage() {
           {item.anchor_text && <p>Anchor text: <strong>{item.anchor_text}</strong></p>}
           <p className="directory-target">Destination: <a href={item.safeTargetUrl} target="_blank" rel="nofollow noopener noreferrer">{item.safeTargetUrl}</a></p>
         </div>
-      </article>) : <div className="directory-empty"><span className="directory-empty-mark">✦</span><h2>No public backlinks yet</h2><p>Reviewed and published backlink submissions will appear here.</p><Link href="/backlink-submit">Submit the first backlink ↗</Link></div>}
+      </article>) : <div className="directory-empty"><span className="directory-empty-mark">✦</span><h2>No public backlinks yet</h2><p>Reviewed and published backlink submissions will appear here.</p><a href="#submit-backlink">Submit the first backlink ↗</a></div>}
     </section>
-    <section className="directory-types" aria-labelledby="directory-types-title"><div><span className="directory-eyebrow">CREATE YOUR LISTING</span><h2 id="directory-types-title">Choose a backlink <em>submission type</em></h2><p>Select a relevant placement type to open its dedicated submission form.</p></div><div className="directory-type-groups">{submissionGroups.map(group => <details className="directory-type-group" key={group.id}><summary>{group.label}<span>{group.types.length} types</span></summary><div className="directory-type-links">{group.types.map(type => <Link key={type.id} href={"/backlink-submit?type="+type.id}>{type.label}<span>↗</span></Link>)}</div></details>)}</div></section>
     <p className="directory-disclaimer">Directory inclusion does not guarantee crawling, indexing, rankings or SEO improvements. External links are user-generated and carry appropriate link attributes.</p>
   </div></main>;
 }
