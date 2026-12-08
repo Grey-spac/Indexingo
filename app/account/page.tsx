@@ -140,6 +140,18 @@ export default function AccountPage() {
         if (resetError) throw resetError;
         setNotice("If an account exists for this email, a password reset link has been sent.");
       } else {
+        const routeCheckResponse = await fetch("/api/auth/admin-email-check", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email.trim() }),
+          cache: "no-store"
+        });
+        if (!routeCheckResponse.ok) throw new Error("We couldn't verify the sign-in route. Please retry before signing in.");
+        const routeCheck = await routeCheckResponse.json().catch(() => ({}));
+        if (routeCheck.requiresAdminLogin) {
+          setError("This email is reserved for Indexingo administrator access. Please use the Administrator Login page. No member sign-in was attempted.");
+          return;
+        }
         const { data, error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (authError) throw authError;
         if (data.session) {
