@@ -293,7 +293,7 @@ export default function BacklinkSubmitPage() {
         if (!userData.user) throw new Error("Please sign in again.");
         const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-").slice(-90);
         const path = userData.user.id + "/" + crypto.randomUUID() + "-" + safeName;
-        const { error: uploadError } = await storageClient.storage.from("publishing-submissions").upload(path, file, {
+        const { error: uploadError } = await storageClient.storage.from("backlink-submissions").upload(path, file, {
           contentType: file.type || "application/octet-stream",
           upsert: false
         });
@@ -338,7 +338,7 @@ export default function BacklinkSubmitPage() {
       setEditorMode("visual");
     } catch (caught) {
       if (uploaded && storageClient) {
-        await storageClient.storage.from("publishing-submissions").remove([uploaded.path]).catch(() => undefined);
+        await storageClient.storage.from("backlink-submissions").remove([uploaded.path]).catch(() => undefined);
       }
       setError(caught instanceof Error ? caught.message : "Submission failed.");
     } finally {

@@ -140,7 +140,16 @@ export async function GET(request: NextRequest) {
           .select("id,source_url,target_url,anchor_text,backlink_category,backlink_type,submission_content,attachment_name,attachment_size_bytes,attachment_path,attachment_mime,external_media_url,content_css,submission_data,created_at,status,user_id")
           .order("created_at", { ascending: false }).limit(1000);
         if (error) throw error;
-        return NextResponse.json({ listings: data || [], admin: true }, { headers: { "Cache-Control": "no-store" } });
+        const listings = await Promise.all((data || []).map(async item => {
+          let attachment_url: string | null = null;
+          if (item.attachment_path) {
+            const { data: signed } = await admin.storage.from("backlink-submissions")
+              .createSignedUrl(item.attachment_path, 10 * 60);
+            attachment_url = signed?.signedUrl || null;
+          }
+          return { ...item, attachment_url };
+        }));
+        return NextResponse.json({ listings, admin: true }, { headers: { "Cache-Control": "no-store" } });
       } catch { /* Return public records for non-admin sessions. */ }
     }
     const { data, error } = await publicClient().from("public_backlink_submissions")
