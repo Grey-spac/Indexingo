@@ -9,6 +9,15 @@ import "./account.css";
 
 type Profile = { full_name: string; username: string | null; website: string | null; avatar_url: string | null; is_public: boolean };
 type Mode = "signin" | "signup" | "forgot";
+function passwordPolicyError(value: string) {
+  if (value.length < 12 || value.length > 128) return "Use a password between 12 and 128 characters.";
+  if (!/[A-Z]/.test(value)) return "Add at least one capital letter (A–Z).";
+  if (!/[a-z]/.test(value)) return "Add at least one small letter (a–z).";
+  if (!/[0-9]/.test(value)) return "Add at least one number (0–9).";
+  if (!/[^A-Za-z0-9]/.test(value)) return "Add at least one special symbol.";
+  return "";
+}
+
 const reservedUsernames = new Set(["api","account","admin","about","backlinks","backlink-listings","backlink-submit","contact","faq","indexing-guide","indexnow","integrations","privacy","robots","services","site-map","terms","u","workspace","login","signup","settings","help","support","search","create","dashboard","profile","root","administrator","auth","sitemap","icon","opengraph-image","error","not-found","global-error","layout","page"]);
 
 export default function AccountPage() {
@@ -104,6 +113,8 @@ export default function AccountPage() {
     setBusy(true); setError(""); setNotice("");
     try {
       if (mode === "signup") {
+        const passwordError = passwordPolicyError(password);
+        if (passwordError) throw new Error(passwordError);
         const cleanUsername = username.trim().toLowerCase();
         if (!/^[a-z0-9][a-z0-9_]{2,29}$/.test(cleanUsername)) throw new Error("Username must be 3–30 characters, start with a letter or number, and use only letters, numbers or underscores.");
         if (reservedUsernames.has(cleanUsername)) throw new Error("This username is reserved. Please choose another username.");
@@ -128,6 +139,15 @@ export default function AccountPage() {
       } else {
         const { data, error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (authError) throw authError;
+        if (data.session) {
+          const adminCheck = await fetch("/api/admin/access", { headers: { Authorization: "Bearer " + data.session.access_token }, cache: "no-store" });
+          const adminResult = await adminCheck.json().catch(() => ({}));
+          if (adminCheck.ok && adminResult.isAdmin) {
+            await supabase.auth.signOut({ scope: "global" });
+            router.replace("/admin/login?notice=admin_login_required");
+            return;
+          }
+        }
         if (data.user) {
           await ensureProfile(data.user.id, String(data.user.user_metadata?.full_name || ""));
           setUser({ id: data.user.id, email: data.user.email });
@@ -232,6 +252,8 @@ export default function AccountPage() {
     event.preventDefault();
     if (!supabase) return;
     setBusy(true); setError(""); setNotice("");
+    const passwordError = passwordPolicyError(newPassword);
+    if (passwordError) { setError(passwordError); setBusy(false); return; }
     const { error: updateError } = await supabase.auth.updateUser({ password: newPassword });
     if (updateError) setError(updateError.message);
     else { setRecovery(false); setNewPassword(""); setNotice("Your password has been updated."); }
@@ -260,7 +282,7 @@ export default function AccountPage() {
           {!supabase ? <div className="account-empty"><h2>Account setup required</h2><p>Supabase public URL and publishable key are not available in this deployment.</p></div> :
           recovery ? <form className="account-form" onSubmit={updatePassword}>
             <span className="account-kicker">SECURITY</span><h2>Choose a new password</h2>
-            <label>New password<input type="password" minLength={8} autoComplete="new-password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} required/></label>
+            <label>New password<input type="password" minLength={12} maxLength={128} autoComplete="new-password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} required/><span className="field-hint">At least 12 characters, including uppercase, lowercase, a number and a special symbol.</span></label>
             <button className="account-primary" disabled={busy}>{busy ? "Updating…" : "Update password"}</button>
           </form> :
           user ? <div className="profile-view">
