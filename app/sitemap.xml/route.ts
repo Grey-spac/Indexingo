@@ -18,7 +18,7 @@ export async function GET(){
    db.from("profiles").select("username,updated_at").eq("is_public",true).not("username","is",null).limit(50000),
    db.from("public_backlink_submissions").select("id,created_at").eq("status","published").order("created_at",{ascending:false}).limit(50000)
   ]);
-  for(const row of profiles.data||[])if(row.username)entries.set(base+"/"+encodeURIComponent(row.username),{lastmod:iso(row.updated_at),freq:"monthly",priority:"0.5"});
+  for(const row of profiles.data||[])if(row.username)entries.set(base+"/"+encodeURIComponent(row.username),{lastmod:iso(row.updated_at),freq:"monthly",priority:"0.5"});\n  for(const row of listings.data||[])if(row.id)entries.set(base+"/backlink-listings?item="+encodeURIComponent(row.id),{lastmod:iso(row.created_at),freq:"monthly",priority:"0.5"});
   if(listings.data?.[0]?.created_at)entries.set(base+"/backlink-listings",{lastmod:iso(listings.data[0].created_at),freq:"weekly",priority:"0.7"});
  }
  const body=Array.from(entries.entries()).map(([loc,v])=>"<url><loc>"+esc(loc)+"</loc>"+(v.lastmod?"<lastmod>"+esc(v.lastmod)+"</lastmod>":"")+"<changefreq>"+v.freq+"</changefreq><priority>"+v.priority+"</priority></url>").join("\n");
