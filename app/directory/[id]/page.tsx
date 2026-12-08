@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
-import "./directory.css";
+import "../directory.css";
 
 export const revalidate = 60;
 type Props = { params: Promise<{ id: string }> };
