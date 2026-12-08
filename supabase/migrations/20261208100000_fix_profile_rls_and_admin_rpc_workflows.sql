@@ -3,21 +3,30 @@
 
 alter table public.profiles enable row level security;
 
-drop policy if exists "Members can read their own profile" on public.profiles;
-create policy "Members can read their own profile"
-  on public.profiles for select to authenticated
-  using ((select auth.uid()) = id);
+-- Keep one authenticated SELECT policy and one authenticated UPDATE policy.
+-- Public anonymous reads are limited to profiles explicitly marked public.
+drop policy if exists "Public can view public profiles" on public.profiles;
+create policy "Public can view public profiles"
+  on public.profiles for select to anon
+  using (is_public = true);
 
-drop policy if exists "Members can create their own profile" on public.profiles;
-create policy "Members can create their own profile"
+drop policy if exists "Users and admins can view profiles" on public.profiles;
+create policy "Users and admins can view profiles"
+  on public.profiles for select to authenticated
+  using (is_public = true or (select auth.uid()) = id or (select public.is_indexingo_admin()));
+
+drop policy if exists "Users can create their own profile" on public.profiles;
+create policy "Users can create their own profile"
   on public.profiles for insert to authenticated
   with check ((select auth.uid()) = id);
 
-drop policy if exists "Members can update their own profile" on public.profiles;
-create policy "Members can update their own profile"
+drop policy if exists "Admins can approve public profiles" on public.profiles;
+drop policy if exists "Users can update their own profile" on public.profiles;
+drop policy if exists "Members and admins can update profiles" on public.profiles;
+create policy "Members and admins can update profiles"
   on public.profiles for update to authenticated
-  using ((select auth.uid()) = id)
-  with check ((select auth.uid()) = id);
+  using ((select auth.uid()) = id or (select public.is_indexingo_admin()))
+  with check ((select auth.uid()) = id or (select public.is_indexingo_admin()));
 
 grant select on public.profiles to authenticated;
 grant insert (id, full_name, username, bio, website, avatar_url, location, is_public, social_links, updated_at)
