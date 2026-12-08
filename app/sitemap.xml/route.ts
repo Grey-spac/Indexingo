@@ -8,7 +8,8 @@ const configuredBase = (process.env.NEXT_PUBLIC_SITE_URL || "https://indexingo.v
 const paths = ["","/about","/services","/workspace","/backlinks","/directory","/public-links","/indexnow","/indexing-guide","/integrations","/faq","/contact","/blog","/privacy","/terms","/site-map","/robots"];
 const esc = (s:string) => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");
 const iso = (s?:string|null) => s ? new Date(s).toISOString() : new Date().toISOString();
-export async function GET(request: Request){\n const requestOrigin = new URL(request.url).origin;\n const base = new URL(request.url).hostname.endsWith(".vercel.app") ? requestOrigin : configuredBase;
+export async function GET(request: Request){
+ const requestOrigin = new URL(request.url).origin;\n const base = new URL(request.url).hostname.endsWith(".vercel.app") ? requestOrigin : configuredBase;
  const entries=new Map<string,{lastmod?:string;freq:string;priority:string}>();
  for(const path of paths)entries.set(base+path,{freq:path===""?"weekly":"monthly",priority:path===""?"1.0":"0.6"});
  for(const post of blogPosts)entries.set(base+"/blog/"+encodeURIComponent(post.slug),{lastmod:iso(post.publishedAt),freq:"monthly",priority:"0.7"});
