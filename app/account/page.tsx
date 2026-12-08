@@ -9,6 +9,7 @@ import "./account.css";
 
 type Profile = { full_name: string; website: string | null; avatar_url: string | null };
 type Mode = "signin" | "signup" | "forgot";
+const reservedUsernames = new Set(["api","account","admin","about","backlinks","backlink-listings","backlink-submit","contact","faq","indexing-guide","indexnow","integrations","privacy","robots","services","site-map","terms","u","workspace","login","signup","settings","help","support","search","create","dashboard","profile","root","administrator"]);
 
 export default function AccountPage() {
   const router = useRouter();
@@ -17,6 +18,7 @@ export default function AccountPage() {
   const [user, setUser] = useState<{ id: string; email?: string } | null>(null);
   const [profile, setProfile] = useState<Profile>({ full_name: "", website: "", avatar_url: "" });
   const [name, setName] = useState("");
+  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -80,14 +82,18 @@ export default function AccountPage() {
     return () => { active = false; };
   }, [supabase, user?.id]);
 
-  async function ensureProfile(userId: string, fullName: string) {
+  async function ensureProfile(userId: string, fullName: string, desiredUsername?: string) {
     if (!supabase) return;
-    const { data: existing } = await supabase.from("profiles").select("id,full_name,website,avatar_url").eq("id", userId).maybeSingle();
+    const { data: existing } = await supabase.from("profiles").select("id,full_name,username,website,avatar_url").eq("id", userId).maybeSingle();
     if (existing) {
+      if (desiredUsername && !existing.username) {
+        const { error: usernameError } = await supabase.from("profiles").update({ username: desiredUsername }).eq("id", userId);
+        if (usernameError) throw usernameError;
+      }
       setProfile({ full_name: existing.full_name || "", website: existing.website || "", avatar_url: existing.avatar_url || "" });
       return;
     }
-    const { data, error: profileError } = await supabase.from("profiles").insert({ id: userId, full_name: fullName || "Indexingo user" }).select("full_name,website,avatar_url").single();
+    const { data, error: profileError } = await supabase.from("profiles").insert({ id: userId, full_name: fullName || "Indexingo user", username: desiredUsername || null }).select("full_name,website,avatar_url").single();
     if (profileError) throw profileError;
     setProfile({ full_name: data.full_name || "", website: data.website || "", avatar_url: data.avatar_url || "" });
   }
@@ -98,10 +104,15 @@ export default function AccountPage() {
     setBusy(true); setError(""); setNotice("");
     try {
       if (mode === "signup") {
-        const { data, error: authError } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { full_name: name.trim() }, emailRedirectTo: window.location.origin + "/auth/callback?next=" + encodeURIComponent("/account?verified=1") } });
+        const cleanUsername = username.trim().toLowerCase();
+        if (!/^[a-z0-9][a-z0-9_]{2,29}$/.test(cleanUsername)) throw new Error("Username must be 3–30 characters, start with a letter or number, and use only letters, numbers or underscores.");
+        if (reservedUsernames.has(cleanUsername)) throw new Error("This username is reserved. Please choose another username.");
+        const { data: existingUsername } = await supabase.from("profiles").select("id").eq("username", cleanUsername).maybeSingle();
+        if (existingUsername) throw new Error("Username already exists. Please choose another username.");
+        const { data, error: authError } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { full_name: name.trim(), username: cleanUsername }, emailRedirectTo: window.location.origin + "/auth/callback?next=" + encodeURIComponent("/account?verified=1") } });
         if (authError) throw authError;
         if (data.user && data.session) {
-          await ensureProfile(data.user.id, name.trim());
+          await ensureProfile(data.user.id, name.trim(), cleanUsername);
           setUser({ id: data.user.id, email: data.user.email });
           setNotice("Your account is ready. Welcome to Indexingo!");
         } else {
@@ -261,6 +272,7 @@ export default function AccountPage() {
               <form className="account-form" onSubmit={submitAuth}>
                 <h2>{mode==="signup"?"Create your account":mode==="forgot"?"Reset your password":"Welcome back"}</h2>
                 {mode==="signup" && <label>Full name<input value={name} onChange={e=>setName(e.target.value)} autoComplete="name" maxLength={80} required/></label>}
+                {mode==="signup" && <label>Username <span className="field-hint">This becomes your public profile URL: /username</span><input value={username} onChange={e=>setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g,""))} autoComplete="username" minLength={3} maxLength={30} placeholder="your_username" required/></label>}
                 <label>Email address<input type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" required/></label>
                 {mode!=="forgot" && <label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} minLength={8} autoComplete={mode==="signup"?"new-password":"current-password"} required/></label>}
                 {mode==="signin" && <button type="button" className="forgot-link" onClick={()=>{setMode("forgot");setError("");setNotice("");}}>Forgot password?</button>}
