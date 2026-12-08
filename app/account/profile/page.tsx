@@ -23,7 +23,7 @@ const emptyPrivate: PrivateDetails = {
   postal_code: "", country: "",
 };
 const networks = ["linkedin", "instagram", "facebook", "x", "youtube", "github", "tiktok", "pinterest", "threads", "telegram", "whatsapp", "medium", "behance", "dribbble"] as const;
-const reservedUsernames = new Set(["api","account","admin","about","backlinks","backlink-listings","backlink-submit","contact","faq","indexing-guide","indexnow","integrations","privacy","robots","services","site-map","terms","u","workspace","login","signup","settings","help","support","search","create","dashboard","profile","root","administrator","favicon.ico","sitemap.xml","robots.txt"]);
+const reservedUsernames = new Set(["api","account","admin","about","backlinks","backlink-listings","backlink-submit","contact","faq","indexing-guide","indexnow","integrations","privacy","robots","services","site-map","terms","u","workspace","login","signup","settings","help","support","search","create","dashboard","profile","root","administrator","favicon.ico","sitemap.xml","robots.txt","auth","sitemap","icon","opengraph-image","error","not-found","global-error","layout","page"]);
 
 async function compressProfileImage(file: File): Promise<Blob> {
   if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Use a JPG, PNG or WebP image.");

@@ -9,7 +9,7 @@ import "./account.css";
 
 type Profile = { full_name: string; username: string | null; website: string | null; avatar_url: string | null; is_public: boolean };
 type Mode = "signin" | "signup" | "forgot";
-const reservedUsernames = new Set(["api","account","admin","about","backlinks","backlink-listings","backlink-submit","contact","faq","indexing-guide","indexnow","integrations","privacy","robots","services","site-map","terms","u","workspace","login","signup","settings","help","support","search","create","dashboard","profile","root","administrator"]);
+const reservedUsernames = new Set(["api","account","admin","about","backlinks","backlink-listings","backlink-submit","contact","faq","indexing-guide","indexnow","integrations","privacy","robots","services","site-map","terms","u","workspace","login","signup","settings","help","support","search","create","dashboard","profile","root","administrator","auth","sitemap","icon","opengraph-image","error","not-found","global-error","layout","page"]);
 
 export default function AccountPage() {
   const router = useRouter();
