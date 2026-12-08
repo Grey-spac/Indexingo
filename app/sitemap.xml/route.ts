@@ -5,7 +5,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 300;
 const base = (process.env.NEXT_PUBLIC_SITE_URL || "https://indexingo.vercel.app").replace(/\/$/, "");
-const paths = ["","/about","/services","/workspace","/backlinks","/backlink-listings","/backlink-submit","/indexnow","/indexing-guide","/integrations","/faq","/contact","/blog","/privacy","/terms","/site-map","/robots"];
+const paths = ["","/about","/services","/workspace","/backlinks","/backlink-listings","/indexnow","/indexing-guide","/integrations","/faq","/contact","/blog","/privacy","/terms","/site-map","/robots"];
 const esc = (s:string) => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");
 const iso = (s?:string|null) => s ? new Date(s).toISOString() : new Date().toISOString();
 export async function GET(){
@@ -16,7 +16,7 @@ export async function GET(){
  if(url&&key){const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
   const [profiles,listings]=await Promise.all([
    db.from("profiles").select("username,updated_at").eq("is_public",true).not("username","is",null).limit(50000),
-   db.from("public_backlink_submissions").select("id,created_at").eq("status","published").order("created_at",{ascending:false}).limit(50000)
+   db.from("public_backlink_submissions").select("created_at").eq("status","published").order("created_at",{ascending:false}).limit(1)
   ]);
   for(const row of profiles.data||[])if(row.username)entries.set(base+"/"+encodeURIComponent(row.username),{lastmod:iso(row.updated_at),freq:"monthly",priority:"0.5"});
   for(const row of listings.data||[])if(row.id)entries.set(base+"/backlink-listings/"+encodeURIComponent(row.id),{lastmod:iso(row.created_at),freq:"monthly",priority:"0.5"});
