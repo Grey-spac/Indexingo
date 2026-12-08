@@ -107,39 +107,57 @@ export default function Home() {
     setRows([]);
     setProgress(0);
     setMessage("Starting technical checks…");
-    const output: Audit[] = [];
+    const output: Audit[] = new Array(list.length);
+    let nextIndex = 0;
+    let completed = 0;
+    const concurrency = Math.min(4, list.length);
 
-    for (let i = 0; i < list.length; i++) {
+    const checkOne = async (index: number): Promise<Audit> => {
+      const url = list[index];
       try {
         const response = await fetch("/api/audit", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ url: list[i], targetUrl: targetUrl.trim() }),
+          body: JSON.stringify({ url, targetUrl: targetUrl.trim() }),
         });
-        const data = await response.json();
+        const data = await response.json().catch(() => ({}));
         let row: Audit = response.ok
           ? data
-          : { requestedUrl: list[i], error: data.error || "Audit failed", indexStatus: "Technical check failed" };
+          : { requestedUrl: url, error: data.error || "Audit failed", indexStatus: "Technical check failed" };
         if (response.ok && gscConnected) {
-          try { row = { ...row, ...await inspectWithGoogle(list[i]) }; }
+          try { row = { ...row, ...await inspectWithGoogle(url) }; }
           catch { row.indexStatus = "Google inspection unavailable"; }
         } else if (response.ok) {
           row.indexStatus = "Not checked — connect Search Console";
         }
-        output.push(row);
+        return row;
       } catch (error) {
-        output.push({
-          requestedUrl: list[i],
+        return {
+          requestedUrl: url,
           error: error instanceof Error ? error.message : "Request failed",
           indexStatus: "Technical check failed",
-        });
+        };
       }
-      setRows([...output]);
-      setProgress(Math.round(((i + 1) / list.length) * 100));
-      setMessage(`Checking URL ${i + 1} of ${list.length}…`);
+    };
+
+    const worker = async () => {
+      while (true) {
+        const index = nextIndex++;
+        if (index >= list.length) return;
+        output[index] = await checkOne(index);
+        completed += 1;
+        setRows(output.filter(Boolean));
+        setProgress(Math.round((completed / list.length) * 100));
+        setMessage(`Checked ${completed} of ${list.length} URL(s)…`);
+      }
+    };
+
+    try {
+      await Promise.all(Array.from({ length: concurrency }, () => worker()));
+    } finally {
+      setBusy(false);
     }
 
-    setBusy(false);
     setMessage(
       `Technical audit complete for ${list.length} URL(s). Important: Indexingo checks technical signals only; it does not submit URLs to Google or guarantee indexing.`
     );
