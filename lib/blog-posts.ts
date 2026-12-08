@@ -1,4 +1,4 @@
-export type BlogPost = { slug: string; category: string; title: string; excerpt: string; publishedAt: string; readTime: string; sections: { heading: string; paragraphs: string[]; bullets?: string[] }[] };
+export type BlogPost = { slug: string; category: string; title: string; excerpt: string; publishedAt: string; readTime: string; sections: { heading: string; paragraphs?: string[]; bullets?: string[] }[] };
 export const blogPosts: BlogPost[] = [
 {slug:"technical-seo-checklist-for-indexing",category:"Technical SEO",title:"A practical technical SEO checklist before requesting indexing",excerpt:"Check crawl access, response codes, canonicals and page quality before spending time on indexing requests.",publishedAt:"2026-12-08",readTime:"6 min read",sections:[
 {heading:"Start with crawl access",paragraphs:["Confirm that the page can be fetched by search crawlers. Review the site's robots.txt rules and check that the page does not contain an unintended noindex directive.","Robots.txt controls crawling, while noindex is a separate indexing directive. Do not use robots.txt as a way to hide a page from search results."]},
