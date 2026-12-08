@@ -13,6 +13,8 @@ export default function AccountSecurityPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
 
   async function updatePassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -43,8 +45,8 @@ export default function AccountSecurityPage() {
     <section className="account-intro"><span className="account-kicker">ACCOUNT SECURITY</span><h1>Protect your <em>account.</em></h1><p>Update your password and manage active sign-in sessions.</p></section>
     <section className="account-panel"><form className="account-form" onSubmit={updatePassword}>
       <h2>Change password</h2>
-      <label>New password<input type="password" autoComplete="new-password" minLength={10} value={password} onChange={e=>setPassword(e.target.value)} required/></label>
-      <label>Confirm new password<input type="password" autoComplete="new-password" minLength={10} value={confirm} onChange={e=>setConfirm(e.target.value)} required/></label>
+      <label>New password<div className="account-password-field"><input type={showPassword ? "text" : "password"} autoComplete="new-password" minLength={10} value={password} onChange={e=>setPassword(e.target.value)} required/><button type="button" className="password-visibility-toggle" onClick={()=>setShowPassword(value=>!value)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? "Hide" : "Show"}</button></div></label>
+      <label>Confirm new password<div className="account-password-field"><input type={showConfirm ? "text" : "password"} autoComplete="new-password" minLength={10} value={confirm} onChange={e=>setConfirm(e.target.value)} required/><button type="button" className="password-visibility-toggle" onClick={()=>setShowConfirm(value=>!value)} aria-label={showConfirm ? "Hide password" : "Show password"}>{showConfirm ? "Hide" : "Show"}</button></div></label>
       <button className="account-primary" disabled={busy}>{busy ? "Updating…" : "Update password"}</button>
     </form>
     {message && <p className="account-message success" role="status">{message}</p>}
