@@ -31,7 +31,7 @@ function cleanRichHtml(value: unknown) {
   const withoutActiveContent = value
     .replace(/<\s*(script|style|iframe|object|embed|form|input|button|meta|link)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, "")
     .replace(/<\s*(script|style|iframe|object|embed|form|input|button|meta|link)\b[^>]*\/?\s*>/gi, "");
-  const allowed = new Set(["p","br","strong","b","em","i","u","h1","h2","h3","h4","h5","h6","ul","ol","li","blockquote","pre","code","a","hr","div","span"]);
+  const allowed = new Set(["p","br","strong","b","em","i","u","s","del","mark","sup","sub","h1","h2","h3","h4","h5","h6","ul","ol","li","blockquote","pre","code","a","hr","div","span","table","thead","tbody","tfoot","tr","th","td","caption","img"]);
   return withoutActiveContent.replace(/<\/?([a-z0-9-]+)\b([^>]*)>/gi, (whole, rawTag: string, rawAttrs: string) => {
     const tag = String(rawTag).toLowerCase();
     if (!allowed.has(tag)) return "";
@@ -55,6 +55,21 @@ function cleanRichHtml(value: unknown) {
         if (allowedValue) safe.push(name + ":" + val);
       }
       if (safe.length) style = ' style="' + safe.join(";") + '"';
+    }
+    if (tag === "img") {
+      const srcMatch = String(rawAttrs).match(/\bsrc\s*=\s*(["'])(.*?)\1/i);
+      const altMatch = String(rawAttrs).match(/\balt\s*=\s*(["'])(.*?)\1/i);
+      const titleMatch = String(rawAttrs).match(/\btitle\s*=\s*(["'])(.*?)\1/i);
+      const src = srcMatch?.[2]?.trim() || "";
+      try {
+        const imageUrl = new URL(src);
+        if (!["http:", "https:"].includes(imageUrl.protocol) || imageUrl.username || imageUrl.password ||
+            ["localhost", "127.0.0.1", "::1"].includes(imageUrl.hostname) || imageUrl.hostname.endsWith(".local")) return "";
+        const safeSrc = imageUrl.toString().replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+        const safeAlt = (altMatch?.[2] || "").slice(0, 300).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+        const safeTitle = (titleMatch?.[2] || "").slice(0, 200).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+        return '<img src="' + safeSrc + '" alt="' + safeAlt + '"' + (safeTitle ? ' title="' + safeTitle + '"' : "") + ' loading="lazy" decoding="async" referrerpolicy="no-referrer">';
+      } catch { return ""; }
     }
     if (tag !== "a") return "<" + tag + style + ">";
     const hrefMatch = String(rawAttrs).match(/\bhref\s*=\s*(["'])(.*?)\1/i);
