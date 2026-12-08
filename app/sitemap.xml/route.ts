@@ -26,10 +26,10 @@ export async function GET(request: Request){
  }
  const body=Array.from(entries.entries()).map(([loc,v])=>"<url><loc>"+esc(loc)+"</loc>"+(v.lastmod?"<lastmod>"+esc(v.lastmod)+"</lastmod>":"")+"<changefreq>"+v.freq+"</changefreq><priority>"+v.priority+"</priority></url>").join("
 ");
- const output="<?xml version=\"1.0\" encoding=\"UTF-8\"?>
-<?xml-stylesheet type=\"text/xsl\" href=\"/sitemap.xsl?v=20261208\"?>
-<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">
-"+body+"
-</urlset>";
+ const output=`<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="/sitemap.xsl?v=20261208"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${body}
+</urlset>`
  return new NextResponse(output,{headers:{"Content-Type":"application/xml; charset=utf-8","Cache-Control":"public, max-age=0, s-maxage=300, stale-while-revalidate=600"}});
 }
