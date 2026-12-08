@@ -5,6 +5,7 @@ import Link from "next/link";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { BACKLINK_GROUPS, BACKLINK_SUBMISSION_TYPES, countWords, getBacklinkFormConfig } from "@/lib/backlink-types";
 import "./submit.css";
+import "./editor-stability.css";
 
 type SubmissionFields = Record<string, string>;
 type UploadedFile = { path: string; name: string; size: number; mime: string };
