@@ -236,6 +236,11 @@ export default function BacklinkSubmitPage() {
 
   function validateFields() {
     for (const field of formConfig.fields) {
+      if (field.key === "username" && /profile|account/i.test(selectedType.label)) {
+        const handle = (fields.username || "").trim().replace(/^@+/, "").toLowerCase();
+        if (!handle) return "Username is required.";
+        if (!/^[a-z0-9][a-z0-9._-]{1,29}$/.test(handle)) return "Username must be 2–30 characters and use letters, numbers, dots, underscores or hyphens.";
+      }
       const value = (fields[field.key] || "").trim();
       if (field.required && !value) return field.label + " is required.";
       if (field.type === "url" && value) {
@@ -311,7 +316,7 @@ export default function BacklinkSubmitPage() {
           backlinkType: typeId,
           content,
           contentCss: customCss,
-          submissionData: fields,
+          submissionData: /profile|account/i.test(selectedType.label) ? { ...fields, username: (fields.username || "").trim().replace(/^@+/, "").toLowerCase() } : fields,
           attachment: uploaded,
           externalMediaUrl,
           privacyConsent: true
@@ -350,7 +355,7 @@ export default function BacklinkSubmitPage() {
     <main className="backlink-submit-page">
       <div className="backlink-submit-wrap">
         <span className="submit-eyebrow">INDEXINGO · COMMUNITY SUBMISSION</span>
-        <h1>Create a backlink <em>submission</em></h1>
+        <h1>Submit a backlink <em>for review</em></h1>
         <p>Choose the platform type. Indexingo opens the relevant details, content editor and file requirements for that submission.</p>
 
         {!token ? (
@@ -418,7 +423,7 @@ export default function BacklinkSubmitPage() {
                 <div className="submit-section-heading"><span>03</span><div><strong>ATTACHMENT</strong><small>Small files only to keep hosting and storage usage low</small></div></div>
                 <label>UPLOAD {formConfig.fileLabel.toUpperCase()} {formConfig.fileRequired && <b className="submit-required">*</b>}
                   <small>Maximum {Math.round(formConfig.maxFileBytes / 1024)} KB. Images are resized and compressed to WebP before upload.</small>
-                  <input ref={fileInputRef} type="file" accept={formConfig.fileAccept} onChange={event => setAttachment(event.target.files?.[0] || null)} />
+                  <div className="submit-file-control"><input ref={fileInputRef} className="submit-native-file-input" id="backlink-attachment" type="file" accept={formConfig.fileAccept} onChange={event => setAttachment(event.target.files?.[0] || null)} /><label className="submit-file-picker" htmlFor="backlink-attachment"><span className="submit-file-trigger">Choose file</span><span className="submit-file-name">{attachment?.name || "No file selected"}</span></label><span className="submit-file-hint">Accepted formats: {formConfig.fileAccept.split(",").map(x => x.trim().replace(/^\./, "").toUpperCase()).filter(Boolean).slice(0,5).join(", ")}</span></div>
                 </label>
                 {attachment && <p className="submit-file-meta"><strong>{attachment.name}</strong><span>{(attachment.size / 1024).toFixed(1)} KB · selected</span></p>}
                 <label>OR PUBLIC FILE / MEDIA URL <small>Use an already-hosted public URL to avoid uploading a file</small>
