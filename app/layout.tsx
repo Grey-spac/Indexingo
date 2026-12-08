@@ -8,7 +8,7 @@ import AnalyticsConsent from "@/components/analytics-consent";
 import StructuredData from "@/components/structured-data";
 
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://indexingo.vercel.app").replace(/\/$/, "");
-const indexingoIcon = "/indexingo-icon.svg?v=4";
+const indexingoIcon = "/I.webp?v=1";
 const configuredGtmId = process.env.NEXT_PUBLIC_GTM_ID?.trim();
 const gtmId = configuredGtmId && /^GTM-[A-Z0-9]+$/.test(configuredGtmId) ? configuredGtmId : undefined;
 const ga4Id = process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID;
@@ -26,8 +26,8 @@ export const metadata: Metadata = {
     other: { "msvalidate.01": "6888DA30575A978CAE3E05EFC8501778" },
   },
   icons: {
-    icon: [{ url: indexingoIcon, type: "image/svg+xml", sizes: "any" }],
-    shortcut: [{ url: indexingoIcon, type: "image/svg+xml" }],
+    icon: [{ url: indexingoIcon, type: "image/webp", sizes: "any" }],
+    shortcut: [{ url: indexingoIcon, type: "image/webp" }],
     apple: [{ url: indexingoIcon }],
   },
   openGraph: {
