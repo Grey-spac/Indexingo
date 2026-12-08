@@ -131,9 +131,18 @@ export function BacklinkSubmitForm({ embedded = false }: { embedded?: boolean })
   }
 
   function runFormat(command: string, value?: string) {
-    editorRef.current?.focus();
+    const editor = editorRef.current;
+    if (!editor) return;
+    editor.focus();
+    const selection = window.getSelection();
+    if (selectionRangeRef.current) {
+      selection?.removeAllRanges();
+      selection?.addRange(selectionRangeRef.current);
+    }
     document.execCommand(command, false, value);
-    setContent(editorRef.current?.innerHTML || "");
+    const updatedSelection = window.getSelection();
+    if (updatedSelection?.rangeCount) selectionRangeRef.current = updatedSelection.getRangeAt(0).cloneRange();
+    setContent(editor.innerHTML);
   }
 
   function updateCombinedHtml(value: string) {
@@ -435,7 +444,7 @@ export function BacklinkSubmitForm({ embedded = false }: { embedded?: boolean })
             <section className="submit-editor">
               <div className="submit-section-heading"><span>04</span><div><strong>CONTENT STUDIO</strong><small>Write, format, paste HTML and add custom CSS</small></div></div>
               <div className="submit-editor-heading"><strong>{selectedType.contentLabel.toUpperCase()}</strong><span>{words.toLocaleString()} / {selectedType.maxWords.toLocaleString()} words · {characters.toLocaleString()} characters · {readingMinutes} min read</span></div>
-              <div className="submit-editor-toolbar" onMouseDown={event => { if ((event.target as HTMLElement).closest("button")) event.preventDefault(); }}>
+              <div className="submit-editor-toolbar" onMouseDown={event => { const selection = window.getSelection(); if (selection?.rangeCount && editorRef.current?.contains(selection.anchorNode)) selectionRangeRef.current = selection.getRangeAt(0).cloneRange(); if ((event.target as HTMLElement).closest("button")) event.preventDefault(); }}>
                 <button type="button" title="Undo" onClick={() => runFormat("undo")}>↶</button>
                 <button type="button" title="Redo" onClick={() => runFormat("redo")}>↷</button>
                 <button type="button" title="Bold" onClick={() => runFormat("bold")}><b>B</b></button>
