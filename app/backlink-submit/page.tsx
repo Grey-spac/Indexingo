@@ -435,7 +435,7 @@ export default function BacklinkSubmitPage() {
             <section className="submit-editor">
               <div className="submit-section-heading"><span>04</span><div><strong>CONTENT STUDIO</strong><small>Write, format, paste HTML and add custom CSS</small></div></div>
               <div className="submit-editor-heading"><strong>{selectedType.contentLabel.toUpperCase()}</strong><span>{words.toLocaleString()} / {selectedType.maxWords.toLocaleString()} words · {characters.toLocaleString()} characters · {readingMinutes} min read</span></div>
-              <div className="submit-editor-toolbar">
+              <div className="submit-editor-toolbar" onMouseDown={event => { if ((event.target as HTMLElement).closest("button")) event.preventDefault(); }}>
                 <button type="button" title="Undo" onClick={() => runFormat("undo")}>↶</button>
                 <button type="button" title="Redo" onClick={() => runFormat("redo")}>↷</button>
                 <button type="button" title="Bold" onClick={() => runFormat("bold")}><b>B</b></button>
