@@ -181,8 +181,14 @@ export async function POST(request: NextRequest) {
     const submission_data: Record<string, string> = {};
     for (const field of formConfig.fields) {
       const raw = rawFields[field.key];
-      const value = typeof raw === "string" ? raw.trim().slice(0, field.type === "textarea" ? 2000 : 500) : "";
+      let value = typeof raw === "string" ? raw.trim().slice(0, field.type === "textarea" ? 2000 : 500) : "";
       if (field.required && !value) return NextResponse.json({ error: field.label + " is required." }, { status: 400 });
+      if (field.key === "username" && /profile|account/i.test(backlinkType.label)) {
+        value = value.replace(/^@+/, "").toLowerCase();
+        if (!/^[a-z0-9][a-z0-9._-]{1,29}$/.test(value)) {
+          return NextResponse.json({ error: "Username must be 2–30 characters and use letters, numbers, dots, underscores or hyphens." }, { status: 400 });
+        }
+      }
       if (field.type === "url" && value) {
         try {
           const parsed = new URL(value);
