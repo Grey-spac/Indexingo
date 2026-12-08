@@ -1,145 +1,334 @@
-.account-page{min-height:100vh;padding:20px 0 48px;background:radial-gradient(ellipse at 12% 3%,#fff 0,transparent 34%),radial-gradient(ellipse at 88% 18%,rgba(112,218,231,.2),transparent 32%),linear-gradient(145deg,#f5f7ff,#e9effb 60%,#f4fbff);color:#1b2541}
-.account-wrap{width:min(1240px,calc(100% - 48px));margin:0 auto}
-.account-intro{padding:76px 5% 42px;max-width:760px}
-.account-kicker{font-size:9px;letter-spacing:2px;font-weight:850;color:#65718f}
-.account-intro h1{font:650 clamp(40px,6vw,66px)/1.03 'Space Grotesk',ui-sans-serif,system-ui;letter-spacing:-3px;margin:18px 0}
-.account-intro h1 em{font-style:normal;background:linear-gradient(90deg,#4d5de8,#239dbb);-webkit-background-clip:text;background-clip:text;color:transparent}
-.account-intro p{max-width:570px;color:#687590;font-size:14px;line-height:1.85}
-.account-panel{border:1px solid rgba(255,255,255,.9);border-radius:28px;padding:clamp(22px,4vw,42px);background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(236,242,255,.72));box-shadow:0 24px 70px rgba(47,63,127,.12),inset 0 1px 0 #fff;backdrop-filter:blur(24px) saturate(160%)}
-.auth-layout{display:grid;grid-template-columns:1fr minmax(320px,.85fr);gap:48px;align-items:center}
-.auth-aside h2{max-width:480px;font:650 clamp(25px,3vw,38px)/1.15 'Space Grotesk',ui-sans-serif,system-ui;letter-spacing:-1.3px;margin:17px 0;color:#202b50}
-.auth-aside ul{list-style:none;padding:0;margin:26px 0;display:grid;gap:13px}
-.auth-aside li{font-size:12px;color:#65728b}
-.auth-aside li:before{content:"✓";display:inline-grid;place-items:center;width:21px;height:21px;border-radius:7px;background:#e4f6f0;color:#26835e;margin-right:10px;font-weight:800}
-.auth-note{max-width:430px;padding:15px;border:1px solid rgba(96,117,171,.14);border-radius:14px;background:rgba(230,237,251,.64);font-size:10px;line-height:1.7;color:#6e7891}
-.auth-box{padding:25px;border:1px solid rgba(255,255,255,.94);border-radius:22px;background:rgba(255,255,255,.66);box-shadow:0 18px 48px rgba(45,62,131,.1),inset 0 1px 0 #fff}
-.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;background:rgba(226,233,249,.7);border-radius:13px;margin-bottom:23px}
-.auth-tabs button{border:0;background:transparent;color:#75809a;border-radius:10px;padding:11px;font-size:11px;font-weight:750;cursor:pointer}
-.auth-tabs button.active{background:linear-gradient(145deg,#fff,#edf1ff);color:#3544bd;box-shadow:0 5px 15px rgba(55,70,150,.1)}
-.account-form{display:grid;gap:15px}
-.account-form h2{font:650 23px 'Space Grotesk',ui-sans-serif,system-ui;color:#202b50;margin:0 0 5px}
-.account-form label{display:grid;gap:7px;font-size:10px;font-weight:750;color:#687590}
-.account-form input{width:100%;min-height:45px;padding:12px 13px;border:1px solid rgba(102,121,177,.2);border-radius:11px;background:rgba(255,255,255,.86);color:#202b50;font:12px ui-sans-serif,system-ui;outline:none}
-.account-form input:focus{border-color:#6877ee;box-shadow:0 0 0 4px rgba(92,108,230,.12)}
-.account-form input[readonly]{opacity:.72}
-.field-hint{font-size:9px;font-weight:500;color:#8b94a8}
-.account-primary{min-height:47px;border:1px solid rgba(255,255,255,.65);border-radius:12px;background:linear-gradient(120deg,#6374f2,#4e55d9 52%,#278db6);color:white;font-size:11px;font-weight:800;box-shadow:0 10px 22px rgba(74,84,210,.22),inset 0 1px 0 rgba(255,255,255,.5);cursor:pointer;transition:transform .2s,box-shadow .2s}
-.account-primary:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 28px rgba(74,84,210,.3)}
-.account-primary:disabled,.account-logout:disabled{opacity:.55;cursor:wait}
-.forgot-link,.back-link{justify-self:end;border:0;background:none;color:#5969d9;font-size:10px;font-weight:750;cursor:pointer}
-.back-link{margin-top:15px}
-.auth-terms{font-size:9px;line-height:1.7;color:#8a94a8;margin:16px 0 0}
-.auth-terms a,.account-shortcuts a{color:#4e5ed4;text-decoration:none;font-weight:750}
-.profile-heading{display:flex;align-items:center;gap:16px;padding-bottom:25px;border-bottom:1px solid rgba(100,117,170,.16);margin-bottom:25px}
-.avatar-mark{width:58px;height:58px;flex:0 0 58px;display:grid;place-items:center;border-radius:19px;background:linear-gradient(145deg,#fff,#dce5ff);color:#4c5de0;font:800 25px 'Space Grotesk';box-shadow:0 9px 20px rgba(70,85,175,.14),inset 0 1px 0 #fff}
-.profile-heading h2{font:650 24px 'Space Grotesk';margin:5px 0;color:#202b50}
-.profile-heading p{margin:0;color:#77829b;font-size:11px}
-.account-logout{margin-left:auto;border:1px solid rgba(103,119,172,.18);border-radius:10px;padding:10px 13px;background:rgba(255,255,255,.8);color:#4b5680;font-size:10px;font-weight:750;cursor:pointer}
-.profile-form{max-width:650px;grid-template-columns:1fr 1fr;gap:17px}
-.profile-form h2,.profile-form button{grid-column:1/-1}
-.account-shortcuts{display:flex;flex-wrap:wrap;gap:22px;margin-top:27px;padding-top:18px;border-top:1px solid rgba(100,117,170,.16);font-size:10px}
-.account-message{padding:12px 14px;border-radius:12px;font-size:11px;line-height:1.6;margin:18px 0 0}
-.account-message.error{background:rgba(191,75,75,.09);color:#a23d3d}
-.account-message.success{background:rgba(41,145,100,.1);color:#27734f}
-.account-empty h2{font:650 24px 'Space Grotesk';margin:0 0 8px}
-.account-empty p{font-size:12px;color:#748099}
-@media(max-width:760px){.account-wrap{width:calc(100% - 26px)}.account-intro{padding:52px 5% 30px}.auth-layout{grid-template-columns:1fr;gap:25px}.auth-aside h2{font-size:27px}.profile-form{grid-template-columns:1fr}.profile-heading{flex-wrap:wrap}.account-logout{margin-left:0}.account-panel{padding:20px}.auth-box{padding:19px}}
-@media(prefers-reduced-motion:reduce){.account-page *{transition:none!important}}
-.account-page .site-footer{margin-top:42px}
-.account-page .site-header{border-radius:23px}
-.account-page:has(.theme-dark){background:#090a0c}
+"use client";
 
+import { FormEvent, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
+import "./account.css";
 
-/* Theme-aware account and authentication panel */
-body.theme-dark .account-page{background:radial-gradient(ellipse at 12% 3%,rgba(76,89,115,.2),transparent 34%),radial-gradient(ellipse at 88% 18%,rgba(38,93,104,.16),transparent 32%),linear-gradient(145deg,#10141a,#171c25 60%,#101820)!important;color:#eef2f8!important}
-body.theme-dark .account-intro h1,body.theme-dark .auth-aside h2,body.theme-dark .account-form h2,body.theme-dark .profile-heading h2{color:#eef2f8!important}
-body.theme-dark .account-intro p,body.theme-dark .auth-aside li,body.theme-dark .auth-note,body.theme-dark .account-form label,body.theme-dark .auth-terms,body.theme-dark .profile-heading p{color:#aab5c4!important}
-body.theme-dark .account-panel{background:linear-gradient(145deg,rgba(37,43,53,.94),rgba(23,29,38,.92))!important;border-color:rgba(255,255,255,.12)!important;box-shadow:0 24px 70px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.06)!important}
-body.theme-dark .auth-box{background:rgba(17,22,30,.78)!important;border-color:rgba(255,255,255,.12)!important;box-shadow:0 18px 48px rgba(0,0,0,.24)!important}
-body.theme-dark .auth-tabs{background:rgba(255,255,255,.06)!important}
-body.theme-dark .auth-tabs button{color:#b1bbca!important}
-body.theme-dark .auth-tabs button.active{background:linear-gradient(145deg,#343d50,#252d3b)!important;color:#e6eaff!important;box-shadow:0 5px 15px rgba(0,0,0,.22)!important}
-body.theme-dark .account-form input{background:rgba(9,13,19,.76)!important;border-color:rgba(210,220,235,.18)!important;color:#eef2f8!important}
-body.theme-dark .account-form input::placeholder{color:#7f8b9d!important}
-body.theme-dark .auth-note{background:rgba(255,255,255,.045)!important;border-color:rgba(255,255,255,.1)!important}
-body.theme-dark .account-logout{background:rgba(255,255,255,.07)!important;color:#e0e7f1!important;border-color:rgba(255,255,255,.15)!important}
-body.theme-dark .profile-heading,body.theme-dark .account-shortcuts{border-color:rgba(255,255,255,.12)!important}
-body.theme-dark .account-empty p{color:#aab5c4!important}
-body.theme-dark .account-message.success{background:rgba(41,145,100,.15)!important;color:#8fe0b7!important}
-body.theme-dark .account-message.error{background:rgba(191,75,75,.15)!important;color:#ffaaaa!important}
-
-
-/* Responsive form polish and consistent control alignment */
-.account-page,.account-page *{box-sizing:border-box}
-.account-page .site-header{width:100%;max-width:100%}
-.account-form input,.account-form button,.account-form label{min-width:0}
-.account-form input{min-height:48px;font-size:16px}
-.account-form button:focus-visible,.auth-tabs button:focus-visible,.forgot-link:focus-visible,.back-link:focus-visible,.account-logout:focus-visible{outline:3px solid #6575f4;outline-offset:3px}
-.auth-tabs button,.account-primary,.account-logout{min-height:44px}
-.auth-box{min-width:0}
-@media(max-width:480px){
- .account-intro h1{font-size:clamp(36px,11vw,48px);letter-spacing:-1.8px}
- .account-intro p{font-size:13px}
- .auth-aside h2{font-size:24px}
- .auth-box{padding:16px;border-radius:18px}
- .profile-heading{align-items:flex-start}
- .profile-heading>div:nth-child(2){min-width:0;flex:1}
- .account-logout{width:100%;margin:4px 0 0}
- .account-shortcuts{gap:12px}
-}
-@media(prefers-reduced-motion:reduce){
- .account-page *{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+type Profile = { full_name: string; username: string | null; website: string | null; avatar_url: string | null; is_public: boolean };
+type Mode = "signin" | "signup" | "forgot";
+function passwordPolicyError(value: string) {
+  if (value.length < 12 || value.length > 128) return "Use a password between 12 and 128 characters.";
+  if (!/[A-Z]/.test(value)) return "Add at least one capital letter (A–Z).";
+  if (!/[a-z]/.test(value)) return "Add at least one small letter (a–z).";
+  if (!/[0-9]/.test(value)) return "Add at least one number (0–9).";
+  if (!/[^A-Za-z0-9]/.test(value)) return "Add at least one special symbol.";
+  return "";
 }
 
-/* Google sign-in action */
-.account-google-button{display:flex;width:100%;min-height:46px;align-items:center;justify-content:center;margin-top:12px;border:1px solid rgba(100,116,170,.24);border-radius:12px;background:rgba(255,255,255,.82);color:#263452;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
-.account-google-button:hover{background:#fff;box-shadow:0 8px 22px rgba(50,70,130,.1)}
-.account-google-button:disabled{opacity:.6;cursor:wait}
-body.theme-dark .account-google-button{background:#222b39;color:#eaf0fb;border-color:#3a475b}
+const reservedUsernames = new Set(["api","account","admin","about","backlinks","backlink-listings","backlink-submit","contact","faq","indexing-guide","indexnow","integrations","privacy","robots","services","site-map","terms","u","workspace","login","signup","settings","help","support","search","create","dashboard","profile","root","administrator","auth","sitemap","icon","opengraph-image","error","not-found","global-error","layout","page"]);
 
-/* Extended profile editor */
-.account-form textarea{width:100%;min-height:120px;padding:12px 13px;border:1px solid rgba(102,121,177,.2);border-radius:11px;background:rgba(255,255,255,.86);color:#202b50;font:14px/1.6 ui-sans-serif,system-ui;resize:vertical;outline:none}
-.account-form textarea:focus{border-color:#6877ee;box-shadow:0 0 0 4px rgba(92,108,230,.12)}
-.profile-socials{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.profile-socials h2{grid-column:1/-1}
-.profile-privacy{grid-column:1/-1;padding:16px;border:1px solid rgba(80,110,180,.2);border-radius:14px;background:rgba(232,239,255,.48)}
-.privacy-toggle{display:flex!important;grid-template-columns:auto 1fr!important;align-items:flex-start;gap:12px!important}
-.privacy-toggle input{width:18px;height:18px;min-height:18px;margin-top:2px;accent-color:#5868dc}
-.privacy-toggle span{display:grid;gap:5px}
-.privacy-toggle strong{font-size:12px;color:#35415f}
-.privacy-toggle small{font-size:10px;line-height:1.6;font-weight:500;color:#77829b}
-body.theme-dark .account-form textarea{background:rgba(9,13,19,.76);border-color:rgba(210,220,235,.18);color:#eef2f8}
-body.theme-dark .profile-privacy{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12)}
-body.theme-dark .privacy-toggle strong,body.theme-dark .privacy-toggle small{color:#c3cddd}
-@media(max-width:760px){.profile-socials{grid-template-columns:1fr}}
+export default function AccountPage() {
+  const router = useRouter();
+  const supabase = useMemo(() => getSupabaseBrowserClient(), []);
+  const [mode, setMode] = useState<Mode>("signin");
+  const [user, setUser] = useState<{ id: string; email?: string } | null>(null);
+  const [profile, setProfile] = useState<Profile>({ full_name: "", username: null, website: "", avatar_url: "", is_public: false });
+  const [name, setName] = useState("");
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [recovery, setRecovery] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [profileLinkCopied, setProfileLinkCopied] = useState(false);
+  const [error, setError] = useState("");
+  const [verificationPending, setVerificationPending] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
 
-.profile-avatar-preview{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:12px;border:1px solid rgba(100,120,190,.18);border-radius:14px}
-.profile-avatar-preview img{width:88px;height:88px;object-fit:cover;border-radius:50%;border:2px solid rgba(100,120,190,.22)}
-.profile-avatar-preview button{border:1px solid rgba(180,70,80,.25);border-radius:9px;padding:8px 12px;background:transparent;color:#b34b59;cursor:pointer}
-body.theme-dark .profile-avatar-preview{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.03)}
-body.theme-dark .profile-avatar-preview button{color:#ff9aa5;border-color:rgba(255,140,150,.3)}
+  useEffect(() => {
+    if (!supabase) return;
+    let alive = true;
+    const load = async () => {
+      const { data } = await supabase.auth.getSession();
+      if (!alive) return;
+      const current = data.session?.user;
+      if (current) {
+        setUser({ id: current.id, email: current.email });
+        if (data.session?.access_token) {
+          fetch("/api/admin/access", { headers: { Authorization: "Bearer " + data.session.access_token }, cache: "no-store" })
+            .then(async (response) => {
+              const result = await response.json().catch(() => ({}));
+              if (alive) setIsAdmin(Boolean(response.ok && result.isAdmin));
+            })
+            .catch(() => { if (alive) setIsAdmin(false); });
+        }
+        if (!email && current.email) setEmail(current.email);
+        const { data: row } = await supabase.from("profiles").select("full_name,username,website,avatar_url,is_public").eq("id", current.id).maybeSingle();
+        if (alive && row) setProfile({ full_name: row.full_name || "", username: row.username || null, website: row.website || "", avatar_url: row.avatar_url || "", is_public: Boolean(row.is_public) });
+        else if (alive) setProfile({ full_name: String(current.user_metadata?.full_name || ""), username: String(current.user_metadata?.username || "") || null, website: "", avatar_url: "", is_public: false });
+      }
+    };
+    void load();
+    const { data: listener } = supabase.auth.onAuthStateChange((event: AuthChangeEvent, session: Session | null) => {
+      if (event === "PASSWORD_RECOVERY") setRecovery(true);
+      if (!alive) return;
+      setUser(session?.user ? { id: session.user.id, email: session.user.email } : null);
+      if (!session?.user) setProfile({ full_name: "", username: null, website: "", avatar_url: "", is_public: false });
+    });
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("recovery") === "1") setRecovery(true);
+    if (params.get("verified") === "1") setNotice("Email verified. You can now sign in.");
+    if (params.has("authError")) setError("The sign-in link could not be completed. Please try again.");
+    return () => { alive = false; listener.subscription.unsubscribe(); };
+  }, [supabase]);
 
+  useEffect(() => {
+    if (!supabase || !user) { setIsAdmin(false); return; }
+    let active = true;
+    void supabase.auth.getSession().then(async ({ data }) => {
+      const token = data.session?.access_token;
+      if (!token) { if (active) setIsAdmin(false); return; }
+      const response = await fetch("/api/admin/access", { headers: { Authorization: "Bearer " + token }, cache: "no-store" });
+      const result = await response.json().catch(() => ({}));
+      if (active) setIsAdmin(Boolean(response.ok && result.isAdmin));
+    }).catch(() => { if (active) setIsAdmin(false); });
+    return () => { active = false; };
+  }, [supabase, user?.id]);
 
-.avatar-mark{overflow:hidden}
-.avatar-mark img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
-.account-form input[type=file]{min-height:42px;padding:8px;background:rgba(255,255,255,.55);font-size:12px}
-body.theme-dark .account-form input[type=file]{background:rgba(9,13,19,.76)}
+  async function ensureProfile(userId: string, fullName: string, desiredUsername?: string) {
+    if (!supabase) return;
+    const { data: existing } = await supabase.from("profiles").select("id,full_name,username,website,avatar_url,is_public").eq("id", userId).maybeSingle();
+    if (existing) {
+      if (desiredUsername && !existing.username) {
+        const { error: usernameError } = await supabase.from("profiles").update({ username: desiredUsername }).eq("id", userId);
+        if (usernameError) throw usernameError;
+      }
+      setProfile({ full_name: existing.full_name || "", username: existing.username || desiredUsername || null, website: existing.website || "", avatar_url: existing.avatar_url || "", is_public: Boolean(existing.is_public) });
+      return;
+    }
+    const { data, error: profileError } = await supabase.from("profiles").insert({ id: userId, full_name: fullName || "Indexingo user", username: desiredUsername || null }).select("full_name,username,website,avatar_url,is_public").single();
+    if (profileError) throw profileError;
+    setProfile({ full_name: data.full_name || "", username: data.username || desiredUsername || null, website: data.website || "", avatar_url: data.avatar_url || "", is_public: Boolean(data.is_public) });
+  }
 
-.account-username-handle{margin-top:5px!important;font-size:12px!important;color:var(--muted,#718096)!important}.account-username-handle a{font-weight:750;color:var(--accent,#456c94);text-decoration:none}.account-username-handle a:hover{text-decoration:underline}
+  async function submitAuth(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase) { setError("Account service is not configured. Please contact the site administrator."); return; }
+    setBusy(true); setError(""); setNotice("");
+    try {
+      if (mode === "signup") {
+        const passwordError = passwordPolicyError(password);
+        if (passwordError) throw new Error(passwordError);
+        const cleanUsername = username.trim().toLowerCase();
+        if (!/^[a-z0-9][a-z0-9_]{2,29}$/.test(cleanUsername)) throw new Error("Username must be 3–30 characters, start with a letter or number, and use only letters, numbers or underscores.");
+        if (reservedUsernames.has(cleanUsername)) throw new Error("This username is reserved. Please choose another username.");
+        const { data: usernameAvailable, error: availabilityError } = await supabase.rpc("is_indexingo_username_available", { p_username: cleanUsername });
+        if (availabilityError) throw new Error("Could not verify username availability. Please try again.");
+        if (usernameAvailable !== true) throw new Error("Username is unavailable or reserved. Please choose another username.");
+        const { data, error: authError } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { full_name: name.trim(), username: cleanUsername }, emailRedirectTo: window.location.origin + "/auth/callback?next=" + encodeURIComponent("/account?verified=1") } });
+        if (authError) throw authError;
+        if (data.user && data.session) {
+          await ensureProfile(data.user.id, name.trim(), cleanUsername);
+          setUser({ id: data.user.id, email: data.user.email });
+          setNotice("Your account is ready. Welcome to Indexingo!");
+        } else {
+          setVerificationPending(true);
+          setNotice("Check your inbox and confirm your email before signing in. You can request a fresh verification email below.");
+          setMode("signin");
+        }
+      } else if (mode === "forgot") {
+        const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin + "/auth/callback?next=" + encodeURIComponent("/account?recovery=1") });
+        if (resetError) throw resetError;
+        setNotice("If an account exists for this email, a password reset link has been sent.");
+      } else {
+        const { data, error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+        if (authError) throw authError;
+        if (data.session) {
+          const adminCheck = await fetch("/api/admin/access", { headers: { Authorization: "Bearer " + data.session.access_token }, cache: "no-store" });
+          const adminResult = await adminCheck.json().catch(() => ({}));
+          if (adminResult.isAdminEmail || (adminCheck.ok && adminResult.isAdmin)) {
+            await supabase.auth.signOut({ scope: "global" });
+            router.replace("/admin/login?notice=admin_login_required");
+            return;
+          }
+        }
+        if (data.user) {
+          await ensureProfile(data.user.id, String(data.user.user_metadata?.full_name || ""));
+          setUser({ id: data.user.id, email: data.user.email });
+          setNotice("You are signed in.");
+          setVerificationPending(false);
+          const next = new URLSearchParams(window.location.search).get("next");
+          if (next && next.startsWith("/") && !next.startsWith("//")) router.replace(next);
+          else router.replace("/workspace");
+        }
+      }
+    } catch (caught) {
+      const message = caught instanceof Error ? caught.message : "Something went wrong. Please try again.";
+      if (/email not confirmed|email_not_confirmed/i.test(message)) setVerificationPending(true);
+      setError(message);
+    } finally { setBusy(false); }
+  }
 
-/* Water-drop glass profile surfaces and branded image upload controls */
-.account-panel{position:relative;overflow:hidden;background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(225,239,250,.58));border:1px solid rgba(255,255,255,.94);box-shadow:0 24px 70px rgba(47,76,116,.12),inset 0 1px 0 rgba(255,255,255,.96),inset 0 -1px 0 rgba(153,190,221,.16)}
-.account-panel:before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(ellipse at 8% 0%,rgba(255,255,255,.78),transparent 36%),linear-gradient(130deg,rgba(255,255,255,.18),transparent 42%,rgba(162,207,232,.10));}
-.account-panel>*{position:relative;z-index:1}
-.account-form input[type="file"],.profile-form input[type="file"]{width:100%;min-width:0;min-height:46px;padding:8px 10px;border:1px solid rgba(102,139,179,.28);border-radius:13px;background:linear-gradient(145deg,rgba(255,255,255,.86),rgba(233,243,252,.72));color:#42546b;box-shadow:inset 0 1px 3px rgba(55,85,120,.06),0 6px 16px rgba(68,102,140,.06);font-size:11px}
-.account-form input[type="file"]::file-selector-button,.profile-form input[type="file"]::file-selector-button{min-height:32px;margin-right:10px;padding:6px 13px;border:1px solid rgba(255,255,255,.8);border-radius:9px;background:linear-gradient(135deg,#eaf5ff,#b9d7f0 55%,#82acd1);color:#284766;font-size:11px;font-weight:850;cursor:pointer;box-shadow:inset 0 1px 0 #fff,0 3px 8px rgba(62,103,144,.12)}
-.profile-link-row{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border:1px solid rgba(108,145,181,.22);border-radius:14px;background:linear-gradient(135deg,rgba(255,255,255,.74),rgba(223,239,251,.58));box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 8px 22px rgba(67,104,142,.06)}
-.profile-link-row>div{display:grid;gap:4px;min-width:0}.profile-link-row a{color:#426c96;font-size:12px;font-weight:800;overflow-wrap:anywhere;text-decoration:none}.profile-link-row small{font-size:10px;color:#8192a5}.profile-link-row button{flex:0 0 auto;padding:9px 13px;border:1px solid rgba(100,137,176,.25);border-radius:10px;background:linear-gradient(135deg,#e9f4ff,#c5dff3);color:#315a80;font-size:11px;font-weight:850;cursor:pointer}
-html.theme-dark .account-page{background:radial-gradient(ellipse at 12% 3%,rgba(76,110,145,.2),transparent 34%),radial-gradient(ellipse at 88% 18%,rgba(58,121,137,.12),transparent 32%),linear-gradient(145deg,#0d1420,#172538 60%,#101b28);color:#eaf2fc}
-html.theme-dark .account-panel{background:linear-gradient(145deg,rgba(30,45,62,.88),rgba(18,31,46,.86));border-color:rgba(194,219,242,.16);box-shadow:0 24px 70px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.09)}
-html.theme-dark .account-panel:before{background:radial-gradient(ellipse at 8% 0%,rgba(255,255,255,.09),transparent 36%),linear-gradient(130deg,rgba(255,255,255,.05),transparent 42%,rgba(100,159,197,.07))}
-html.theme-dark .account-form input[type="file"],html.theme-dark .profile-form input[type="file"]{background:linear-gradient(145deg,#1a2b3e,#132235);border-color:rgba(155,190,221,.24);color:#dceaf8}
-html.theme-dark .account-form input[type="file"]::file-selector-button,html.theme-dark .profile-form input[type="file"]::file-selector-button{background:linear-gradient(135deg,#3a526b,#263f58);border-color:#59728a;color:#f1f7ff}
-html.theme-dark .profile-link-row{background:linear-gradient(135deg,rgba(39,59,79,.88),rgba(22,39,57,.86));border-color:rgba(155,190,221,.2)}
-html.theme-dark .profile-link-row a{color:#b9d9f5}html.theme-dark .profile-link-row small{color:#a9bbcf}
-@media(max-width:560px){.profile-link-row{align-items:stretch;flex-direction:column}.profile-link-row button{width:100%}}
+  async function signInWithGoogle() {
+    if (!supabase) { setError("Account service is not configured."); return; }
+    setGoogleBusy(true); setError(""); setNotice("");
+    const next = new URLSearchParams(window.location.search).get("next");
+    const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : "/workspace";
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.origin + "/auth/callback?next=" + encodeURIComponent(safeNext), queryParams: { access_type: "offline", prompt: "select_account" } },
+    });
+    if (oauthError) { setError(oauthError.message); setGoogleBusy(false); }
+  }
+
+  async function resendVerification() {
+    if (!supabase || !email.trim()) { setError("Enter your email address first."); return; }
+    setBusy(true); setError(""); setNotice("");
+    const { error: resendError } = await supabase.auth.resend({
+      type: "signup",
+      email: email.trim(),
+      options: { emailRedirectTo: window.location.origin + "/auth/callback?next=" + encodeURIComponent("/account?verified=1") },
+    });
+    if (resendError) setError(resendError.message);
+    else setNotice("A new verification email has been sent. Check your inbox and spam folder.");
+    setBusy(false);
+  }
+
+  async function uploadAvatar(file?: File) {
+    if (!supabase || !user || !file) return;
+    if (!file.type.startsWith("image/")) { setError("Please choose an image file."); return; }
+    setUploadingAvatar(true); setError(""); setNotice("");
+    try {
+      const objectUrl = URL.createObjectURL(file);
+      const image = new Image();
+      image.src = objectUrl;
+      await new Promise<void>((resolve, reject) => { image.onload = () => resolve(); image.onerror = () => reject(new Error("Could not read this image.")); });
+      const canvas = document.createElement("canvas");
+      const scale = Math.min(1, 512 / Math.max(image.naturalWidth, image.naturalHeight));
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Image compression is unavailable in this browser.");
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(objectUrl);
+      let blob: Blob | null = null;
+      for (let quality = 0.86; quality >= 0.3; quality -= 0.08) {
+        blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/webp", quality));
+        if (blob && blob.size <= 50 * 1024) break;
+      }
+      if (!blob || blob.size > 50 * 1024) throw new Error("This image could not be compressed below 50 KB. Please choose a simpler or smaller image.");
+      const path = user.id + "/" + crypto.randomUUID() + ".webp";
+      const { error: uploadError } = await supabase.storage.from("indexingo-avatars").upload(path, blob, { contentType: "image/webp", cacheControl: "31536000", upsert: false });
+      if (uploadError) throw uploadError;
+      const { data } = supabase.storage.from("indexingo-avatars").getPublicUrl(path);
+      const { data: savedProfile, error: profileUpdateError } = await supabase.from("profiles")
+        .update({ avatar_url: data.publicUrl, updated_at: new Date().toISOString() })
+        .eq("id", user.id).select("id").maybeSingle();
+      if (profileUpdateError || !savedProfile) {
+        await supabase.storage.from("indexingo-avatars").remove([path]);
+        throw profileUpdateError || new Error("Profile record could not be updated.");
+      }
+      setProfile(current => ({ ...current, avatar_url: data.publicUrl + "?v=" + Date.now() }));
+      window.dispatchEvent(new Event("indexingo-profile-updated"));
+      setNotice("Image compressed, saved to your profile and displayed in the account menu.");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Image upload failed.");
+    } finally { setUploadingAvatar(false); }
+  }
+
+  async function saveProfile(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase || !user) return;
+    setSaving(true); setError(""); setNotice("");
+    const { error: saveError } = await supabase.from("profiles").upsert({
+      id: user.id,
+      full_name: profile.full_name.trim() || "Indexingo user",
+      website: profile.website?.trim() || null,
+      avatar_url: profile.avatar_url?.trim() || null,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: "id" });
+    if (saveError) setError(saveError.message);
+    else { setNotice("Your profile has been updated."); window.dispatchEvent(new Event("indexingo-profile-updated")); }
+    setSaving(false);
+  }
+
+  async function updatePassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase) return;
+    setBusy(true); setError(""); setNotice("");
+    const passwordError = passwordPolicyError(newPassword);
+    if (passwordError) { setError(passwordError); setBusy(false); return; }
+    const { error: updateError } = await supabase.auth.updateUser({ password: newPassword });
+    if (updateError) setError(updateError.message);
+    else { setRecovery(false); setNewPassword(""); setNotice("Your password has been updated."); }
+    setBusy(false);
+  }
+
+  async function logout() {
+    if (!supabase) return;
+    setBusy(true);
+    const { error: signOutError } = await supabase.auth.signOut({ scope: "global" });
+    if (signOutError) setError(signOutError.message);
+    else { setUser(null); setNotice("You have been signed out."); }
+    setBusy(false);
+  }
+
+  return (
+    <main className="account-page">
+      <div className="account-wrap">
+        
+        <section className="account-intro">
+          <span className="account-kicker">YOUR INDEXINGO SPACE</span>
+          <h1>One account.<br/><em>Your SEO workspace.</em></h1>
+          <p>Keep your profile, saved preferences and connected search tools together in one secure place.</p>
+        </section>
+        <section className="account-panel">
+          {!supabase ? <div className="account-empty"><h2>Account setup required</h2><p>Supabase public URL and publishable key are not available in this deployment.</p></div> :
+          recovery ? <form className="account-form" onSubmit={updatePassword}>
+            <span className="account-kicker">SECURITY</span><h2>Choose a new password</h2>
+            <label>New password<input type="password" minLength={12} maxLength={128} autoComplete="new-password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} required/><span className="field-hint">At least 12 characters, including uppercase, lowercase, a number and a special symbol.</span></label>
+            <button className="account-primary" disabled={busy}>{busy ? "Updating…" : "Update password"}</button>
+          </form> :
+          user ? <div className="profile-view">
+            <div className="profile-heading"><div className="avatar-mark">{profile.avatar_url ? <img src={profile.avatar_url} alt="Profile avatar" onError={()=>setProfile(current=>({...current,avatar_url:null}))}/> : (profile.full_name || user.email || "I").slice(0,1).toUpperCase()}</div><div><span className="account-kicker">ACCOUNT ACTIVE</span><h2>{profile.full_name || "Your profile"}</h2><p>{user.email}</p>{profile.username && <p className="account-username-handle">@{profile.username} · {profile.is_public ? <Link href={"/" + profile.username}>View public profile ↗</Link> : "Profile is private"}</p>}</div><button className="account-logout" onClick={logout} disabled={busy}>Sign out ↗</button></div>
+            {profile.username && <div className="profile-link-row"><div><span className="field-hint">Your Indexingo profile URL</span><Link href={"/" + profile.username}>/{profile.username} ↗</Link><small>{profile.is_public ? "Public profile is enabled." : "Your profile is private until you enable public visibility."}</small></div><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(window.location.origin + "/" + profile.username);setProfileLinkCopied(true);window.setTimeout(()=>setProfileLinkCopied(false),1800);}catch{setError("Could not copy the profile URL. Please copy it manually.");}}}>{profileLinkCopied ? "Copied ✓" : "Copy profile link"}</button></div>}
+            <form className="account-form profile-form" onSubmit={saveProfile}>
+              <label>Full name<input value={profile.full_name} onChange={e=>setProfile({...profile,full_name:e.target.value})} placeholder="Your name" required maxLength={80}/></label>
+              <label>Email address<input value={user.email || ""} readOnly aria-readonly="true"/></label>
+              <label>Website<input type="url" value={profile.website || ""} onChange={e=>setProfile({...profile,website:e.target.value})} placeholder="https://yourwebsite.com"/></label>
+              <label>Profile photo <span className="field-hint">Upload JPG, PNG or WebP · automatically compressed to 50 KB or less. Image URLs cannot be entered manually.</span><input type="file" accept="image/png,image/jpeg,image/webp" disabled={uploadingAvatar} onChange={e=>{void uploadAvatar(e.currentTarget.files?.[0]);e.currentTarget.value="";}}/>{uploadingAvatar && <span className="field-hint">Compressing and uploading image…</span>}</label>{profile.avatar_url && <div className="profile-avatar-preview"><img src={profile.avatar_url} alt="Uploaded profile photo" width="88" height="88"/><button type="button" onClick={()=>setProfile(current=>({...current,avatar_url:null}))}>Remove photo</button></div>}
+              <button className="account-primary" disabled={saving}>{saving ? "Saving profile…" : "Save profile changes"}</button>
+            </form>
+            <div className="account-shortcuts"><Link href="/account/profile">Complete profile & privacy settings ↗</Link><Link href="/workspace">Open URL audit workspace ↗</Link><Link href="/account/security">Security & password ↗</Link><Link href="/indexing-guide">Read indexing guide ↗</Link>{isAdmin && <Link href="/admin">Open Admin Dashboard ↗</Link>}</div>
+          </div> :
+          <div className="auth-layout">
+            <div className="auth-aside"><span className="account-kicker">MEMBER ACCESS</span><h2>Make better SEO decisions with a workspace that remembers you.</h2><ul><li>Personal profile and account settings</li><li>Google Search Console workflow access</li><li>One place for your SEO tools</li></ul><div className="auth-note">Your account details are protected by Supabase authentication and row-level database access rules.</div></div>
+            <div className="auth-box">
+              <div className="auth-tabs"><button className={mode==="signin"?"active":""} onClick={()=>{setMode("signin");setError("");setNotice("");}}>Sign in</button><button className={mode==="signup"?"active":""} onClick={()=>{setMode("signup");setError("");setNotice("");}}>Create account</button></div>
+              <form className="account-form" onSubmit={submitAuth}>
+                <h2>{mode==="signup"?"Create your account":mode==="forgot"?"Reset your password":"Welcome back"}</h2>
+                {mode==="signup" && <label>Full name<input value={name} onChange={e=>setName(e.target.value)} autoComplete="name" maxLength={80} required/></label>}
+                {mode==="signup" && <label>Username <span className="field-hint">This becomes your public profile URL: /username</span><input value={username} onChange={e=>setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g,""))} autoComplete="username" minLength={3} maxLength={30} placeholder="your_username" required/></label>}
+                <label>Email address<input type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" required/></label>
+                {mode!=="forgot" && <label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} minLength={mode==="signup"?12:1} maxLength={128} autoComplete={mode==="signup"?"new-password":"current-password"} required/>{mode==="signup" && <span className="field-hint">12+ characters with uppercase, lowercase, a number and a special symbol.</span>}</label>}
+                {mode==="signin" && <button type="button" className="forgot-link" onClick={()=>{setMode("forgot");setError("");setNotice("");}}>Forgot password?</button>}
+                <button className="account-primary" disabled={busy}>{busy ? "Please wait…" : mode==="signup"?"Create account":mode==="forgot"?"Send reset link":"Sign in securely"}</button>
+              </form>
+              {mode !== "forgot" && <button type="button" className="account-google-button" onClick={signInWithGoogle} disabled={googleBusy || busy}>{googleBusy ? "Connecting to Google…" : "Continue with Google"}</button>}
+              {verificationPending && <button type="button" className="back-link" onClick={resendVerification} disabled={busy}>{busy ? "Sending…" : "Resend verification email"}</button>}
+              {mode==="forgot" && <button className="back-link" onClick={()=>setMode("signin")}>← Back to sign in</button>}
+              <p className="auth-terms">By continuing, you agree to our <Link href="/terms">Terms</Link> and <Link href="/privacy">Privacy Policy</Link>.</p><p className="auth-terms"><Link href="/admin/login">Administrator login ↗</Link></p>
+            </div>
+          </div>}
+          {error && <p className="account-message error" role="alert">{error}</p>}
+          {notice && <p className="account-message success" role="status">{notice}</p>}
+        </section>
+        
+      </div>
+    </main>
+  );
+}
+
+.account-password-field{position:relative;display:flex;align-items:center;width:100%;}
+.account-password-field input{width:100%;min-width:0;padding-right:76px!important;}
+.account-password-field .password-visibility-toggle{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;min-width:54px;min-height:32px;padding:0 9px;border:1px solid #d4dfed;border-radius:9px;background:#edf3fa;color:#466789;font-size:10px;font-weight:850;letter-spacing:.02em;cursor:pointer;}
+.account-password-field .password-visibility-toggle:hover{background:#e1ebf6;border-color:#9db5d0;}
+.account-password-field .password-visibility-toggle:focus-visible{outline:3px solid rgba(99,137,182,.25);outline-offset:2px;}
+html.theme-dark .account-password-field .password-visibility-toggle{background:#25364a;border-color:#40556d;color:#dceafa;}
