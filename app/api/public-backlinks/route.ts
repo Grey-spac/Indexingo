@@ -271,7 +271,7 @@ export async function PATCH(request: NextRequest) {
       source_url: current.source_url, target_url: current.target_url,
     });
     if (auditError) throw auditError;
-    return NextResponse.json({ submission: data, sitemapEligible: body.status === "approved" || body.status === "published" });
+    return NextResponse.json({ submission: data, sitemapEligible: body.status === "published" });
   } catch (cause) {
     const message = cause instanceof Error ? cause.message : "Moderation action failed.";
     return NextResponse.json({ error: message }, { status: message === "Administrator access denied." ? 403 : message === "Admin sign-in required." ? 401 : 400 });
