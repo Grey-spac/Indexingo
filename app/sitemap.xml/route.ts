@@ -27,7 +27,7 @@ export async function GET() {
     const db = createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
     const [profiles,listings] = await Promise.all([
       db.from("profiles").select("username,updated_at").eq("is_public",true).not("username","is",null).limit(5000),
-      db.from("public_backlink_submissions").select("id,created_at").eq("status","published").order("created_at",{ascending:false}).limit(50000)
+      db.from("public_backlink_submissions").select("id,created_at").eq("status","published").order("created_at",{ascending:false}).limit(5000)
     ]);
     for (const row of profiles.data || []) {
       if (row.username) entries.set(base + "/" + encodeURIComponent(row.username),{lastmod:iso(row.updated_at),freq:"monthly",priority:"0.5"});
