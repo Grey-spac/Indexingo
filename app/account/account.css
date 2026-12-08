@@ -124,3 +124,5 @@ body.theme-dark .profile-avatar-preview button{color:#ff9aa5;border-color:rgba(2
 .avatar-mark img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .account-form input[type=file]{min-height:42px;padding:8px;background:rgba(255,255,255,.55);font-size:12px}
 body.theme-dark .account-form input[type=file]{background:rgba(9,13,19,.76)}
+
+.account-username-handle{margin-top:5px!important;font-size:12px!important;color:var(--muted,#718096)!important}.account-username-handle a{font-weight:750;color:var(--accent,#456c94);text-decoration:none}.account-username-handle a:hover{text-decoration:underline}

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
-import { BACKLINK_GROUPS, BACKLINK_TYPES, countWords, getBacklinkFormConfig } from "@/lib/backlink-types";
+import { BACKLINK_GROUPS, BACKLINK_SUBMISSION_TYPES, countWords, getBacklinkFormConfig } from "@/lib/backlink-types";
 import "./submit.css";
 
 type SubmissionFields = Record<string, string>;
@@ -21,7 +21,7 @@ export default function BacklinkSubmitPage() {
   const [source, setSource] = useState("");
   const [target, setTarget] = useState("");
   const [anchor, setAnchor] = useState("");
-  const [typeId, setTypeId] = useState(BACKLINK_TYPES[0].id);
+  const [typeId, setTypeId] = useState(BACKLINK_SUBMISSION_TYPES[0].id);
   const [content, setContent] = useState("");
   const [customCss, setCustomCss] = useState("");
   const [editorMode, setEditorMode] = useState<"visual" | "html" | "preview">("visual");
@@ -42,11 +42,11 @@ export default function BacklinkSubmitPage() {
   const loadedDraftUserIdRef = useRef("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const selectedType = useMemo(() => BACKLINK_TYPES.find(item => item.id === typeId) || BACKLINK_TYPES[0], [typeId]);
+  const selectedType = useMemo(() => BACKLINK_SUBMISSION_TYPES.find(item => item.id === typeId) || BACKLINK_SUBMISSION_TYPES[0], [typeId]);
   const formConfig = useMemo(() => getBacklinkFormConfig(selectedType), [selectedType]);
   const visibleGroups = BACKLINK_GROUPS.map(group => ({
     ...group,
-    types: BACKLINK_TYPES.filter(item => item.group === group.id && item.label.toLowerCase().includes(typeSearch.toLowerCase()))
+    types: BACKLINK_SUBMISSION_TYPES.filter(item => item.group === group.id && item.label.toLowerCase().includes(typeSearch.toLowerCase()))
   })).filter(group => group.types.length);
   const words = countWords(content.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " "));
   const plainText = content.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
@@ -58,7 +58,7 @@ export default function BacklinkSubmitPage() {
 
   useEffect(() => {
     const requestedType = new URLSearchParams(window.location.search).get("type");
-    if (requestedType && BACKLINK_TYPES.some(item => item.id === requestedType)) setTypeId(requestedType);
+    if (requestedType && BACKLINK_SUBMISSION_TYPES.some(item => item.id === requestedType)) setTypeId(requestedType);
   }, []);
 
   useEffect(() => {
@@ -76,7 +76,7 @@ export default function BacklinkSubmitPage() {
         setSource(typeof draft.source === "string" ? draft.source : "");
         setTarget(typeof draft.target === "string" ? draft.target : "");
         setAnchor(typeof draft.anchor === "string" ? draft.anchor : "");
-        setTypeId(typeof draft.typeId === "string" && BACKLINK_TYPES.some(item => item.id === draft.typeId) ? draft.typeId : BACKLINK_TYPES[0].id);
+        setTypeId(typeof draft.typeId === "string" && BACKLINK_SUBMISSION_TYPES.some(item => item.id === draft.typeId) ? draft.typeId : BACKLINK_SUBMISSION_TYPES[0].id);
         setContent(typeof draft.content === "string" ? draft.content : "");
         setCustomCss(typeof draft.customCss === "string" ? draft.customCss : "");
         setFields(draft.fields && typeof draft.fields === "object" ? draft.fields as SubmissionFields : {});

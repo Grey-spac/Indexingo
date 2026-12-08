@@ -102,8 +102,12 @@ export function countWords(value: string): number {
   return value.trim() ? value.trim().split(/\s+/).length : 0;
 }
 
+// Indexingo member profiles are created with accounts, not as separate submissions.
+// Keep type_01 reserved so historical IDs do not shift.
+export const BACKLINK_SUBMISSION_TYPES = BACKLINK_TYPES.filter(item => item.id !== "type_01");
+
 export function getBacklinkType(id: unknown): BacklinkType | undefined {
-  return typeof id === "string" ? BACKLINK_TYPES.find(item => item.id === id) : undefined;
+  return typeof id === "string" && id !== "type_01" ? BACKLINK_TYPES.find(item => item.id === id) : undefined;
 }
 
 

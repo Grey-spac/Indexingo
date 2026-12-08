@@ -2,7 +2,6 @@ import Link from "next/link";
 import { BACKLINK_TYPES } from "@/lib/backlink-types";
 
 const categories = [
-  { type: "type_01", icon: "◉", title: "Profile Creation", description: "Build public author, member and professional profile submissions." },
   { type: "type_24", icon: "⌂", title: "Business Listings", description: "Submit business details and relevant local citations." },
   { type: "type_26", icon: "▦", title: "Directory Submission", description: "Add a website or brand to relevant directories." },
   { type: "type_08", icon: "▣", title: "Social Bookmarking", description: "Share useful pages with a clear, relevant description." },

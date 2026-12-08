@@ -7,7 +7,7 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { AuthChangeEvent, Session } from "@supabase/supabase-js";
 import "./account.css";
 
-type Profile = { full_name: string; website: string | null; avatar_url: string | null };
+type Profile = { full_name: string; username: string | null; website: string | null; avatar_url: string | null; is_public: boolean };
 type Mode = "signin" | "signup" | "forgot";
 const reservedUsernames = new Set(["api","account","admin","about","backlinks","backlink-listings","backlink-submit","contact","faq","indexing-guide","indexnow","integrations","privacy","robots","services","site-map","terms","u","workspace","login","signup","settings","help","support","search","create","dashboard","profile","root","administrator"]);
 
@@ -16,7 +16,7 @@ export default function AccountPage() {
   const supabase = useMemo(() => getSupabaseBrowserClient(), []);
   const [mode, setMode] = useState<Mode>("signin");
   const [user, setUser] = useState<{ id: string; email?: string } | null>(null);
-  const [profile, setProfile] = useState<Profile>({ full_name: "", website: "", avatar_url: "" });
+  const [profile, setProfile] = useState<Profile>({ full_name: "", username: null, website: "", avatar_url: "", is_public: false });
   const [name, setName] = useState("");
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -50,9 +50,9 @@ export default function AccountPage() {
             .catch(() => { if (alive) setIsAdmin(false); });
         }
         if (!email && current.email) setEmail(current.email);
-        const { data: row } = await supabase.from("profiles").select("full_name,website,avatar_url").eq("id", current.id).maybeSingle();
-        if (alive && row) setProfile({ full_name: row.full_name || "", website: row.website || "", avatar_url: row.avatar_url || "" });
-        else if (alive) setProfile({ full_name: String(current.user_metadata?.full_name || ""), website: "", avatar_url: "" });
+        const { data: row } = await supabase.from("profiles").select("full_name,username,website,avatar_url,is_public").eq("id", current.id).maybeSingle();
+        if (alive && row) setProfile({ full_name: row.full_name || "", username: row.username || null, website: row.website || "", avatar_url: row.avatar_url || "", is_public: Boolean(row.is_public) });
+        else if (alive) setProfile({ full_name: String(current.user_metadata?.full_name || ""), username: String(current.user_metadata?.username || "") || null, website: "", avatar_url: "", is_public: false });
       }
     };
     void load();
@@ -60,7 +60,7 @@ export default function AccountPage() {
       if (event === "PASSWORD_RECOVERY") setRecovery(true);
       if (!alive) return;
       setUser(session?.user ? { id: session.user.id, email: session.user.email } : null);
-      if (!session?.user) setProfile({ full_name: "", website: "", avatar_url: "" });
+      if (!session?.user) setProfile({ full_name: "", username: null, website: "", avatar_url: "", is_public: false });
     });
     const params = new URLSearchParams(window.location.search);
     if (params.get("recovery") === "1") setRecovery(true);
@@ -84,18 +84,18 @@ export default function AccountPage() {
 
   async function ensureProfile(userId: string, fullName: string, desiredUsername?: string) {
     if (!supabase) return;
-    const { data: existing } = await supabase.from("profiles").select("id,full_name,username,website,avatar_url").eq("id", userId).maybeSingle();
+    const { data: existing } = await supabase.from("profiles").select("id,full_name,username,website,avatar_url,is_public").eq("id", userId).maybeSingle();
     if (existing) {
       if (desiredUsername && !existing.username) {
         const { error: usernameError } = await supabase.from("profiles").update({ username: desiredUsername }).eq("id", userId);
         if (usernameError) throw usernameError;
       }
-      setProfile({ full_name: existing.full_name || "", website: existing.website || "", avatar_url: existing.avatar_url || "" });
+      setProfile({ full_name: existing.full_name || "", username: existing.username || desiredUsername || null, website: existing.website || "", avatar_url: existing.avatar_url || "", is_public: Boolean(existing.is_public) });
       return;
     }
-    const { data, error: profileError } = await supabase.from("profiles").insert({ id: userId, full_name: fullName || "Indexingo user", username: desiredUsername || null }).select("full_name,website,avatar_url").single();
+    const { data, error: profileError } = await supabase.from("profiles").insert({ id: userId, full_name: fullName || "Indexingo user", username: desiredUsername || null }).select("full_name,username,website,avatar_url,is_public").single();
     if (profileError) throw profileError;
-    setProfile({ full_name: data.full_name || "", website: data.website || "", avatar_url: data.avatar_url || "" });
+    setProfile({ full_name: data.full_name || "", username: data.username || desiredUsername || null, website: data.website || "", avatar_url: data.avatar_url || "", is_public: Boolean(data.is_public) });
   }
 
   async function submitAuth(event: FormEvent<HTMLFormElement>) {
@@ -107,8 +107,9 @@ export default function AccountPage() {
         const cleanUsername = username.trim().toLowerCase();
         if (!/^[a-z0-9][a-z0-9_]{2,29}$/.test(cleanUsername)) throw new Error("Username must be 3–30 characters, start with a letter or number, and use only letters, numbers or underscores.");
         if (reservedUsernames.has(cleanUsername)) throw new Error("This username is reserved. Please choose another username.");
-        const { data: existingUsername } = await supabase.from("profiles").select("id").eq("username", cleanUsername).maybeSingle();
-        if (existingUsername) throw new Error("Username already exists. Please choose another username.");
+        const { data: usernameAvailable, error: availabilityError } = await supabase.rpc("is_indexingo_username_available", { p_username: cleanUsername });
+        if (availabilityError) throw new Error("Could not verify username availability. Please try again.");
+        if (usernameAvailable !== true) throw new Error("Username is unavailable or reserved. Please choose another username.");
         const { data, error: authError } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { full_name: name.trim(), username: cleanUsername }, emailRedirectTo: window.location.origin + "/auth/callback?next=" + encodeURIComponent("/account?verified=1") } });
         if (authError) throw authError;
         if (data.user && data.session) {
@@ -255,7 +256,7 @@ export default function AccountPage() {
             <button className="account-primary" disabled={busy}>{busy ? "Updating…" : "Update password"}</button>
           </form> :
           user ? <div className="profile-view">
-            <div className="profile-heading"><div className="avatar-mark">{profile.avatar_url ? <img src={profile.avatar_url} alt="Profile avatar" onError={()=>setProfile(current=>({...current,avatar_url:null}))}/> : (profile.full_name || user.email || "I").slice(0,1).toUpperCase()}</div><div><span className="account-kicker">ACCOUNT ACTIVE</span><h2>Your profile</h2><p>{user.email}</p></div><button className="account-logout" onClick={logout} disabled={busy}>Sign out ↗</button></div>
+            <div className="profile-heading"><div className="avatar-mark">{profile.avatar_url ? <img src={profile.avatar_url} alt="Profile avatar" onError={()=>setProfile(current=>({...current,avatar_url:null}))}/> : (profile.full_name || user.email || "I").slice(0,1).toUpperCase()}</div><div><span className="account-kicker">ACCOUNT ACTIVE</span><h2>{profile.full_name || "Your profile"}</h2><p>{user.email}</p>{profile.username && <p className="account-username-handle">@{profile.username} · {profile.is_public ? <Link href={"/" + profile.username}>View public profile ↗</Link> : "Profile is private"}</p>}</div><button className="account-logout" onClick={logout} disabled={busy}>Sign out ↗</button></div>
             <form className="account-form profile-form" onSubmit={saveProfile}>
               <label>Full name<input value={profile.full_name} onChange={e=>setProfile({...profile,full_name:e.target.value})} placeholder="Your name" required maxLength={80}/></label>
               <label>Email address<input value={user.email || ""} readOnly aria-readonly="true"/></label>
