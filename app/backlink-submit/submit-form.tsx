@@ -10,7 +10,7 @@ type SubmissionFields = Record<string, string>;
 type UploadedFile = { path: string; name: string; size: number; mime: string };
 
 function makePreviewDocument(html: string, css: string) {
-  const policy = "default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; font-src data:; form-action 'none'; base-uri 'none'";
+  const policy = "default-src 'none'; img-src https: data: blob:; media-src https: blob:; style-src 'unsafe-inline'; font-src data:; form-action 'none'; base-uri 'none'";
   return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy}"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:15px/1.65 system-ui,sans-serif;color:#26364a;padding:22px;overflow-wrap:anywhere}img{max-width:100%;height:auto}${css}</style></head><body>${html}</body></html>`;
 }
 
@@ -495,7 +495,7 @@ export function BacklinkSubmitForm({ embedded = false }: { embedded?: boolean })
                 <button type="button" title="Insert image" onClick={insertEditorImage}>▧</button><button type="button" title="Insert video link" onClick={insertEditorVideo}>▶</button>
                 <button type="button" title="Insert table" onClick={() => insertEditorHtml('<table><thead><tr><th>Heading</th><th>Heading</th></tr></thead><tbody><tr><td>Cell</td><td>Cell</td></tr><tr><td>Cell</td><td>Cell</td></tr></tbody></table>')}>▦</button>
                 <button type="button" title="Special character" onClick={insertEditorSpecialCharacter}>Ω</button><button type="button" title="Read more break" onClick={() => insertEditorHtml('<hr data-read-more="true"><p></p>')}>✂</button>
-                <button type="button" title="Insert code block" onClick={() => insertEditorHtml('<pre><code>Paste code here</code></pre>')}>{ }</button>
+                <button type="button" title="Insert code block" onClick={() => insertEditorHtml('<pre><code>Paste code here</code></pre>')}>{"{}"}</button>
                 <button type="button" title="Insert ad/embed code as safe text" onClick={() => {const code=window.prompt("Paste embed code to show as a non-executable code sample:");if(code)insertEditorHtml('<pre><code>'+code.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+'</code></pre>')}}>&lt;/&gt;</button>
                 <button type="button" title="Horizontal divider" onClick={() => runFormat("insertHorizontalRule")}>―</button><button type="button" title="Clear formatting" onClick={() => runFormat("removeFormat")}>⌫</button>
                 <button type="button" title="Copy HTML" onClick={() => void navigator.clipboard.writeText(combinedHtmlSource).then(() => setDraftStatus("HTML copied to clipboard.")).catch(() => setError("Clipboard access was blocked by your browser."))}>Copy HTML</button>
