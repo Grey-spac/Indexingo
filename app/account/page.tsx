@@ -142,7 +142,7 @@ export default function AccountPage() {
         if (data.session) {
           const adminCheck = await fetch("/api/admin/access", { headers: { Authorization: "Bearer " + data.session.access_token }, cache: "no-store" });
           const adminResult = await adminCheck.json().catch(() => ({}));
-          if (adminCheck.ok && adminResult.isAdmin) {
+          if (adminResult.isAdminEmail || (adminCheck.ok && adminResult.isAdmin)) {
             await supabase.auth.signOut({ scope: "global" });
             router.replace("/admin/login?notice=admin_login_required");
             return;
