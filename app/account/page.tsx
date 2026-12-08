@@ -305,7 +305,7 @@ export default function AccountPage() {
                 {mode==="signup" && <label>Full name<input value={name} onChange={e=>setName(e.target.value)} autoComplete="name" maxLength={80} required/></label>}
                 {mode==="signup" && <label>Username <span className="field-hint">This becomes your public profile URL: /username</span><input value={username} onChange={e=>setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g,""))} autoComplete="username" minLength={3} maxLength={30} placeholder="your_username" required/></label>}
                 <label>Email address<input type="email" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" required/></label>
-                {mode!=="forgot" && <label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} minLength={8} autoComplete={mode==="signup"?"new-password":"current-password"} required/></label>}
+                {mode!=="forgot" && <label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} minLength={mode==="signup"?12:1} maxLength={128} autoComplete={mode==="signup"?"new-password":"current-password"} required/>{mode==="signup" && <span className="field-hint">12+ characters with uppercase, lowercase, a number and a special symbol.</span>}</label>}
                 {mode==="signin" && <button type="button" className="forgot-link" onClick={()=>{setMode("forgot");setError("");setNotice("");}}>Forgot password?</button>}
                 <button className="account-primary" disabled={busy}>{busy ? "Please wait…" : mode==="signup"?"Create account":mode==="forgot"?"Send reset link":"Sign in securely"}</button>
               </form>
