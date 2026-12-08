@@ -16,13 +16,15 @@ function makePreviewDocument(html: string, css: string) {
 
 export default function BacklinkSubmitPage() {
   const [token, setToken] = useState("");
+  const [userId, setUserId] = useState("");
+  const [draftStatus, setDraftStatus] = useState("");
   const [source, setSource] = useState("");
   const [target, setTarget] = useState("");
   const [anchor, setAnchor] = useState("");
   const [typeId, setTypeId] = useState(BACKLINK_TYPES[0].id);
   const [content, setContent] = useState("");
   const [customCss, setCustomCss] = useState("");
-  const [editorMode, setEditorMode] = useState<"visual" | "html" | "css" | "preview">("visual");
+  const [editorMode, setEditorMode] = useState<"visual" | "html" | "preview">("visual");
   const [fields, setFields] = useState<SubmissionFields>({});
   const [attachment, setAttachment] = useState<File | null>(null);
   const [externalMediaUrl, setExternalMediaUrl] = useState("");
@@ -45,7 +47,11 @@ export default function BacklinkSubmitPage() {
     types: BACKLINK_TYPES.filter(item => item.group === group.id && item.label.toLowerCase().includes(typeSearch.toLowerCase()))
   })).filter(group => group.types.length);
   const words = countWords(content.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " "));
-  const previewHtml = editorMode === "html" ? content : content;
+  const plainText = content.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+  const characters = plainText.length;
+  const readingMinutes = Math.max(1, Math.ceil(words / 200));
+  const combinedHtmlSource = customCss.trim() ? content + "\n<style>\n" + customCss + "\n</style>" : content;
+  const previewHtml = content;
   const previewDocument = useMemo(() => makePreviewDocument(previewHtml, customCss), [previewHtml, customCss]);
 
   useEffect(() => {
@@ -56,10 +62,52 @@ export default function BacklinkSubmitPage() {
   useEffect(() => {
     const client = getSupabaseBrowserClient();
     if (!client) return;
-    void client.auth.getSession().then(({ data }) => setToken(data.session?.access_token || ""));
-    const { data } = client.auth.onAuthStateChange((_event, session) => setToken(session?.access_token || ""));
+    const restoreDraft = (id: string) => {
+      setUserId(id);
+      try {
+        const raw = localStorage.getItem("indexingo:backlink-draft:" + id);
+        if (!raw) return;
+        const draft = JSON.parse(raw) as Record<string, unknown>;
+        if (draft.version !== 1) return;
+        setSource(typeof draft.source === "string" ? draft.source : "");
+        setTarget(typeof draft.target === "string" ? draft.target : "");
+        setAnchor(typeof draft.anchor === "string" ? draft.anchor : "");
+        setTypeId(typeof draft.typeId === "string" && BACKLINK_TYPES.some(item => item.id === draft.typeId) ? draft.typeId : BACKLINK_TYPES[0].id);
+        setContent(typeof draft.content === "string" ? draft.content : "");
+        setCustomCss(typeof draft.customCss === "string" ? draft.customCss : "");
+        setFields(draft.fields && typeof draft.fields === "object" ? draft.fields as SubmissionFields : {});
+        setExternalMediaUrl(typeof draft.externalMediaUrl === "string" ? draft.externalMediaUrl : "");
+        setDraftStatus("A saved draft was restored from this device.");
+      } catch {
+        setDraftStatus("The saved local draft could not be read.");
+      }
+    };
+    void client.auth.getSession().then(({ data }) => {
+      setToken(data.session?.access_token || "");
+      if (data.session?.user.id) restoreDraft(data.session.user.id);
+    });
+    const { data } = client.auth.onAuthStateChange((_event, session) => {
+      setToken(session?.access_token || "");
+      if (session?.user.id) restoreDraft(session.user.id);
+      else setUserId("");
+    });
     return () => data.subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    if (!userId) return;
+    const timer = window.setTimeout(() => {
+      try {
+        localStorage.setItem("indexingo:backlink-draft:" + userId, JSON.stringify({
+          version: 1, source, target, anchor, typeId, content, customCss, fields, externalMediaUrl, updatedAt: new Date().toISOString()
+        }));
+        setDraftStatus("Draft auto-saved on this device.");
+      } catch {
+        setDraftStatus("Local draft storage is unavailable in this browser.");
+      }
+    }, 900);
+    return () => window.clearTimeout(timer);
+  }, [userId, source, target, anchor, typeId, content, customCss, fields, externalMediaUrl]);
 
   function changeType(nextId: string) {
     setTypeId(nextId);
@@ -81,6 +129,42 @@ export default function BacklinkSubmitPage() {
     editorRef.current?.focus();
     document.execCommand(command, false, value);
     setContent(editorRef.current?.innerHTML || "");
+  }
+
+  function updateCombinedHtml(value: string) {
+    const cssBlocks: string[] = [];
+    const html = value.replace(/<style\b[^>]*>([\s\S]*?)<\/style>/gi, (_match, css: string) => {
+      cssBlocks.push(css);
+      return "";
+    });
+    setCustomCss(cssBlocks.join("\n").trim());
+    setContent(html.trim());
+  }
+
+  function saveDraftNow() {
+    if (!userId) {
+      setError("Sign in to save a draft on this device.");
+      return;
+    }
+    try {
+      localStorage.setItem("indexingo:backlink-draft:" + userId, JSON.stringify({
+        version: 1, source, target, anchor, typeId, content, customCss, fields, externalMediaUrl, updatedAt: new Date().toISOString()
+      }));
+      setDraftStatus("Draft saved on this device.");
+      setError("");
+    } catch {
+      setError("Your browser could not save this local draft.");
+    }
+  }
+
+  function clearDraftNow() {
+    if (!userId) return;
+    try {
+      localStorage.removeItem("indexingo:backlink-draft:" + userId);
+      setDraftStatus("Saved draft cleared from this device.");
+    } catch {
+      setDraftStatus("Could not clear the saved local draft.");
+    }
   }
 
   function openLinkDialog() {
@@ -227,6 +311,8 @@ export default function BacklinkSubmitPage() {
       if (!response.ok) throw new Error(result.error || "Submission failed.");
 
       setMessage("Your submission has been sent for administrator review.");
+      if (userId) { try { localStorage.removeItem("indexingo:backlink-draft:" + userId); } catch {} }
+      setDraftStatus("Submitted for administrator review.");
       setSource("");
       setTarget("");
       setAnchor("");
@@ -332,17 +418,30 @@ export default function BacklinkSubmitPage() {
 
             <section className="submit-editor">
               <div className="submit-section-heading"><span>04</span><div><strong>CONTENT STUDIO</strong><small>Write, format, paste HTML and add custom CSS</small></div></div>
-              <div className="submit-editor-heading"><strong>{selectedType.contentLabel.toUpperCase()}</strong><span>{words.toLocaleString()} / {selectedType.maxWords.toLocaleString()} words</span></div>
+              <div className="submit-editor-heading"><strong>{selectedType.contentLabel.toUpperCase()}</strong><span>{words.toLocaleString()} / {selectedType.maxWords.toLocaleString()} words · {characters.toLocaleString()} characters · {readingMinutes} min read</span></div>
               <div className="submit-editor-toolbar">
-                <button type="button" onClick={() => runFormat("bold")}><b>B</b></button>
-                <button type="button" onClick={() => runFormat("italic")}><i>I</i></button>
-                <button type="button" onClick={() => runFormat("underline")}><u>U</u></button>
-                <button type="button" onClick={() => runFormat("formatBlock", "h2")}>H2</button>
-                <button type="button" onClick={() => runFormat("formatBlock", "h3")}>H3</button>
-                <button type="button" onClick={() => runFormat("insertUnorderedList")}>• List</button>
-                <button type="button" onClick={() => runFormat("insertOrderedList")}>1. List</button>
-                <button type="button" onClick={openLinkDialog} title="Insert a hyperlink">Link</button>
-                <button type="button" onClick={() => runFormat("formatBlock", "blockquote")}>Quote</button>
+                <button type="button" title="Undo" onClick={() => runFormat("undo")}>↶</button>
+                <button type="button" title="Redo" onClick={() => runFormat("redo")}>↷</button>
+                <button type="button" title="Bold" onClick={() => runFormat("bold")}><b>B</b></button>
+                <button type="button" title="Italic" onClick={() => runFormat("italic")}><i>I</i></button>
+                <button type="button" title="Underline" onClick={() => runFormat("underline")}><u>U</u></button>
+                <button type="button" title="Strikethrough" onClick={() => runFormat("strikeThrough")}><s>S</s></button>
+                {(["h1","h2","h3","h4","h5","h6"] as const).map(level => <button key={level} type="button" title={"Heading " + level.slice(1)} onClick={() => runFormat("formatBlock", level)}>{level.toUpperCase()}</button>)}
+                <button type="button" title="Bulleted list" onClick={() => runFormat("insertUnorderedList")}>• List</button>
+                <button type="button" title="Numbered list" onClick={() => runFormat("insertOrderedList")}>1. List</button>
+                <button type="button" title="Align left" onClick={() => runFormat("justifyLeft")}>⇤</button>
+                <button type="button" title="Align center" onClick={() => runFormat("justifyCenter")}>↔</button>
+                <button type="button" title="Align right" onClick={() => runFormat("justifyRight")}>⇥</button>
+                <button type="button" title="Horizontal divider" onClick={() => runFormat("insertHorizontalRule")}>―</button>
+                <button type="button" title="Block quote" onClick={() => runFormat("formatBlock", "blockquote")}>Quote</button>
+                <button type="button" title="Code block" onClick={() => runFormat("formatBlock", "pre")}>Code</button>
+                <button type="button" title="Insert hyperlink" onClick={openLinkDialog}>Link</button>
+                <button type="button" title="Clear formatting" onClick={() => runFormat("removeFormat")}>Clear</button>
+                <label className="submit-toolbar-color" title="Text color">A<input type="color" onChange={event => runFormat("foreColor", event.target.value)} aria-label="Text color" /></label>
+                <label className="submit-toolbar-color" title="Text highlight">▰<input type="color" onChange={event => runFormat("hiliteColor", event.target.value)} aria-label="Text highlight color" /></label>
+                <select aria-label="Font family" defaultValue="Arial" onChange={event => runFormat("fontName", event.target.value)}><option value="Arial">Arial</option><option value="Georgia">Georgia</option><option value="Verdana">Verdana</option><option value="Tahoma">Tahoma</option><option value="Times New Roman">Times New Roman</option></select>
+                <button type="button" title="Insert table" onClick={() => runFormat("insertHTML", '<table><tbody><tr><td>Cell 1</td><td>Cell 2</td></tr><tr><td>Cell 3</td><td>Cell 4</td></tr></tbody></table>')}>Table</button>
+                <button type="button" title="Copy HTML" onClick={() => void navigator.clipboard.writeText(combinedHtmlSource).then(() => setDraftStatus("HTML copied to clipboard.")).catch(() => setError("Clipboard access was blocked by your browser."))}>Copy HTML</button>
               </div>
               {linkDialogOpen && <div className="submit-link-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setLinkDialogOpen(false); }}>
                 <section className="submit-link-modal" role="dialog" aria-modal="true" aria-labelledby="submit-link-title">
@@ -358,18 +457,14 @@ export default function BacklinkSubmitPage() {
               </div>}
               <div className="submit-editor-tabs" role="tablist" aria-label="Content editor modes">
                 <button type="button" className={editorMode === "visual" ? "active" : ""} onClick={() => { if (editorRef.current) editorRef.current.innerHTML = content; setEditorMode("visual"); }}>Visual editor</button>
-                <button type="button" className={editorMode === "html" ? "active" : ""} onClick={() => { if (editorRef.current) setContent(editorRef.current.innerHTML); setEditorMode("html"); }}>HTML source</button>
-                <button type="button" className={editorMode === "css" ? "active" : ""} onClick={() => setEditorMode("css")}>Custom CSS</button>
+                <button type="button" className={editorMode === "html" ? "active" : ""} onClick={() => { if (editorRef.current) setContent(editorRef.current.innerHTML); setEditorMode("html"); }}>HTML Editor</button>
                 <button type="button" className={editorMode === "preview" ? "active" : ""} onClick={() => { if (editorRef.current) setContent(editorRef.current.innerHTML); setEditorMode("preview"); }}>Preview</button>
               </div>
               {editorMode === "visual" && (
                 <div ref={editorRef} className="submit-rich-editor" contentEditable suppressContentEditableWarning onInput={event => setContent(event.currentTarget.innerHTML)} data-placeholder={"Write your " + selectedType.contentLabel.toLowerCase() + " here. Format text, add links or paste content."} />
               )}
               {editorMode === "html" && (
-                <textarea className="submit-html-editor" value={content} onChange={event => setContent(event.target.value)} rows={14} spellCheck={false} aria-label="HTML source editor" placeholder="<h2>Heading</h2>\n<p>Write or paste your HTML here…</p>" />
-              )}
-              {editorMode === "css" && (
-                <textarea className="submit-html-editor" value={customCss} onChange={event => setCustomCss(event.target.value)} rows={14} spellCheck={false} aria-label="Custom CSS editor" placeholder=".content-title { color: #365b80; font-size: 24px; }" />
+                <textarea className="submit-html-editor" value={combinedHtmlSource} onChange={event => updateCombinedHtml(event.target.value)} rows={14} spellCheck={false} aria-label="Combined HTML and CSS editor" placeholder="<style>\n.heading { color: #365b80; }\n</style>\n<h2 class=&quot;heading&quot;>Heading</h2>\n<p>Write or paste HTML and CSS together…</p>" />
               )}
               {editorMode === "preview" && (
                 <iframe className="submit-preview-frame" title="Content preview" sandbox="" srcDoc={previewDocument} />
@@ -387,6 +482,11 @@ export default function BacklinkSubmitPage() {
               <input type="checkbox" checked={privacyConsent} onChange={event => setPrivacyConsent(event.target.checked)} />
               <span>I confirm I have permission to submit this content and file. I understand that source URL, destination URL, anchor text and approved submission details may be displayed publicly. My account contact details and uploaded file remain restricted to authorized reviewers. I have read the <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.</span>
             </label>
+            <div className="submit-draft-controls">
+              <span role="status">{draftStatus || "Drafts are saved locally on this device while signed in."}</span>
+              <button type="button" onClick={saveDraftNow}>Save Draft</button>
+              <button type="button" onClick={clearDraftNow}>Clear Local Draft</button>
+            </div>
             <button className="submit-primary" disabled={!privacyConsent || busy || words > selectedType.maxWords || (selectedType.contentRequired && !content.trim())}>
               {busy ? "Uploading & submitting…" : "Submit for admin approval →"}
             </button>
