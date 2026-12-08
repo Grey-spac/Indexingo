@@ -39,6 +39,7 @@ export default function BacklinkSubmitPage() {
   const editorRef = useRef<HTMLDivElement>(null);
   const selectionRangeRef = useRef<Range | null>(null);
   const skipAutosaveRef = useRef(false);
+  const loadedDraftUserIdRef = useRef("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const selectedType = useMemo(() => BACKLINK_TYPES.find(item => item.id === typeId) || BACKLINK_TYPES[0], [typeId]);
@@ -65,6 +66,8 @@ export default function BacklinkSubmitPage() {
     if (!client) return;
     const restoreDraft = (id: string) => {
       setUserId(id);
+      if (loadedDraftUserIdRef.current === id) return;
+      loadedDraftUserIdRef.current = id;
       try {
         const raw = localStorage.getItem("indexingo:backlink-draft:" + id);
         if (!raw) return;
@@ -90,7 +93,7 @@ export default function BacklinkSubmitPage() {
     const { data } = client.auth.onAuthStateChange((_event, session) => {
       setToken(session?.access_token || "");
       if (session?.user.id) restoreDraft(session.user.id);
-      else setUserId("");
+      else { setUserId(""); loadedDraftUserIdRef.current = ""; }
     });
     return () => data.subscription.unsubscribe();
   }, []);
