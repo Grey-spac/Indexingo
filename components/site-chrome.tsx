@@ -29,32 +29,63 @@ export function SiteHeader() {
   useEffect(() => {
     const client = getSupabaseBrowserClient();
     if (!client) return;
-    const verifyAdmin = async (token?: string) => {
-      if (!token) { setIsAdmin(false); return; }
+
+    let activeUserId: string | null = null;
+    let verifiedAdminForUser: string | null = null;
+    let avatarRequest = 0;
+    let disposed = false;
+
+    const verifyAdmin = async (token: string, userId: string) => {
       try {
-        const response = await fetch("/api/admin/access", { headers: { Authorization: "Bearer " + token }, cache: "no-store" });
+        const response = await fetch("/api/admin/access", {
+          headers: { Authorization: "Bearer " + token },
+          cache: "no-store",
+        });
         const result = await response.json().catch(() => ({}));
-        setIsAdmin(Boolean(response.ok && result.isAdmin));
-      } catch { setIsAdmin(false); }
+        if (!disposed && activeUserId === userId) setIsAdmin(Boolean(response.ok && result.isAdmin));
+      } catch {
+        if (!disposed && activeUserId === userId) setIsAdmin(false);
+      }
     };
-    const loadAvatar = async (userId?: string) => {
-      if (!userId) { setAvatarUrl(null); return; }
+
+    const loadAvatar = async (userId: string) => {
+      const requestId = ++avatarRequest;
       const { data } = await client.from("profiles").select("avatar_url").eq("id", userId).maybeSingle();
-      setAvatarUrl(data?.avatar_url || null);
+      if (!disposed && requestId === avatarRequest && activeUserId === userId) {
+        setAvatarUrl(data?.avatar_url || null);
+      }
     };
-    void client.auth.getSession().then(({ data }) => {
-      setAccountEmail(data.session?.user.email || null);
-      void verifyAdmin(data.session?.access_token);
-      void loadAvatar(data.session?.user.id);
-    });
+
+    // Supabase emits INITIAL_SESSION through this listener. Using getSession()
+    // as well caused the same profile/admin requests to run twice on each visit.
     const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
+      const userId = session?.user.id || null;
       setAccountEmail(session?.user.email || null);
-      void verifyAdmin(session?.access_token);
-      void loadAvatar(session?.user.id);
+
+      if (userId !== activeUserId) {
+        activeUserId = userId;
+        verifiedAdminForUser = null;
+        avatarRequest += 1;
+        setAvatarUrl(null);
+        setIsAdmin(false);
+        if (userId) {
+          const token = session?.access_token;
+          if (token) {
+            verifiedAdminForUser = userId;
+            window.setTimeout(() => { if (!disposed) void verifyAdmin(token, userId); }, 0);
+          }
+          window.setTimeout(() => { if (!disposed) void loadAvatar(userId); }, 0);
+        }
+      }
     });
-    const refreshProfile = () => { void client.auth.getUser().then(({ data }) => loadAvatar(data.user?.id)); };
+
+    const refreshProfile = () => {
+      if (activeUserId) void loadAvatar(activeUserId);
+    };
     window.addEventListener("indexingo-profile-updated", refreshProfile);
     return () => {
+      disposed = true;
+      avatarRequest += 1;
       listener.subscription.unsubscribe();
       window.removeEventListener("indexingo-profile-updated", refreshProfile);
     };
