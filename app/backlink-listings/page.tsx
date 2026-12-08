@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: "Backlink Directory",
   description: "Explore community backlink placements reviewed by the Indexingo team.",
   alternates: { canonical: "/backlink-listings" },
-  robots: { index: false, follow: true, googleBot: { index: false, follow: true } },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
 };
 
 type Listing = { id: string; source_url: string; target_url: string; anchor_text: string | null; created_at: string };
