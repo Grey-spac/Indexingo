@@ -22,3 +22,16 @@ html.theme-dark .directory-type-group summary{color:#e0eaf5}
 html.theme-dark .directory-type-links a{color:#c0d2e5}
 html.theme-dark .directory-type-links a:hover{background:#25384c;color:#d9ebff}
 @media(max-width:680px){.directory-types{padding:17px}.directory-type-groups{grid-template-columns:1fr}}
+
+/* The submission studio is embedded directly in the directory workflow. */
+.directory-submit-section{margin:22px 0 34px;scroll-margin-top:110px;}
+.directory-submit-section .backlink-submit-embedded{min-height:0;padding:0;background:transparent;color:inherit;}
+.directory-submit-section .backlink-submit-embedded .backlink-submit-wrap{width:100%;max-width:900px;margin:0 auto;}
+.directory-submit-section .backlink-submit-embedded .backlink-submit-wrap h1{font-size:clamp(30px,4.5vw,48px);margin:12px 0;}
+.directory-submit-section .backlink-submit-embedded .backlink-submit-wrap>p{max-width:760px;}
+.directory-submit-section .backlink-submit-embedded .submit-card{margin-top:18px;}
+.directory-submit-section .backlink-submit-embedded .submit-back{display:none;}
+.directory-empty>a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 17px;border-radius:999px;background:linear-gradient(110deg,#6389b6,#365b80);color:#fff;text-decoration:none;font-size:12px;font-weight:850;box-shadow:0 7px 18px #365b8024;}
+.directory-empty>a:hover{filter:brightness(1.06);transform:translateY(-1px);}
+html.theme-dark .directory-submit-section .backlink-submit-embedded{background:transparent;}
+@media(max-width:600px){.directory-submit-section{margin:12px 0 26px}.directory-submit-section .backlink-submit-embedded .backlink-submit-wrap{width:100%}}
