@@ -3,6 +3,8 @@ import Link from "next/link";
 import { createClient } from "@supabase/supabase-js";
 import "./listings.css";
 
+export const revalidate = 30;
+
 export const metadata: Metadata = {
   title: "Backlink Directory",
   description: "Explore community backlink placements reviewed by the Indexingo team.",
