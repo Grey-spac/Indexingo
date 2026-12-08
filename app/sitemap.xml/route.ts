@@ -5,7 +5,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const revalidate = 300;
 const base = (process.env.NEXT_PUBLIC_SITE_URL || "https://indexingo.vercel.app").replace(/\/$/, "");
-const paths = ["","/about","/services","/workspace","/backlinks","/directory","/indexnow","/indexing-guide","/integrations","/faq","/contact","/blog","/privacy","/terms","/site-map","/robots"];
+const paths = ["","/about","/services","/workspace","/backlinks","/directory","/public-links","/indexnow","/indexing-guide","/integrations","/faq","/contact","/blog","/privacy","/terms","/site-map","/robots"];
 const esc = (s:string) => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");
 const iso = (s?:string|null) => s ? new Date(s).toISOString() : new Date().toISOString();
 export async function GET(){
