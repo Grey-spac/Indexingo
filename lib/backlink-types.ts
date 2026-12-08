@@ -164,7 +164,7 @@ export function getBacklinkFormConfig(type: BacklinkType): BacklinkFormConfig {
   } else if (/profile|account/.test(name)) {
     fields = [
       { key: "displayName", label: "Profile / display name", placeholder: "Name shown on the public profile", required: true },
-      { key: "username", label: "Username", placeholder: "Public username or handle" },
+      { key: "username", label: "Username", placeholder: "e.g. grey-seo (letters, numbers, dot, underscore or hyphen)", required: true },
       { key: "profileWebsite", label: "Website field on profile", placeholder: "https://example.com", type: "url" },
       { key: "profileBio", label: "Short profile bio", placeholder: "A short public bio", type: "textarea" },
     ];
